@@ -1,13 +1,13 @@
-// TrainingBatch.h: one batch of timed settings for one training step, laid out as the cost model reads it.
-#ifndef TUNER_STRUCTURES_TRAINING_BATCH_H
-#define TUNER_STRUCTURES_TRAINING_BATCH_H
+// TrainBatch.h: one batch of timed settings for one training step, laid out as the cost model reads it.
+#ifndef TUNER_STRUCTURES_TRAIN_BATCH_H
+#define TUNER_STRUCTURES_TRAIN_BATCH_H
 
 #include <vector>
 
 namespace tuner {
 
 /// One batch of timed settings: batch_settings of them, the data set's next rows that ran, whatever their shape.
-class TrainingBatch {
+class TrainBatch {
  private:
   std::vector<int> token_ids_;  // {settings x knob_count}: each setting's token ids, one setting after another.
   std::vector<float> token_values_;  // {settings x knob_count}: each setting's token values, in the same order.
@@ -24,4 +24,4 @@ class TrainingBatch {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_TRAINING_BATCH_H
+#endif  // TUNER_STRUCTURES_TRAIN_BATCH_H

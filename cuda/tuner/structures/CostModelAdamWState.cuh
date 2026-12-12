@@ -1,6 +1,6 @@
-// CostModelAdamW.cuh: what AdamW keeps for the whole cost model.
-#ifndef TUNER_STRUCTURES_COST_MODEL_ADAMW_CUH
-#define TUNER_STRUCTURES_COST_MODEL_ADAMW_CUH
+// CostModelAdamWState.cuh: what AdamW keeps for the whole cost model.
+#ifndef TUNER_STRUCTURES_COST_MODEL_ADAMW_STATE_CUH
+#define TUNER_STRUCTURES_COST_MODEL_ADAMW_STATE_CUH
 
 #include <vector>
 
@@ -11,7 +11,7 @@ namespace tuner {
 
 /// What AdamW reads and writes for the whole model: a state for each of its tensors, and where the norm of all the
 /// gradients together is worked out.
-class CostModelAdamW {
+class CostModelAdamWState {
  private:
   std::vector<AdamW8bitState> adamw_8bit_states_;  // One for each of the model's tensors.
   Tensor gradient_norm_;  // {1} float: the norm of all the gradients together, which the step clips them by.
@@ -28,4 +28,4 @@ class CostModelAdamW {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_COST_MODEL_ADAMW_CUH
+#endif  // TUNER_STRUCTURES_COST_MODEL_ADAMW_STATE_CUH

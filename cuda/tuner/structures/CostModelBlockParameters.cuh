@@ -1,6 +1,6 @@
-// CostModelBlock.cuh: one transformer block of the cost model, its learned parameters.
-#ifndef TUNER_STRUCTURES_COST_MODEL_BLOCK_CUH
-#define TUNER_STRUCTURES_COST_MODEL_BLOCK_CUH
+// CostModelBlockParameters.cuh: one transformer block of the cost model, its learned parameters.
+#ifndef TUNER_STRUCTURES_COST_MODEL_BLOCK_PARAMETERS_CUH
+#define TUNER_STRUCTURES_COST_MODEL_BLOCK_PARAMETERS_CUH
 
 #include "../../common/tensor.cuh"
 
@@ -8,7 +8,7 @@ namespace tuner {
 
 /// One transformer block's parameters, all bfloat16: the four matrices of its products, their biases, and the weights
 /// and biases of its two layer norms. The gradients have the same shapes, so they are held in one of these too.
-class CostModelBlock {
+class CostModelBlockParameters {
  private:
   Tensor qkv_weight_;  // {3 x embedding_dim, embedding_dim}: makes each token's query, key and value.
   Tensor attention_out_weight_;  // {embedding_dim, embedding_dim}: turns the attention's output back into a token's row.
@@ -52,4 +52,4 @@ class CostModelBlock {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_COST_MODEL_BLOCK_CUH
+#endif  // TUNER_STRUCTURES_COST_MODEL_BLOCK_PARAMETERS_CUH

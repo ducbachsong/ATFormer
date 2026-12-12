@@ -79,12 +79,12 @@
 #include "../kernels/token_embedding.cuh"
 #include "config/config.h"
 #include "structures/AdamW8bitState.cuh"
-#include "structures/CostModel.cuh"
+#include "structures/CostModelParameters.cuh"
 #include "structures/CostModelActivations.cuh"
-#include "structures/CostModelAdamW.cuh"
-#include "structures/CostModelBlock.cuh"
+#include "structures/CostModelAdamWState.cuh"
+#include "structures/CostModelBlockParameters.cuh"
 #include "structures/CostModelBlockActivations.cuh"
-#include "structures/CostModelTraining.cuh"
+#include "structures/CostModelTrainState.cuh"
 #include "structures/CostModelWorkspace.cuh"
 #include "structures/Error.h"
 #include "structures/KernelBuildConfig.h"
@@ -93,7 +93,7 @@
 #include "structures/Knob.h"
 #include "structures/Tokenizer.h"
 #include "structures/TrainStepResult.h"
-#include "structures/TrainingBatch.h"
+#include "structures/TrainBatch.h"
 #include "structures/ValidationResult.h"
 
 namespace tuner {
@@ -111,41 +111,41 @@ constexpr const char* cuda_clock_rate_name = "cudaDeviceGetAttribute";
 constexpr const char* cuda_copy_name = "cudaMemcpy";
 
 double compute_peak_fp8_tflops();
-CostModelTraining make_cost_model_training(std::size_t vocab_size);
-CostModel make_cost_model(std::size_t vocab_size);
-void init_cost_model(const CostModel& cost_model);
-CostModelAdamW make_cost_model_adamw(const CostModel& cost_model, const CostModel& gradients);
-std::vector<Tensor> list_tensors(const CostModel& cost_model);
+CostModelTrainState make_cost_model_train_state(std::size_t vocab_size);
+CostModelParameters make_cost_model_parameters(std::size_t vocab_size);
+void init_cost_model_parameters(const CostModelParameters& cost_model_parameters);
+CostModelAdamWState make_cost_model_adamw_state(const CostModelParameters& cost_model_parameters, const CostModelParameters& gradients);
+std::vector<Tensor> list_tensors(const CostModelParameters& cost_model_parameters);
 AdamW8bitState make_adamw_8bit_state(const Tensor& parameter, const Tensor& gradient);
 CostModelActivations make_cost_model_activations(std::size_t settings, std::size_t knob_count);
 CostModelWorkspace make_cost_model_workspace(std::size_t settings, std::size_t knob_count);
-std::size_t count_parameters(const CostModel& cost_model);
+std::size_t count_parameters(const CostModelParameters& cost_model_parameters);
 int compute_train_steps(std::size_t parameter_count, std::size_t knob_count);
 void print_training_setup(const std::string& settings_path, std::size_t knob_count, std::size_t vocab_size, std::size_t parameter_count, int train_steps, double peak_fp8_tflops);
 std::vector<int> make_largest_shape(const KernelBuildConfig& kernel_build_config);
 std::vector<int> make_validation_shape(const KernelBuildConfig& kernel_build_config, std::mt19937& validation_generator);
 int pick_unlisted_size(const std::vector<int>& listed_sizes, std::mt19937& validation_generator);
-TrainingBatch time_validation_settings(KernelInput& kernel_input, const Tokenizer& tokenizer, double peak_fp8_tflops, const std::vector<std::string>& knob_names, const std::string& settings_path, const std::vector<int>& validation_shape);
+TrainBatch time_validation_settings(KernelInput& kernel_input, const Tokenizer& tokenizer, double peak_fp8_tflops, const std::vector<std::string>& knob_names, const std::string& settings_path, const std::vector<int>& validation_shape);
 float real_score(double tflops, double peak_fp8_tflops);
 std::string make_model_path();
-TrainingBatch time_training_batch(KernelInput& kernel_input, const Tokenizer& tokenizer, double peak_fp8_tflops, const std::vector<std::string>& knob_names, std::ifstream& settings_file);
-TrainStepResult train_cost_model_step(const CostModelTraining& cost_model_training, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores, const TrainingBatch& training_batch, int step_number, int train_steps);
-void copy_training_batch(const CostModelActivations& activations, const Tensor& real_scores, const TrainingBatch& training_batch);
+TrainBatch time_train_batch(KernelInput& kernel_input, const Tokenizer& tokenizer, double peak_fp8_tflops, const std::vector<std::string>& knob_names, std::ifstream& settings_file);
+TrainStepResult train_cost_model_step(const CostModelTrainState& cost_model_train_state, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores, const TrainBatch& train_batch, int step_number, int train_steps);
+void copy_train_batch(const CostModelActivations& activations, const Tensor& real_scores, const TrainBatch& train_batch);
 float make_learning_rate(int step_number, int train_steps);
-TrainStepResult run_train_step(const CostModel& cost_model, const CostModel& gradients, const CostModelAdamW& cost_model_adamw, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores, int step_number, float learning_rate);
-void run_forward(const CostModel& cost_model, const CostModelActivations& activations, const CostModelWorkspace& workspace);
-void run_block_forward(const Tensor& output, const Tensor& input, const CostModelBlock& block, const CostModelBlockActivations& block_activations, const CostModelWorkspace& workspace);
+TrainStepResult run_train_step(const CostModelParameters& cost_model_parameters, const CostModelParameters& gradients, const CostModelAdamWState& cost_model_adamw_state, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores, int step_number, float learning_rate);
+void run_forward(const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace);
+void run_block_forward(const Tensor& output, const Tensor& input, const CostModelBlockParameters& block, const CostModelBlockActivations& block_activations, const CostModelWorkspace& workspace);
 float run_loss(const CostModelActivations& activations, const Tensor& real_scores, const CostModelWorkspace& workspace);
-void run_backward(const CostModel& gradients, const CostModel& cost_model, const CostModelActivations& activations, const CostModelWorkspace& workspace);
-void run_block_backward(const Tensor& input_grad, const CostModelBlock& block_gradients, const Tensor& output_grad, const Tensor& input, const CostModelBlock& block, const CostModelBlockActivations& block_activations, const CostModelWorkspace& workspace);
-void run_adamw_step(const CostModelAdamW& cost_model_adamw, int step_number, float learning_rate);
+void run_backward(const CostModelParameters& gradients, const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace);
+void run_block_backward(const Tensor& input_grad, const CostModelBlockParameters& block_gradients, const Tensor& output_grad, const Tensor& input, const CostModelBlockParameters& block, const CostModelBlockActivations& block_activations, const CostModelWorkspace& workspace);
+void run_adamw_step(const CostModelAdamWState& cost_model_adamw_state, int step_number, float learning_rate);
 void print_train_step(const TrainStepResult& train_step_result, int step_number);
-float measure_validation_loss(const CostModel& cost_model, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores, const TrainingBatch& validation_training_batch);
-float run_validation_step(const CostModel& cost_model, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores);
-ValidationResult make_validation_result(const CostModelActivations& activations, const TrainingBatch& validation_training_batch, float validation_loss);
+float measure_validation_loss(const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores, const TrainBatch& validation_train_batch);
+float run_validation_step(const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores);
+ValidationResult make_validation_result(const CostModelActivations& activations, const TrainBatch& validation_train_batch, float validation_loss);
 float convert_score_to_peak_percent(float score);
 void print_validation_loss(const std::vector<int>& validation_shape, const ValidationResult& validation_result, int step_number);
-void save_cost_model(const CostModel& cost_model, const std::string& model_path);
+void save_cost_model(const CostModelParameters& cost_model_parameters, const std::string& model_path);
 void write_number(std::ofstream& model_file, std::uint64_t number);
 void write_tensor(std::ofstream& model_file, const Tensor& tensor);
 void print_saved_model(const std::string& model_path, int step_number);
@@ -166,12 +166,12 @@ int main() {
     const double peak_fp8_tflops = compute_peak_fp8_tflops();
 
     // The model, and the buffers of one batch, made once: every training step uses them.
-    const CostModelTraining cost_model_training = make_cost_model_training(vocab_size);
-    const CostModel& cost_model = cost_model_training.get_cost_model();
+    const CostModelTrainState cost_model_train_state = make_cost_model_train_state(vocab_size);
+    const CostModelParameters& cost_model_parameters = cost_model_train_state.get_cost_model_parameters();
     const CostModelActivations activations = make_cost_model_activations(batch_settings, knob_count);
     const CostModelWorkspace workspace = make_cost_model_workspace(batch_settings, knob_count);
     const Tensor real_scores = Tensor::zeros({batch_settings});
-    const std::size_t parameter_count = count_parameters(cost_model);
+    const std::size_t parameter_count = count_parameters(cost_model_parameters);
     const int train_steps = compute_train_steps(parameter_count, knob_count);
     print_training_setup(settings_path, knob_count, vocab_size, parameter_count, train_steps, peak_fp8_tflops);
 
@@ -187,7 +187,7 @@ int main() {
     // it is measured every validation_every steps and once more at the end, which costs no new timing.
     std::mt19937 validation_generator(validation_seed);
     const std::vector<int> validation_shape = make_validation_shape(kernel_build_config, validation_generator);
-    const TrainingBatch validation_training_batch = time_validation_settings(kernel_input, tokenizer, peak_fp8_tflops, knob_names, settings_path, validation_shape);
+    const TrainBatch validation_train_batch = time_validation_settings(kernel_input, tokenizer, peak_fp8_tflops, knob_names, settings_path, validation_shape);
 
     // Each step trains on settings of its own: the data set's next rows, which generate_dataset.h made random. AdamW
     // counts its steps from 1: its first step divides by 1 - beta^step, which is 0 at step 0.
@@ -195,31 +195,31 @@ int main() {
     const std::string model_path = make_model_path();
     int trained_steps = 0;
     for (int step_number = 1; step_number <= train_steps; ++step_number) {
-      const TrainingBatch training_batch = time_training_batch(kernel_input, tokenizer, peak_fp8_tflops, knob_names, settings_file);
+      const TrainBatch train_batch = time_train_batch(kernel_input, tokenizer, peak_fp8_tflops, knob_names, settings_file);
       // A batch short of batch_settings means the data set ran out: every setting in it is timed.
-      const std::vector<float>& batch_real_scores = training_batch.get_real_scores();
+      const std::vector<float>& batch_real_scores = train_batch.get_real_scores();
       const bool is_batch_full = batch_real_scores.size() == batch_settings;
       if (!is_batch_full) break;
-      const TrainStepResult train_step_result = train_cost_model_step(cost_model_training, activations, workspace, real_scores, training_batch, step_number, train_steps);
+      const TrainStepResult train_step_result = train_cost_model_step(cost_model_train_state, activations, workspace, real_scores, train_batch, step_number, train_steps);
       print_train_step(train_step_result, step_number);
       trained_steps = step_number;
       const bool is_validation_step = step_number % validation_every == 0;
       if (is_validation_step) {
-        const float validation_loss = measure_validation_loss(cost_model, activations, workspace, real_scores, validation_training_batch);
-        const ValidationResult validation_result = make_validation_result(activations, validation_training_batch, validation_loss);
+        const float validation_loss = measure_validation_loss(cost_model_parameters, activations, workspace, real_scores, validation_train_batch);
+        const ValidationResult validation_result = make_validation_result(activations, validation_train_batch, validation_loss);
         print_validation_loss(validation_shape, validation_result, step_number);
       }
       const bool is_save_step = step_number % save_model_every == 0;
       if (is_save_step) {
-        save_cost_model(cost_model, model_path);
+        save_cost_model(cost_model_parameters, model_path);
         print_saved_model(model_path, step_number);
       }
     }
     // The last steps since the last save and the last validation, or every step when the data set ran out early.
-    save_cost_model(cost_model, model_path);
+    save_cost_model(cost_model_parameters, model_path);
     print_saved_model(model_path, trained_steps);
-    const float final_validation_loss = measure_validation_loss(cost_model, activations, workspace, real_scores, validation_training_batch);
-    const ValidationResult final_validation_result = make_validation_result(activations, validation_training_batch, final_validation_loss);
+    const float final_validation_loss = measure_validation_loss(cost_model_parameters, activations, workspace, real_scores, validation_train_batch);
+    const ValidationResult final_validation_result = make_validation_result(activations, validation_train_batch, final_validation_loss);
     print_validation_loss(validation_shape, final_validation_result, trained_steps);
   } catch (const std::exception& error) {
     const char* message = error.what();
@@ -256,33 +256,33 @@ double compute_peak_fp8_tflops() {
 /// its start.
 ///
 ///   vocab_size   how many token ids there are, 0 included
-CostModelTraining make_cost_model_training(std::size_t vocab_size) {
-  const CostModel cost_model = make_cost_model(vocab_size);
-  const CostModel gradients = make_cost_model(vocab_size);
-  init_cost_model(cost_model);
+CostModelTrainState make_cost_model_train_state(std::size_t vocab_size) {
+  const CostModelParameters cost_model_parameters = make_cost_model_parameters(vocab_size);
+  const CostModelParameters gradients = make_cost_model_parameters(vocab_size);
+  init_cost_model_parameters(cost_model_parameters);
   // After the first values, since AdamW's master copies start as them.
-  const CostModelAdamW cost_model_adamw = make_cost_model_adamw(cost_model, gradients);
+  const CostModelAdamWState cost_model_adamw_state = make_cost_model_adamw_state(cost_model_parameters, gradients);
 
-  CostModelTraining cost_model_training;
-  cost_model_training.set_cost_model(cost_model);
-  cost_model_training.set_gradients(gradients);
-  cost_model_training.set_cost_model_adamw(cost_model_adamw);
-  return cost_model_training;
+  CostModelTrainState cost_model_train_state;
+  cost_model_train_state.set_cost_model_parameters(cost_model_parameters);
+  cost_model_train_state.set_gradients(gradients);
+  cost_model_train_state.set_cost_model_adamw_state(cost_model_adamw_state);
+  return cost_model_train_state;
 }
 
 /// Returns the model's tensors, every one 0 and in GPU memory of its own. The same shapes hold the parameters and the
 /// gradients.
 ///
 ///   vocab_size   how many token ids there are, 0 included
-CostModel make_cost_model(std::size_t vocab_size) {
+CostModelParameters make_cost_model_parameters(std::size_t vocab_size) {
   const std::size_t qkv_dim = 3 * embedding_dim;
   const std::size_t mlp_dim = 4 * embedding_dim;
   const Tensor embedding_table = Tensor::zeros({vocab_size, embedding_dim}, DType::BFloat16);
   const Tensor value_weight = Tensor::zeros({vocab_size, embedding_dim}, DType::BFloat16);
   const Tensor summary_token = Tensor::zeros({1, embedding_dim}, DType::BFloat16);
 
-  std::vector<CostModelBlock> blocks(block_count);
-  for (CostModelBlock& block : blocks) {
+  std::vector<CostModelBlockParameters> blocks(block_count);
+  for (CostModelBlockParameters& block : blocks) {
     const Tensor qkv_weight = Tensor::zeros({qkv_dim, embedding_dim}, DType::BFloat16);
     const Tensor attention_out_weight = Tensor::zeros({embedding_dim, embedding_dim}, DType::BFloat16);
     const Tensor mlp_up_weight = Tensor::zeros({mlp_dim, embedding_dim}, DType::BFloat16);
@@ -316,36 +316,36 @@ CostModel make_cost_model(std::size_t vocab_size) {
   const Tensor score_weight = Tensor::zeros({embedding_dim}, DType::BFloat16);
   const Tensor score_bias = Tensor::zeros({score_bias_size}, DType::BFloat16);
 
-  CostModel cost_model;
-  cost_model.set_embedding_table(embedding_table);
-  cost_model.set_value_weight(value_weight);
-  cost_model.set_summary_token(summary_token);
-  cost_model.set_blocks(blocks);
-  cost_model.set_lnf_weight(lnf_weight);
-  cost_model.set_lnf_bias(lnf_bias);
-  cost_model.set_readout_weight(readout_weight);
-  cost_model.set_readout_bias(readout_bias);
-  cost_model.set_score_weight(score_weight);
-  cost_model.set_score_bias(score_bias);
-  return cost_model;
+  CostModelParameters cost_model_parameters;
+  cost_model_parameters.set_embedding_table(embedding_table);
+  cost_model_parameters.set_value_weight(value_weight);
+  cost_model_parameters.set_summary_token(summary_token);
+  cost_model_parameters.set_blocks(blocks);
+  cost_model_parameters.set_lnf_weight(lnf_weight);
+  cost_model_parameters.set_lnf_bias(lnf_bias);
+  cost_model_parameters.set_readout_weight(readout_weight);
+  cost_model_parameters.set_readout_bias(readout_bias);
+  cost_model_parameters.set_score_weight(score_weight);
+  cost_model_parameters.set_score_bias(score_bias);
+  return cost_model_parameters;
 }
 
 /// Gives the model's parameters their first values. The table, value_weight, the summary token and every weight start
 /// as small random numbers, so no token or path outweighs the others; the layer norms start by leaving their input as
-/// it is, scale 1 and shift 0; the biases stay at the 0 make_cost_model gave them.
+/// it is, scale 1 and shift 0; the biases stay at the 0 make_cost_model_parameters gave them.
 ///
-///   cost_model   the parameters; written
-void init_cost_model(const CostModel& cost_model) {
+///   cost_model_parameters   the parameters; written
+void init_cost_model_parameters(const CostModelParameters& cost_model_parameters) {
   Tensor::manual_seed(cost_model_seed);
-  const Tensor& embedding_table = cost_model.get_embedding_table();
-  const Tensor& value_weight = cost_model.get_value_weight();
-  const Tensor& summary_token = cost_model.get_summary_token();
+  const Tensor& embedding_table = cost_model_parameters.get_embedding_table();
+  const Tensor& value_weight = cost_model_parameters.get_value_weight();
+  const Tensor& summary_token = cost_model_parameters.get_summary_token();
   embedding_table.normal_(0.0f, init_std);
   value_weight.normal_(0.0f, init_std);
   summary_token.normal_(0.0f, init_std);
 
-  const std::vector<CostModelBlock>& blocks = cost_model.get_blocks();
-  for (const CostModelBlock& block : blocks) {
+  const std::vector<CostModelBlockParameters>& blocks = cost_model_parameters.get_blocks();
+  for (const CostModelBlockParameters& block : blocks) {
     const Tensor& qkv_weight = block.get_qkv_weight();
     const Tensor& attention_out_weight = block.get_attention_out_weight();
     const Tensor& mlp_up_weight = block.get_mlp_up_weight();
@@ -360,9 +360,9 @@ void init_cost_model(const CostModel& cost_model) {
     ln2_weight.fill_(1.0);
   }
 
-  const Tensor& lnf_weight = cost_model.get_lnf_weight();
-  const Tensor& readout_weight = cost_model.get_readout_weight();
-  const Tensor& score_weight = cost_model.get_score_weight();
+  const Tensor& lnf_weight = cost_model_parameters.get_lnf_weight();
+  const Tensor& readout_weight = cost_model_parameters.get_readout_weight();
+  const Tensor& score_weight = cost_model_parameters.get_score_weight();
   lnf_weight.fill_(1.0);
   readout_weight.normal_(0.0f, init_std);
   score_weight.normal_(0.0f, init_std);
@@ -371,11 +371,11 @@ void init_cost_model(const CostModel& cost_model) {
 /// Returns AdamW's state at its start: for each of the model's tensors, its master copy as the tensor's values and its
 /// moments at 0; and the gradient norm's buffers.
 ///
-///   cost_model   the parameters, with their first values
-///   gradients    the gradients, each the shape of its parameter
-CostModelAdamW make_cost_model_adamw(const CostModel& cost_model, const CostModel& gradients) {
+///   cost_model_parameters   the parameters, with their first values
+///   gradients               the gradients, each the shape of its parameter
+CostModelAdamWState make_cost_model_adamw_state(const CostModelParameters& cost_model_parameters, const CostModelParameters& gradients) {
   // Both lists come in the same order, so each parameter meets its own gradient.
-  const std::vector<Tensor> parameters = list_tensors(cost_model);
+  const std::vector<Tensor> parameters = list_tensors(cost_model_parameters);
   const std::vector<Tensor> parameter_gradients = list_tensors(gradients);
   std::vector<AdamW8bitState> adamw_8bit_states;
   for (std::size_t tensor_index = 0; tensor_index < parameters.size(); ++tensor_index) {
@@ -389,24 +389,24 @@ CostModelAdamW make_cost_model_adamw(const CostModel& cost_model, const CostMode
   const Tensor gradient_norm = Tensor::zeros({1});
   const Tensor gradient_norm_block_sums = Tensor::zeros({2, gradient_norm_blocks});
 
-  CostModelAdamW cost_model_adamw;
-  cost_model_adamw.set_adamw_8bit_states(adamw_8bit_states);
-  cost_model_adamw.set_gradient_norm(gradient_norm);
-  cost_model_adamw.set_gradient_norm_block_sums(gradient_norm_block_sums);
-  return cost_model_adamw;
+  CostModelAdamWState cost_model_adamw_state;
+  cost_model_adamw_state.set_adamw_8bit_states(adamw_8bit_states);
+  cost_model_adamw_state.set_gradient_norm(gradient_norm);
+  cost_model_adamw_state.set_gradient_norm_block_sums(gradient_norm_block_sums);
+  return cost_model_adamw_state;
 }
 
 /// Returns every one of the model's tensors, in the order a setting passes through them.
 ///
-///   cost_model   the parameters or the gradients
-std::vector<Tensor> list_tensors(const CostModel& cost_model) {
-  const Tensor& embedding_table = cost_model.get_embedding_table();
-  const Tensor& value_weight = cost_model.get_value_weight();
-  const Tensor& summary_token = cost_model.get_summary_token();
+///   cost_model_parameters   the parameters or the gradients
+std::vector<Tensor> list_tensors(const CostModelParameters& cost_model_parameters) {
+  const Tensor& embedding_table = cost_model_parameters.get_embedding_table();
+  const Tensor& value_weight = cost_model_parameters.get_value_weight();
+  const Tensor& summary_token = cost_model_parameters.get_summary_token();
   std::vector<Tensor> tensors = {embedding_table, value_weight, summary_token};
 
-  const std::vector<CostModelBlock>& blocks = cost_model.get_blocks();
-  for (const CostModelBlock& block : blocks) {
+  const std::vector<CostModelBlockParameters>& blocks = cost_model_parameters.get_blocks();
+  for (const CostModelBlockParameters& block : blocks) {
     const Tensor& ln1_weight = block.get_ln1_weight();
     const Tensor& ln1_bias = block.get_ln1_bias();
     const Tensor& qkv_weight = block.get_qkv_weight();
@@ -423,12 +423,12 @@ std::vector<Tensor> list_tensors(const CostModel& cost_model) {
     for (const Tensor& block_tensor : block_tensors) tensors.push_back(block_tensor);
   }
 
-  const Tensor& lnf_weight = cost_model.get_lnf_weight();
-  const Tensor& lnf_bias = cost_model.get_lnf_bias();
-  const Tensor& readout_weight = cost_model.get_readout_weight();
-  const Tensor& readout_bias = cost_model.get_readout_bias();
-  const Tensor& score_weight = cost_model.get_score_weight();
-  const Tensor& score_bias = cost_model.get_score_bias();
+  const Tensor& lnf_weight = cost_model_parameters.get_lnf_weight();
+  const Tensor& lnf_bias = cost_model_parameters.get_lnf_bias();
+  const Tensor& readout_weight = cost_model_parameters.get_readout_weight();
+  const Tensor& readout_bias = cost_model_parameters.get_readout_bias();
+  const Tensor& score_weight = cost_model_parameters.get_score_weight();
+  const Tensor& score_bias = cost_model_parameters.get_score_bias();
   const std::vector<Tensor> head_tensors = {lnf_weight, lnf_bias, readout_weight, readout_bias, score_weight, score_bias};
   for (const Tensor& head_tensor : head_tensors) tensors.push_back(head_tensor);
   return tensors;
@@ -603,9 +603,9 @@ CostModelWorkspace make_cost_model_workspace(std::size_t settings, std::size_t k
 
 /// Returns how many parameters the model has: the values in all its tensors.
 ///
-///   cost_model   the model's parameters
-std::size_t count_parameters(const CostModel& cost_model) {
-  const std::vector<Tensor> tensors = list_tensors(cost_model);
+///   cost_model_parameters   the model's parameters
+std::size_t count_parameters(const CostModelParameters& cost_model_parameters) {
+  const std::vector<Tensor> tensors = list_tensors(cost_model_parameters);
   std::size_t parameter_count = 0;
   for (const Tensor& tensor : tensors) parameter_count += tensor.numel();
   return parameter_count;
@@ -732,7 +732,7 @@ int pick_unlisted_size(const std::vector<int>& listed_sizes, std::mt19937& valid
 ///   knob_names         the knobs' names, in the order the settings give their values
 ///   settings_path      the data set's settings file
 ///   validation_shape   the validation shape's m, n and k, in that order
-TrainingBatch time_validation_settings(KernelInput& kernel_input, const Tokenizer& tokenizer, double peak_fp8_tflops, const std::vector<std::string>& knob_names, const std::string& settings_path, const std::vector<int>& validation_shape) {
+TrainBatch time_validation_settings(KernelInput& kernel_input, const Tokenizer& tokenizer, double peak_fp8_tflops, const std::vector<std::string>& knob_names, const std::string& settings_path, const std::vector<int>& validation_shape) {
   // Two data set settings of different shapes but the same other knobs become the same setting at the validation shape.
   std::set<std::vector<int>> timed_knob_values;
   std::vector<int> token_ids;
@@ -766,11 +766,11 @@ TrainingBatch time_validation_settings(KernelInput& kernel_input, const Tokenize
   const std::size_t validation_count = real_scores.size();
   if (validation_count < batch_settings) throw Error(error_message::wrong_count, validation_batch_name, batch_settings, validation_count);
 
-  TrainingBatch validation_training_batch;
-  validation_training_batch.set_token_ids(token_ids);
-  validation_training_batch.set_token_values(token_values);
-  validation_training_batch.set_real_scores(real_scores);
-  return validation_training_batch;
+  TrainBatch validation_train_batch;
+  validation_train_batch.set_token_ids(token_ids);
+  validation_train_batch.set_token_values(token_values);
+  validation_train_batch.set_real_scores(real_scores);
+  return validation_train_batch;
 }
 
 /// Returns a timed setting's real score, its TFLOP/s compared with the peak: ln(tflops / peak_fp8_tflops). 0 is the
@@ -796,7 +796,7 @@ std::string make_model_path() {
 ///   peak_fp8_tflops   the tensor cores' FP8 peak at the top SM clock, as compute_peak_fp8_tflops gives it
 ///   knob_names        the knobs' names, in the order the settings give their values
 ///   settings_file     the data set's settings file, as open_settings_file opens it; it moves past the rows read
-TrainingBatch time_training_batch(KernelInput& kernel_input, const Tokenizer& tokenizer, double peak_fp8_tflops, const std::vector<std::string>& knob_names, std::ifstream& settings_file) {
+TrainBatch time_train_batch(KernelInput& kernel_input, const Tokenizer& tokenizer, double peak_fp8_tflops, const std::vector<std::string>& knob_names, std::ifstream& settings_file) {
   std::vector<int> token_ids;
   std::vector<float> token_values;
   std::vector<float> real_scores;
@@ -820,32 +820,32 @@ TrainingBatch time_training_batch(KernelInput& kernel_input, const Tokenizer& to
     next_kernel_settings = KernelSetting::take_next_settings(settings_file, missing_count);
   }
 
-  TrainingBatch training_batch;
-  training_batch.set_token_ids(token_ids);
-  training_batch.set_token_values(token_values);
-  training_batch.set_real_scores(real_scores);
-  return training_batch;
+  TrainBatch train_batch;
+  train_batch.set_token_ids(token_ids);
+  train_batch.set_token_values(token_values);
+  train_batch.set_real_scores(real_scores);
+  return train_batch;
 }
 
 /// Trains the model one step on a batch and returns what the step gave, its learning rate and its time included.
 ///
-///   cost_model_training   the model, its gradients and AdamW's state; they change
-///   activations           the batch's buffers; written
-///   workspace             the buffers the step shares
-///   real_scores           {batch_settings} float: the batch's real scores; written
-///   training_batch        the batch, as time_training_batch gives it, with batch_settings settings
-///   step_number           which step this is, from 1
-///   train_steps           the training's steps in all, as compute_train_steps gives them
-TrainStepResult train_cost_model_step(const CostModelTraining& cost_model_training, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores, const TrainingBatch& training_batch, int step_number, int train_steps) {
-  const CostModel& cost_model = cost_model_training.get_cost_model();
-  const CostModel& gradients = cost_model_training.get_gradients();
-  const CostModelAdamW& cost_model_adamw = cost_model_training.get_cost_model_adamw();
+///   cost_model_train_state   the model, its gradients and AdamW's state; they change
+///   activations              the batch's buffers; written
+///   workspace                the buffers the step shares
+///   real_scores              {batch_settings} float: the batch's real scores; written
+///   train_batch              the batch, as time_train_batch gives it, with batch_settings settings
+///   step_number              which step this is, from 1
+///   train_steps              the training's steps in all, as compute_train_steps gives them
+TrainStepResult train_cost_model_step(const CostModelTrainState& cost_model_train_state, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores, const TrainBatch& train_batch, int step_number, int train_steps) {
+  const CostModelParameters& cost_model_parameters = cost_model_train_state.get_cost_model_parameters();
+  const CostModelParameters& gradients = cost_model_train_state.get_gradients();
+  const CostModelAdamWState& cost_model_adamw_state = cost_model_train_state.get_cost_model_adamw_state();
   // The step's time counts copying its batch to the GPU, not timing its settings. Reading the loss and the norm back
   // waits for the GPU, so the time includes the GPU's work.
   const auto start_time = std::chrono::steady_clock::now();
-  copy_training_batch(activations, real_scores, training_batch);
+  copy_train_batch(activations, real_scores, train_batch);
   const float learning_rate = make_learning_rate(step_number, train_steps);
-  TrainStepResult train_step_result = run_train_step(cost_model, gradients, cost_model_adamw, activations, workspace, real_scores, step_number, learning_rate);
+  TrainStepResult train_step_result = run_train_step(cost_model_parameters, gradients, cost_model_adamw_state, activations, workspace, real_scores, step_number, learning_rate);
   const auto end_time = std::chrono::steady_clock::now();
   const std::chrono::duration<double, std::milli> step_duration = end_time - start_time;
   const double milliseconds = step_duration.count();
@@ -856,15 +856,15 @@ TrainStepResult train_cost_model_step(const CostModelTraining& cost_model_traini
 
 /// Copies a batch's token ids, token values and real scores to the GPU, where the model reads them.
 ///
-///   activations      its token_ids and token_values are written
-///   real_scores      {batch_settings} float: written
-///   training_batch   the batch, with batch_settings settings
-void copy_training_batch(const CostModelActivations& activations, const Tensor& real_scores, const TrainingBatch& training_batch) {
+///   activations   its token_ids and token_values are written
+///   real_scores   {batch_settings} float: written
+///   train_batch   the batch, with batch_settings settings
+void copy_train_batch(const CostModelActivations& activations, const Tensor& real_scores, const TrainBatch& train_batch) {
   const Tensor& token_ids = activations.get_token_ids();
   const Tensor& token_values = activations.get_token_values();
-  const std::vector<int>& batch_token_ids = training_batch.get_token_ids();
-  const std::vector<float>& batch_token_values = training_batch.get_token_values();
-  const std::vector<float>& batch_real_scores = training_batch.get_real_scores();
+  const std::vector<int>& batch_token_ids = train_batch.get_token_ids();
+  const std::vector<float>& batch_token_values = train_batch.get_token_values();
+  const std::vector<float>& batch_real_scores = train_batch.get_real_scores();
   const int* batch_token_ids_data = batch_token_ids.data();
   const float* batch_token_values_data = batch_token_values.data();
   const float* batch_real_scores_data = batch_real_scores.data();
@@ -895,22 +895,22 @@ float make_learning_rate(int step_number, int train_steps) {
 /// Trains the model one step on a batch of timed settings and returns the batch's loss before the step and the
 /// gradients' norm: the forward, the loss, the backward, then one AdamW step. The step's time is left for the caller.
 ///
-///   cost_model         the model's parameters; the step changes them
-///   gradients          the parameters' gradients, all 0 before; they are 0 again after the step
-///   cost_model_adamw   AdamW's state for each of the model's tensors; the step changes it
-///   activations        its token_ids and token_values hold the batch's settings; the rest is written
-///   workspace          the buffers the steps share, used only inside this call
-///   real_scores        {settings} float: each setting's real score, in the same order as token_ids
-///   step_number        which step this is, from 1
-///   learning_rate      how far this step moves the parameters, from the schedule
-TrainStepResult run_train_step(const CostModel& cost_model, const CostModel& gradients, const CostModelAdamW& cost_model_adamw, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores, int step_number, float learning_rate) {
-  run_forward(cost_model, activations, workspace);
+///   cost_model_parameters    the model's parameters; the step changes them
+///   gradients                the parameters' gradients, all 0 before; they are 0 again after the step
+///   cost_model_adamw_state   AdamW's state for each of the model's tensors; the step changes it
+///   activations              its token_ids and token_values hold the batch's settings; the rest is written
+///   workspace                the buffers the steps share, used only inside this call
+///   real_scores              {settings} float: each setting's real score, in the same order as token_ids
+///   step_number              which step this is, from 1
+///   learning_rate            how far this step moves the parameters, from the schedule
+TrainStepResult run_train_step(const CostModelParameters& cost_model_parameters, const CostModelParameters& gradients, const CostModelAdamWState& cost_model_adamw_state, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores, int step_number, float learning_rate) {
+  run_forward(cost_model_parameters, activations, workspace);
   const float loss = run_loss(activations, real_scores, workspace);
-  run_backward(gradients, cost_model, activations, workspace);
+  run_backward(gradients, cost_model_parameters, activations, workspace);
   // AdamW's states hold the model's own tensors, so its step moves the model.
-  run_adamw_step(cost_model_adamw, step_number, learning_rate);
+  run_adamw_step(cost_model_adamw_state, step_number, learning_rate);
 
-  const Tensor& gradient_norm = cost_model_adamw.get_gradient_norm();
+  const Tensor& gradient_norm = cost_model_adamw_state.get_gradient_norm();
   const std::vector<float> gradient_norm_values = gradient_norm.tolist<float>();
   TrainStepResult train_step_result;
   train_step_result.set_loss(loss);
@@ -922,10 +922,10 @@ TrainStepResult run_train_step(const CostModel& cost_model, const CostModel& gra
 /// value_weight, the summary token after them, the blocks one after another, then the summary token's row through the
 /// final layer norm and the score head.
 ///
-///   cost_model    the model's parameters
-///   activations   its token_ids and token_values are read; everything else in it is written
-///   workspace     the buffers the blocks and the score head share, used only inside this call
-void run_forward(const CostModel& cost_model, const CostModelActivations& activations, const CostModelWorkspace& workspace) {
+///   cost_model_parameters   the model's parameters
+///   activations             its token_ids and token_values are read; everything else in it is written
+///   workspace               the buffers the blocks and the score head share, used only inside this call
+void run_forward(const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace) {
   const Tensor& token_ids = activations.get_token_ids();
   const std::size_t settings = token_ids.size(0);
 
@@ -933,15 +933,15 @@ void run_forward(const CostModel& cost_model, const CostModelActivations& activa
   // summary token last.
   const Tensor& tokens = activations.get_tokens();
   const Tensor& token_values = activations.get_token_values();
-  const Tensor& embedding_table = cost_model.get_embedding_table();
-  const Tensor& value_weight = cost_model.get_value_weight();
-  const Tensor& summary_token = cost_model.get_summary_token();
+  const Tensor& embedding_table = cost_model_parameters.get_embedding_table();
+  const Tensor& value_weight = cost_model_parameters.get_value_weight();
+  const Tensor& summary_token = cost_model_parameters.get_summary_token();
   token_embedding_forward(tokens, token_ids, token_values, embedding_table, value_weight, summary_token);
 
   // The blocks, each one's output the next one's input.
   Tensor block_input = tokens;
   for (std::size_t block_index = 0; block_index < block_count; ++block_index) {
-    const CostModelBlock& block = cost_model.get_block(block_index);
+    const CostModelBlockParameters& block = cost_model_parameters.get_block(block_index);
     const CostModelBlockActivations& block_activations = activations.get_block_activations(block_index);
     const Tensor& block_output = activations.get_block_output(block_index);
     run_block_forward(block_output, block_input, block, block_activations, workspace);
@@ -952,24 +952,24 @@ void run_forward(const CostModel& cost_model, const CostModelActivations& activa
   const Tensor& summary = activations.get_summary();
   summary_token_forward(summary, block_input);
 
-  const Tensor& lnf_weight = cost_model.get_lnf_weight();
-  const Tensor& lnf_bias = cost_model.get_lnf_bias();
+  const Tensor& lnf_weight = cost_model_parameters.get_lnf_weight();
+  const Tensor& lnf_bias = cost_model_parameters.get_lnf_bias();
   const Tensor& lnf_output = activations.get_lnf_output();
   const Tensor& lnf_mean = activations.get_lnf_mean();
   const Tensor& lnf_rstd = activations.get_lnf_rstd();
   layer_norm_bf16_forward(lnf_output, lnf_mean, lnf_rstd, summary, lnf_weight, lnf_bias);
 
   // The score head: the linear layer and its GELU as one product, then the score.
-  const Tensor& readout_weight = cost_model.get_readout_weight();
-  const Tensor& readout_bias = cost_model.get_readout_bias();
+  const Tensor& readout_weight = cost_model_parameters.get_readout_weight();
+  const Tensor& readout_bias = cost_model_parameters.get_readout_bias();
   const Tensor& readout_input = activations.get_readout_input();
   const Tensor& readout_hidden = activations.get_readout_hidden();
   const Linear8bitWorkspace& readout_linear = workspace.get_readout_linear();
   const Tensor lnf_output_rows = lnf_output.view({settings, embedding_dim});
   gelu_8bit_forward(readout_input, readout_hidden, lnf_output_rows, readout_weight, readout_bias, readout_linear);
 
-  const Tensor& score_weight = cost_model.get_score_weight();
-  const Tensor& score_bias = cost_model.get_score_bias();
+  const Tensor& score_weight = cost_model_parameters.get_score_weight();
+  const Tensor& score_bias = cost_model_parameters.get_score_bias();
   const Tensor& scores = activations.get_scores();
   score_head_forward(scores, readout_hidden, score_weight, score_bias);
 }
@@ -982,7 +982,7 @@ void run_forward(const CostModel& cost_model, const CostModelActivations& activa
 ///   block               the block's parameters
 ///   block_activations   what this block keeps for its backward; written
 ///   workspace           the buffers every block shares, used only inside this call
-void run_block_forward(const Tensor& output, const Tensor& input, const CostModelBlock& block, const CostModelBlockActivations& block_activations, const CostModelWorkspace& workspace) {
+void run_block_forward(const Tensor& output, const Tensor& input, const CostModelBlockParameters& block, const CostModelBlockActivations& block_activations, const CostModelWorkspace& workspace) {
   // The attention branch: each token takes in what every other token holds.
   const Tensor& ln1_weight = block.get_ln1_weight();
   const Tensor& ln1_bias = block.get_ln1_bias();
@@ -1061,11 +1061,11 @@ float run_loss(const CostModelActivations& activations, const Tensor& real_score
 /// reverse: the score head, the final layer norm, the blocks from the last to the first, then the embedding table,
 /// value_weight and the summary token.
 ///
-///   gradients     where every gradient goes; must be 0 before, since some are added onto
-///   cost_model    the model's parameters
-///   activations   what the forward kept
-///   workspace     its scores_grad is read; its other gradient buffers are used only inside this call
-void run_backward(const CostModel& gradients, const CostModel& cost_model, const CostModelActivations& activations, const CostModelWorkspace& workspace) {
+///   gradients               where every gradient goes; must be 0 before, since some are added onto
+///   cost_model_parameters   the model's parameters
+///   activations             what the forward kept
+///   workspace               its scores_grad is read; its other gradient buffers are used only inside this call
+void run_backward(const CostModelParameters& gradients, const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace) {
   const Tensor& token_ids = activations.get_token_ids();
   const std::size_t settings = token_ids.size(0);
 
@@ -1076,7 +1076,7 @@ void run_backward(const CostModel& gradients, const CostModel& cost_model, const
   const Tensor& scores_grad = workspace.get_scores_grad();
   const Tensor& readout_input = activations.get_readout_input();
   const Tensor& readout_hidden = activations.get_readout_hidden();
-  const Tensor& score_weight = cost_model.get_score_weight();
+  const Tensor& score_weight = cost_model_parameters.get_score_weight();
   score_head_backward(readout_input_grad, score_weight_grad, score_bias_grad, scores_grad, readout_input, readout_hidden, score_weight);
 
   // The score head's linear layer, back to the final layer norm's output.
@@ -1084,7 +1084,7 @@ void run_backward(const CostModel& gradients, const CostModel& cost_model, const
   const Tensor& readout_weight_grad = gradients.get_readout_weight();
   const Tensor& readout_bias_grad = gradients.get_readout_bias();
   const Tensor& lnf_output = activations.get_lnf_output();
-  const Tensor& readout_weight = cost_model.get_readout_weight();
+  const Tensor& readout_weight = cost_model_parameters.get_readout_weight();
   const Linear8bitWorkspace& readout_linear = workspace.get_readout_linear();
   const Tensor lnf_output_rows = lnf_output.view({settings, embedding_dim});
   linear_8bit_backward(lnf_output_grad, readout_weight_grad, readout_bias_grad, readout_input_grad, lnf_output_rows, readout_weight, readout_linear);
@@ -1094,7 +1094,7 @@ void run_backward(const CostModel& gradients, const CostModel& cost_model, const
   const Tensor& lnf_weight_grad = gradients.get_lnf_weight();
   const Tensor& lnf_bias_grad = gradients.get_lnf_bias();
   const Tensor& summary = activations.get_summary();
-  const Tensor& lnf_weight = cost_model.get_lnf_weight();
+  const Tensor& lnf_weight = cost_model_parameters.get_lnf_weight();
   const Tensor& lnf_mean = activations.get_lnf_mean();
   const Tensor& lnf_rstd = activations.get_lnf_rstd();
   const Tensor lnf_output_grad_rows = lnf_output_grad.view({settings, 1, embedding_dim});
@@ -1112,8 +1112,8 @@ void run_backward(const CostModel& gradients, const CostModel& cost_model, const
   const Tensor& tokens = activations.get_tokens();
   for (std::size_t step = 0; step < block_count; ++step) {
     const std::size_t block_index = block_count - 1 - step;
-    const CostModelBlock& block_gradients = gradients.get_block(block_index);
-    const CostModelBlock& block = cost_model.get_block(block_index);
+    const CostModelBlockParameters& block_gradients = gradients.get_block(block_index);
+    const CostModelBlockParameters& block = cost_model_parameters.get_block(block_index);
     const CostModelBlockActivations& block_activations = activations.get_block_activations(block_index);
     const Tensor& block_input = block_index == 0 ? tokens : activations.get_block_output(block_index - 1);
     run_block_backward(input_grad, block_gradients, output_grad, block_input, block, block_activations, workspace);
@@ -1141,7 +1141,7 @@ void run_backward(const CostModel& gradients, const CostModel& cost_model, const
 ///   block               the block's parameters
 ///   block_activations   what this block's forward kept
 ///   workspace           the buffers every block shares, used only inside this call
-void run_block_backward(const Tensor& input_grad, const CostModelBlock& block_gradients, const Tensor& output_grad, const Tensor& input, const CostModelBlock& block, const CostModelBlockActivations& block_activations, const CostModelWorkspace& workspace) {
+void run_block_backward(const Tensor& input_grad, const CostModelBlockParameters& block_gradients, const Tensor& output_grad, const Tensor& input, const CostModelBlockParameters& block, const CostModelBlockActivations& block_activations, const CostModelWorkspace& workspace) {
   // The MLP branch. The output was residual2 plus the branch, so both get the output's gradient as it is.
   const Tensor& residual2_grad = workspace.get_residual2_grad();
   const Tensor& branch_output_grad = workspace.get_branch_output_grad();
@@ -1214,14 +1214,14 @@ void run_block_backward(const Tensor& input_grad, const CostModelBlock& block_gr
 /// backward. The gradients are first clipped together to max_gradient_norm, so one large step cannot throw the model
 /// off.
 ///
-///   cost_model_adamw   AdamW's state for each of the model's tensors
-///   step_number        which step this is, from 1; AdamW uses it to correct its moments, which start at 0
-///   learning_rate      how far this step moves the parameters, from the schedule
-void run_adamw_step(const CostModelAdamW& cost_model_adamw, int step_number, float learning_rate) {
+///   cost_model_adamw_state   AdamW's state for each of the model's tensors
+///   step_number              which step this is, from 1; AdamW uses it to correct its moments, which start at 0
+///   learning_rate            how far this step moves the parameters, from the schedule
+void run_adamw_step(const CostModelAdamWState& cost_model_adamw_state, int step_number, float learning_rate) {
   // The norm of all the gradients together: from 0, each tensor's squares are added onto it in turn.
-  const std::vector<AdamW8bitState>& adamw_8bit_states = cost_model_adamw.get_adamw_8bit_states();
-  const Tensor& gradient_norm = cost_model_adamw.get_gradient_norm();
-  const Tensor& gradient_norm_block_sums = cost_model_adamw.get_gradient_norm_block_sums();
+  const std::vector<AdamW8bitState>& adamw_8bit_states = cost_model_adamw_state.get_adamw_8bit_states();
+  const Tensor& gradient_norm = cost_model_adamw_state.get_gradient_norm();
+  const Tensor& gradient_norm_block_sums = cost_model_adamw_state.get_gradient_norm_block_sums();
   const GradNormBf16 gradient_norm_kernel(gradient_norm_block_sums);
   gradient_norm.zero_();
   for (const AdamW8bitState& adamw_8bit_state : adamw_8bit_states) {
@@ -1276,37 +1276,37 @@ void print_train_step(const TrainStepResult& train_step_result, int step_number)
 
 /// Returns the model's loss on the validation batch, without training on it.
 ///
-///   cost_model                  the model's parameters
-///   activations                 the batch's buffers; written
-///   workspace                   the buffers the forward shares
-///   real_scores                 {batch_settings} float: the batch's real scores; written
-///   validation_training_batch   the validation batch, as time_validation_settings gives it
-float measure_validation_loss(const CostModel& cost_model, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores, const TrainingBatch& validation_training_batch) {
-  copy_training_batch(activations, real_scores, validation_training_batch);
-  return run_validation_step(cost_model, activations, workspace, real_scores);
+///   cost_model_parameters    the model's parameters
+///   activations              the batch's buffers; written
+///   workspace                the buffers the forward shares
+///   real_scores              {batch_settings} float: the batch's real scores; written
+///   validation_train_batch   the validation batch, as time_validation_settings gives it
+float measure_validation_loss(const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores, const TrainBatch& validation_train_batch) {
+  copy_train_batch(activations, real_scores, validation_train_batch);
+  return run_validation_step(cost_model_parameters, activations, workspace, real_scores);
 }
 
 /// Returns the model's loss on a batch without training on it: the forward and the loss only, so nothing changes.
 ///
-///   cost_model    the model's parameters
-///   activations   its token_ids and token_values hold the batch's settings; the rest is written
-///   workspace     the buffers the steps share, used only inside this call
-///   real_scores   {settings} float: each setting's real score, in the same order as token_ids
-float run_validation_step(const CostModel& cost_model, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores) {
-  run_forward(cost_model, activations, workspace);
+///   cost_model_parameters   the model's parameters
+///   activations             its token_ids and token_values hold the batch's settings; the rest is written
+///   workspace               the buffers the steps share, used only inside this call
+///   real_scores             {settings} float: each setting's real score, in the same order as token_ids
+float run_validation_step(const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores) {
+  run_forward(cost_model_parameters, activations, workspace);
   return run_loss(activations, real_scores, workspace);
 }
 
 /// Returns what a measure on the validation batch gives: the loss, and the percent of the FP8 peak reached by the
 /// setting the model ranks first, by the batch's fastest setting and by its median setting.
 ///
-///   activations                 its scores hold the model's predictions for the validation batch, in its order
-///   validation_training_batch   the validation batch, with its real scores
-///   validation_loss             the model's loss on it, as measure_validation_loss gives it
-ValidationResult make_validation_result(const CostModelActivations& activations, const TrainingBatch& validation_training_batch, float validation_loss) {
+///   activations              its scores hold the model's predictions for the validation batch, in its order
+///   validation_train_batch   the validation batch, with its real scores
+///   validation_loss          the model's loss on it, as measure_validation_loss gives it
+ValidationResult make_validation_result(const CostModelActivations& activations, const TrainBatch& validation_train_batch, float validation_loss) {
   const Tensor& scores = activations.get_scores();
   const std::vector<float> predicted_scores = scores.tolist<float>();
-  const std::vector<float>& batch_real_scores = validation_training_batch.get_real_scores();
+  const std::vector<float>& batch_real_scores = validation_train_batch.get_real_scores();
   // The model's pick is the setting it predicts fastest; what counts is how fast that setting really runs.
   const auto picked_place = std::max_element(predicted_scores.begin(), predicted_scores.end());
   const std::size_t picked_index = static_cast<std::size_t>(picked_place - predicted_scores.begin());
@@ -1353,9 +1353,9 @@ void print_validation_loss(const std::vector<int>& validation_shape, const Valid
 /// Saves the model's parameters to a file, in the layout this file's first comment gives. The file is written under
 /// another name first and renamed when whole, so a run stopped during a save leaves the last whole save as it was.
 ///
-///   cost_model   the model's parameters
-///   model_path   the file to save to, as make_model_path gives it
-void save_cost_model(const CostModel& cost_model, const std::string& model_path) {
+///   cost_model_parameters   the model's parameters
+///   model_path              the file to save to, as make_model_path gives it
+void save_cost_model(const CostModelParameters& cost_model_parameters, const std::string& model_path) {
   const std::filesystem::path model_file_path = model_path;
   const std::filesystem::path model_folder = model_file_path.parent_path();
   std::filesystem::create_directories(model_folder);
@@ -1363,7 +1363,7 @@ void save_cost_model(const CostModel& cost_model, const std::string& model_path)
   std::ofstream model_file(unfinished_path, std::ios::binary);
   if (!model_file) throw Error(error_message::cannot_open, unfinished_path);
 
-  const std::vector<Tensor> tensors = list_tensors(cost_model);
+  const std::vector<Tensor> tensors = list_tensors(cost_model_parameters);
   const std::uint64_t tensor_count = tensors.size();
   write_number(model_file, tensor_count);
   for (const Tensor& tensor : tensors) write_tensor(model_file, tensor);

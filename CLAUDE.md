@@ -155,8 +155,13 @@ when they are next rewritten.
   `builder.h`.
 - A name says whether it holds one thing or many: `read_kernel_build_config` returns one kernel,
   `read_kernels_build_config` returns the list.
-- Types are `PascalCase` (`KernelBuildConfig`, `CostModel`). Functions and variables are `snake_case`. Private members
-  end in `_`.
+- Types are `PascalCase` (`KernelBuildConfig`, `CostModelParameters`). Functions and variables are `snake_case`. Private
+  members end in `_`.
+- A class is a noun phrase for what it holds, its main noun last, and a type is never used for something it is not:
+  the gradients are `CostModelParameters`, as the parameters are, not a `CostModel`. A structure that holds an
+  optimizer's or a training's state ends in `State` (`CostModelAdamWState`, `CostModelTrainState`), and no name ends
+  in a vague `Object` (`KernelObjectFile`, the object file nvcc wrote). Names say `train`, not `training`
+  (`TrainBatch`, `TrainStepResult`, `train_kernel_settings`).
 - Name a value by what it holds, in whole English words: `settings`, `milliseconds`, `kernel_index`. No type labels
   such as `_val`, `_list`, `_map` or `_ptr` (NL.5). A variable that still holds raw JSON ends in `_json`
   (`knob_json`), to tell it from the struct it becomes.

@@ -1,6 +1,6 @@
-// KernelBuilderObject.h: one built copy of a kernel, the object file nvcc made for one combination of its compiled knobs.
-#ifndef TUNER_STRUCTURES_KERNEL_BUILDER_OBJECT_H
-#define TUNER_STRUCTURES_KERNEL_BUILDER_OBJECT_H
+// KernelObjectFile.h: one built copy of a kernel, the object file nvcc made for one combination of its compiled knobs.
+#ifndef TUNER_STRUCTURES_KERNEL_OBJECT_FILE_H
+#define TUNER_STRUCTURES_KERNEL_OBJECT_FILE_H
 
 #include <algorithm>
 #include <atomic>
@@ -16,7 +16,7 @@ namespace tuner {
 
 /// One built copy of a kernel: the compiled knobs' values it is built for, the nvcc command that builds it, where
 /// its object file is, and how its build ended.
-class KernelBuilderObject {
+class KernelObjectFile {
  private:
   std::vector<int> compiled_values_;  // One value for each compiled knob, in kernels_build_config.json's order.
   std::string command_;  // The nvcc command that builds it.
@@ -37,11 +37,11 @@ class KernelBuilderObject {
 
   /// Returns the nvcc commands of the copies, in their order.
   ///
-  ///   kernel_objects   the copies of a kernel
-  static std::vector<std::string> get_all_commands(const std::vector<KernelBuilderObject>& kernel_objects) {
+  ///   kernel_object_files   the copies of a kernel
+  static std::vector<std::string> get_all_commands(const std::vector<KernelObjectFile>& kernel_object_files) {
     std::vector<std::string> commands;
-    for (const KernelBuilderObject& kernel_object : kernel_objects) {
-      const std::string& command = kernel_object.get_command();
+    for (const KernelObjectFile& kernel_object_file : kernel_object_files) {
+      const std::string& command = kernel_object_file.get_command();
       commands.push_back(command);
     }
     return commands;
@@ -84,4 +84,4 @@ class KernelBuilderObject {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_KERNEL_BUILDER_OBJECT_H
+#endif  // TUNER_STRUCTURES_KERNEL_OBJECT_FILE_H

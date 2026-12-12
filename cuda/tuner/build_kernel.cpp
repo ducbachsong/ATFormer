@@ -6,7 +6,7 @@
 //
 // A compiled knob is a template parameter of the kernel, so each value needs its own build: each nvcc command passes
 // each compiled knob as a macro of its own, KNOB_ and the knob's name in capitals (-DKNOB_ROW_GROUPS=2). Launched
-// knobs are not in it. KernelBuilderObject's run_commands_in_parallel runs the commands with one on each core at a
+// knobs are not in it. KernelObjectFile's run_commands_in_parallel runs the commands with one on each core at a
 // time: when a command finishes, its core takes the next one not yet started.
 #include <cctype>
 #include <cstddef>
@@ -23,7 +23,7 @@
 #include "structures/CompiledKnob.h"
 #include "structures/Enums.h"
 #include "structures/Error.h"
-#include "structures/KernelBuilderObject.h"
+#include "structures/KernelObjectFile.h"
 #include "structures/KernelBuildConfig.h"
 #include "structures/KernelRunResult.h"
 
@@ -42,14 +42,14 @@ const bool is_added = add_kernel_copy<KERNEL_COMPILED_KNOBS>();
 
 std::string write_kernel_copy_source(const std::string& build_folder = default_build_folder);
 std::string make_run_path(const std::string& kernel_name);
-std::vector<KernelBuilderObject> build_kernel(const KernelBuildConfig& kernel_build_config, const std::string& source_path, const std::string& run_path, const std::string& build_folder = default_build_folder);
+std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build_config, const std::string& source_path, const std::string& run_path, const std::string& build_folder = default_build_folder);
 std::string make_file_stem_from_compiled_values(const std::vector<int>& compiled_values);
 std::string build_command(const std::vector<CompiledKnob>& compiled_knobs, const std::vector<int>& compiled_values, const std::string& source_path, const std::string& run_path, const std::string& object_path, const std::string& log_path);
 std::string make_nvcc_flags();
 std::string make_knob_macro_name(const std::string& knob_name);
-std::vector<KernelBuilderObject> select_built_kernel_objects(const std::vector<KernelBuilderObject>& kernel_objects);
-std::string link_objects_into_program(const KernelBuildConfig& kernel_build_config, const std::vector<KernelBuilderObject>& built_kernel_objects, const std::string& run_path, const std::string& main_path, const std::string& build_folder = default_build_folder);
-void write_object_list(const std::vector<KernelBuilderObject>& built_kernel_objects, const std::string& object_list_path);
+std::vector<KernelObjectFile> select_built_kernel_object_files(const std::vector<KernelObjectFile>& kernel_object_files);
+std::string link_objects_into_program(const KernelBuildConfig& kernel_build_config, const std::vector<KernelObjectFile>& built_kernel_object_files, const std::string& run_path, const std::string& main_path, const std::string& build_folder = default_build_folder);
+void write_object_list(const std::vector<KernelObjectFile>& built_kernel_object_files, const std::string& object_list_path);
 std::string make_link_command(const std::string& run_path, const std::string& main_path, const std::string& object_list_path, const std::string& program_path);
 
 }  // namespace tuner
@@ -60,14 +60,14 @@ int main() {
     const KernelBuildConfig kernel_build_config = KernelBuildConfig::read_kernel_build_config(built_kernel_name);
     const std::string source_path = write_kernel_copy_source();
     const std::string run_path = make_run_path(built_kernel_name);
-    const std::vector<KernelBuilderObject> kernel_objects = build_kernel(kernel_build_config, source_path, run_path);
-    const std::vector<KernelBuilderObject> built_kernel_objects = select_built_kernel_objects(kernel_objects);
-    const std::size_t copy_count = kernel_objects.size();
-    const std::size_t built_count = built_kernel_objects.size();
+    const std::vector<KernelObjectFile> kernel_object_files = build_kernel(kernel_build_config, source_path, run_path);
+    const std::vector<KernelObjectFile> built_kernel_object_files = select_built_kernel_object_files(kernel_object_files);
+    const std::size_t copy_count = kernel_object_files.size();
+    const std::size_t built_count = built_kernel_object_files.size();
     const std::size_t failed_count = copy_count - built_count;
     std::printf("%zu copies built, %zu failed\n", built_count, failed_count);
 
-    const std::string program_path = link_objects_into_program(kernel_build_config, built_kernel_objects, run_path, tune_main_path);
+    const std::string program_path = link_objects_into_program(kernel_build_config, built_kernel_object_files, run_path, tune_main_path);
     const char* program_text = program_path.c_str();
     std::printf("program: %s\n", program_text);
   } catch (const std::exception& error) {
@@ -108,39 +108,39 @@ std::string make_run_path(const std::string& kernel_name) {
 ///   source_path           the file nvcc compiles, the same for every kernel
 ///   run_path              the kernel's run file, put in front of the source
 ///   build_folder          where the kernel's folder of object files goes; default_build_folder when not given
-std::vector<KernelBuilderObject> build_kernel(const KernelBuildConfig& kernel_build_config, const std::string& source_path, const std::string& run_path, const std::string& build_folder) {
+std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build_config, const std::string& source_path, const std::string& run_path, const std::string& build_folder) {
   const std::string& kernel_name = kernel_build_config.get_name();
   const std::string kernel_folder = build_folder + "/" + kernel_name;
   std::filesystem::create_directories(kernel_folder);
 
   const std::vector<CompiledKnob> compiled_knobs = CompiledKnob::get_compiled_knobs(kernel_build_config);
   const std::vector<std::vector<int>> compiled_combinations = CompiledKnob::get_compiled_combinations(compiled_knobs);
-  std::vector<KernelBuilderObject> kernel_objects;
+  std::vector<KernelObjectFile> kernel_object_files;
   for (const std::vector<int>& compiled_values : compiled_combinations) {
     const std::string file_stem = make_file_stem_from_compiled_values(compiled_values);
     const std::string object_path = kernel_folder + "/" + file_stem + object_extension;
     const std::string log_path = kernel_folder + "/" + file_stem + log_extension;
     const std::string command = build_command(compiled_knobs, compiled_values, source_path, run_path, object_path, log_path);
-    KernelBuilderObject kernel_object;
-    kernel_object.set_compiled_values(compiled_values);
-    kernel_object.set_path(object_path);
-    kernel_object.set_command(command);
-    kernel_objects.push_back(kernel_object);
+    KernelObjectFile kernel_object_file;
+    kernel_object_file.set_compiled_values(compiled_values);
+    kernel_object_file.set_path(object_path);
+    kernel_object_file.set_command(command);
+    kernel_object_files.push_back(kernel_object_file);
   }
 
-  const std::vector<std::string> commands = KernelBuilderObject::get_all_commands(kernel_objects);
-  const std::vector<int> exit_codes = KernelBuilderObject::run_commands_in_parallel(commands);
+  const std::vector<std::string> commands = KernelObjectFile::get_all_commands(kernel_object_files);
+  const std::vector<int> exit_codes = KernelObjectFile::run_commands_in_parallel(commands);
   // A copy nvcc could not build is kept, marked compile_failed: the model learns from it which settings cannot be
   // built. A copy that built keeps not_run until it is timed.
-  for (std::size_t index = 0; index < kernel_objects.size(); ++index) {
+  for (std::size_t index = 0; index < kernel_object_files.size(); ++index) {
     const bool built = exit_codes[index] == 0;
     if (built) continue;
     KernelRunResult kernel_run_result;
     kernel_run_result.set_status(RunStatus::compile_failed);
-    KernelBuilderObject& kernel_object = kernel_objects[index];
-    kernel_object.set_kernel_run_result(kernel_run_result);
+    KernelObjectFile& kernel_object_file = kernel_object_files[index];
+    kernel_object_file.set_kernel_run_result(kernel_run_result);
   }
-  return kernel_objects;
+  return kernel_object_files;
 }
 
 /// Returns the file name, without its extension, that a copy's object file and log share: its compiled knobs' values
@@ -217,33 +217,33 @@ std::string make_knob_macro_name(const std::string& knob_name) {
 
 /// Returns the copies whose build succeeded, the only ones with an object file to link.
 ///
-///   kernel_objects   every copy build_kernel returned, failed builds included
-std::vector<KernelBuilderObject> select_built_kernel_objects(const std::vector<KernelBuilderObject>& kernel_objects) {
-  std::vector<KernelBuilderObject> built_kernel_objects;
-  for (const KernelBuilderObject& kernel_object : kernel_objects) {
-    const KernelRunResult& kernel_run_result = kernel_object.get_kernel_run_result();
+///   kernel_object_files   every copy build_kernel returned, failed builds included
+std::vector<KernelObjectFile> select_built_kernel_object_files(const std::vector<KernelObjectFile>& kernel_object_files) {
+  std::vector<KernelObjectFile> built_kernel_object_files;
+  for (const KernelObjectFile& kernel_object_file : kernel_object_files) {
+    const KernelRunResult& kernel_run_result = kernel_object_file.get_kernel_run_result();
     const RunStatus status = kernel_run_result.get_status();
     const bool failed = status == RunStatus::compile_failed;
     if (failed) continue;
-    built_kernel_objects.push_back(kernel_object);
+    built_kernel_object_files.push_back(kernel_object_file);
   }
-  return built_kernel_objects;
+  return built_kernel_object_files;
 }
 
 /// Compiles the tuner's main file and links it with every built copy into the program that tunes the kernel, and
 /// returns the program's path. The program is named for the kernel and sits beside its object files.
 ///
-///   kernel_build_config    the kernel, for its name
-///   built_kernel_objects   the copies whose build succeeded, as select_built_kernel_objects returns them
-///   run_path               the kernel's run file, put in front of the main file
-///   main_path              the file with the program's main
-///   build_folder           where the kernel's folder of object files is; default_build_folder when not given
-std::string link_objects_into_program(const KernelBuildConfig& kernel_build_config, const std::vector<KernelBuilderObject>& built_kernel_objects, const std::string& run_path, const std::string& main_path, const std::string& build_folder) {
+///   kernel_build_config         the kernel, for its name
+///   built_kernel_object_files   the copies whose build succeeded, as select_built_kernel_object_files returns them
+///   run_path                    the kernel's run file, put in front of the main file
+///   main_path                   the file with the program's main
+///   build_folder                where the kernel's folder of object files is; default_build_folder when not given
+std::string link_objects_into_program(const KernelBuildConfig& kernel_build_config, const std::vector<KernelObjectFile>& built_kernel_object_files, const std::string& run_path, const std::string& main_path, const std::string& build_folder) {
   const std::string& kernel_name = kernel_build_config.get_name();
   const std::string kernel_folder = build_folder + "/" + kernel_name;
   const std::string object_list_path = kernel_folder + "/" + object_list_file_name;
   const std::string program_path = kernel_folder + "/" + kernel_name;
-  write_object_list(built_kernel_objects, object_list_path);
+  write_object_list(built_kernel_object_files, object_list_path);
   const std::string command = make_link_command(run_path, main_path, object_list_path, program_path);
   const char* command_text = command.c_str();
   const int exit_code = std::system(command_text);
@@ -253,15 +253,15 @@ std::string link_objects_into_program(const KernelBuildConfig& kernel_build_conf
 
 /// Writes the copies' object file paths into a file, one on each line, for nvcc to read during the link.
 ///
-///   built_kernel_objects   the copies to link
-///   object_list_path       where to write the list
-void write_object_list(const std::vector<KernelBuilderObject>& built_kernel_objects, const std::string& object_list_path) {
+///   built_kernel_object_files   the copies to link
+///   object_list_path            where to write the list
+void write_object_list(const std::vector<KernelObjectFile>& built_kernel_object_files, const std::string& object_list_path) {
   std::ofstream object_list(object_list_path);
   if (!object_list) throw Error(error_message::cannot_open, object_list_path);
   // Each object file is named on its own, not packed into a library: the linker would leave out of a library any
   // object file nothing calls, and these copies are only reached through the table they add themselves to.
-  for (const KernelBuilderObject& kernel_object : built_kernel_objects) {
-    const std::string& object_path = kernel_object.get_path();
+  for (const KernelObjectFile& kernel_object_file : built_kernel_object_files) {
+    const std::string& object_path = kernel_object_file.get_path();
     object_list << object_path << '\n';
   }
 }
