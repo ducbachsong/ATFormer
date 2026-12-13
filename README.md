@@ -72,11 +72,11 @@ about 3 ms. The whole 3,853-step run takes about 6½ hours on one H100 PCIe.
 | NVIDIA H100 (SXM, PCIe or NVL) | H100 PCIe 80 GB | The kernels use WGMMA, TMA and clusters, which need `sm_90a`. |
 | Linux | Ubuntu | The builder runs shell commands; the programs run from the repository's root. |
 | CUDA toolkit | 12.8 | `nvcc` builds the kernels and the tuning program. |
-| A C++17 compiler | g++ | Builds `write_data_set` and `build_kernel`. |
+| A C++17 compiler and make | g++, GNU make | Build and run the host programs and the test. |
 | CPU cores | 28 | The build runs one nvcc per core; fewer cores only make it slower. |
 | Disk | about 3 GB free | The 2,560 object files of one kernel's build, and its data set (78 MB). |
 
-There is nothing to install besides these: the one third-party library, nlohmann/json, is in `cuda/tuner/lib/`.
+There is nothing to install besides these: the one third-party library, nlohmann/json, is in `third_party/`.
 
 ## Quick start
 
@@ -85,31 +85,39 @@ From the repository's root, on a machine with an H100:
 ```sh
 export PATH=/usr/local/cuda/bin:$PATH
 
+# 0. Check that every knob value has a token id (a second).
+make test
+
 # 1. Write the data set: 2,000,000 settings of the kernel's knobs (a few seconds).
-g++ -std=c++17 -O2 cuda/tuner/write_data_set.cpp -o write_data_set
-./write_data_set
+make data
 
 # 2. Build every compiled setting of the kernel and link the tuning program (about 7 minutes on 28 cores).
-g++ -std=c++17 -O2 -pthread cuda/tuner/build_kernel.cpp -o build_kernel
-./build_kernel
+make build
 
 # 3. Time settings and train the cost model (about 6½ hours), in a session that outlasts the connection.
-tmux new-session -s qkv "./cuda/tuner/build/qkv/qkv 2>&1 | tee train.log"
+mkdir -p logs
+tmux new-session -s qkv "make train 2>&1 | tee logs/qkv_train.log"
 ```
 
-Reattach to the run with `tmux attach -t qkv`. The model is saved to `cuda/tuner/models/qkv.bin` every 500 steps and
-at the end. To tune another kernel, change `built_kernel_name` in `cuda/tuner/config/config.h` and run the three steps
-again.
+Each target compiles the program it runs into `build/` first. `make relink` links the tuning program again after a
+change to `tools/train_cost_model.cu` alone, and `make clean` deletes `build/`.
+
+Reattach to the run with `tmux attach -t qkv`. The model is saved to `models/qkv.bin` every 500 steps and
+at the end. To tune another kernel, change `built_kernel_name` in `tuner/config.h` and run the steps again: the
+Makefile reads the kernel's name from there.
 
 What each step prints:
 
 ```text
-$ ./write_data_set
-data set: cuda/tuner/data-set/qkv.csv
+$ make test
+ok: every knob value of 15 kernels has a token id
 
-$ ./build_kernel
+$ make data
+data set: data/qkv.csv
+
+$ make build
 2560 copies built, 0 failed
-program: cuda/tuner/build/qkv/qkv
+program: build/qkv/qkv
 ```
 
 The tuning program's log is described in [Reading the log](#reading-the-log).
@@ -127,10 +135,10 @@ The tuning program's log is described in [Reading the log](#reading-the-log).
         ▼              ▼               ▼                            │
   build_kernel   (compiled knobs)  write_data_set                   │
   one object file per                2,000,000 random settings      │
-  compiled combination               data-set/<kernel>.csv          │
+  compiled combination               data/<kernel>.csv              │
         │                                   │                       │
         ▼                                   ▼                       ▼
-  build/<kernel>/<kernel> ──── the tuning program (cost_model_8bit.cu) ─────────────┐
+  build/<kernel>/<kernel> ──── the tuning program (train_cost_model.cu) ─────────────┐
                                  for each step:                                     │
                                    read the next rows, time them until 256 have run │
                                    turn each setting into tokens                    │
@@ -143,13 +151,13 @@ Three programs do the work, each a single source file:
 
 | Program | Source | Runs on | Does |
 | --- | --- | --- | --- |
-| `write_data_set` | `cuda/tuner/write_data_set.cpp` | CPU | Writes the kernel's data set of settings. |
-| `build_kernel` | `cuda/tuner/build_kernel.cpp` | CPU, every core | Builds one copy of the kernel for each combination of its compiled knobs, and links them with the tuning program. |
-| `<kernel>` (the tuning program) | `cuda/tuner/cost_model_8bit.cu` | GPU | Times settings, trains the cost model on them, validates and saves it. |
+| `write_data_set` | `tools/write_data_set.cpp` | CPU | Writes the kernel's data set of settings. |
+| `build_kernel` | `build_kernel.cpp` | CPU, every core | Builds one copy of the kernel for each combination of its compiled knobs, and links them with the tuning program. |
+| `<kernel>` (the tuning program) | `tools/train_cost_model.cu` | GPU | Times settings, trains the cost model on them, validates and saves it. |
 
 ### Kernels
 
-The kernels live in `cuda/kernels/`. The four in `cuda/kernels/prod/` are the products the tuner tunes; the rest are
+The kernels live in `kernels/`. The four in `kernels/gemm/` are the products the tuner tunes; the rest are
 the cost model's own layers (attention, layer norm, GELU, the loss, AdamW).
 
 | Prod kernel | Computes | Serves |
@@ -215,7 +223,7 @@ and took most of the timing in an early run. For the same reason `block_rows_per
 
 ### The data set
 
-`write_data_set` writes `cuda/tuner/data-set/<kernel>.csv`: 2,000,000 different settings, each a combination of one
+`write_data_set` writes `data/<kernel>.csv`: 2,000,000 different settings, each a combination of one
 value of every knob, picked at random (seed 4, so the same config always writes the same file). A header row names
 the knobs, and each row is one setting:
 
@@ -236,22 +244,22 @@ Each size knob lists 10 sizes, spread evenly in log2 between its smallest and it
 
 `build_kernel` reads the kernel's compiled knobs and their values, and:
 
-1. writes `kernel_copy.cu` into `cuda/tuner/build/<kernel>/`. This one file is the same for every kernel.
+1. writes `kernel_copy.cu` into `build/<kernel>/`. This one file is the same for every kernel.
 2. runs one nvcc for each combination of compiled values, as many at once as the CPU has cores. Each passes the
-   kernel's run file in front of the copy file (`-include cuda/tuner/kernel_runs/qkv_run.cuh`) and each compiled knob
+   kernel's run file in front of the copy file (`-include tuner/kernel_runs/qkv_run.cuh`) and each compiled knob
    as a macro (`-DKNOB_ROW_GROUPS=2`), and compiles it into its own object file (`-c`), with nvcc's output in a log
    beside it. Each object file adds its copy of the kernel to a table the tuning program looks settings up in.
-3. lists the object files that built in `objects.txt` and links them with `cost_model_8bit.cu` into
-   `cuda/tuner/build/<kernel>/<kernel>`.
+3. lists the object files that built in `objects.txt` and links them with `train_cost_model.cu` into
+   `build/<kernel>/<kernel>`.
 
 A combination that fails to build is reported and left out of the link. Its log says why.
 
-If only `cost_model_8bit.cu` changes, relink without building the copies again:
+If only `train_cost_model.cu` changes, `make relink` links it again without building the copies, which runs:
 
 ```sh
 nvcc -O3 -std=c++17 -gencode arch=compute_90a,code=sm_90a \
-  -include cuda/tuner/kernel_runs/qkv_run.cuh cuda/tuner/cost_model_8bit.cu \
-  --options-file cuda/tuner/build/qkv/objects.txt -o cuda/tuner/build/qkv/qkv
+  -include tuner/kernel_runs/qkv_run.cuh tools/train_cost_model.cu \
+  --options-file build/qkv/objects.txt -o build/qkv/qkv
 ```
 
 ### Timing a setting
@@ -371,7 +379,7 @@ The closer pick comes to best, the better the model chooses settings at sizes it
 
 ### Saving the model
 
-The model's parameters are saved to `cuda/tuner/models/<kernel>.bin` every 500 steps and once more at the end. A save
+The model's parameters are saved to `models/<kernel>.bin` every 500 steps and once more at the end. A save
 writes `<kernel>.bin.unfinished` first and renames it when it is whole, so a run stopped during a save leaves the last
 whole save in place.
 
@@ -421,7 +429,7 @@ def read_cost_model(path):
 The program first prints its setup:
 
 ```text
-kernel   qkv | data set cuda/tuner/data-set/qkv.csv | 12 knobs
+kernel   qkv | data set data/qkv.csv | 12 knobs
 model    3 blocks | embedding_dim 128 | vocab_size 115 | 641284 parameters
 training 3853 steps x 256 settings = 986368 settings | 20 tokens a parameter | 13 tokens a setting
 lr       peak 1.00e-03 | min 0.00e+00 | 200 warmup steps, then a cosine to step 3853
@@ -436,7 +444,7 @@ Then three kinds of lines:
 ```text
 step    500 | loss 0.0084 | norm 0.1665 | lr 9.83e-04 | 3.03 ms | 84427 settings/s
 val      step    500 | val loss 0.0259 | peak: pick 28.9% best 28.9% median 13.9% | shape m 16384 n 4736 k 832
-saved    cuda/tuner/models/qkv.bin after step 500
+saved    models/qkv.bin after step 500
 ```
 
 | Line | Printed | Field | Meaning |
@@ -455,11 +463,11 @@ the scores' overall level; the norm, often above 1 at first, settles below 1; an
 
 ## Configuration
 
-Every setting lives in one of four files in `cuda/tuner/config/`:
+Every setting lives in `tuner/config.h` or in one of the three JSON files in `configs/`:
 
 | File | Holds |
 | --- | --- |
-| `config.h` | Every constant the programs use: paths, the kernel to build, nvcc's flags, the data set's size, the model's size, the training's settings, the timing. |
+| `tuner/config.h` | Every constant the programs use: paths, the kernel to build, nvcc's flags, the data set's size, the model's size, the training's settings, the timing. |
 | `kernels_build_config.json` | Each kernel's knobs, and whether each is `compiled` or `launched`. |
 | `data_set_config.json` | Each knob's values, for each kernel. The builder builds every combination of the compiled ones, and the data set is drawn from all of them. |
 | `dictionary.json` | The token id of each kernel, each knob value, each size knob and each run status. |
@@ -490,13 +498,15 @@ new value also needs a token id in `dictionary.json`, and vocab_size follows fro
 
 ## Repository layout
 
+The folders follow the roles the [Pitchfork layout](https://mizux.github.io/pitchfork) and
+[CUTLASS](https://docs.nvidia.com/cutlass/latest/media/docs/cpp/code_organization.html) use: code by what it is for,
+the programs in `tools/`, checks in `tests/`, code not written here in `third_party/`, and everything the programs
+write at the root, outside the code, where git ignores it.
+
 ```text
-cuda/
-├── common/                        code the kernels share
-│   ├── tensor.cuh                 a GPU tensor: shape, dtype, views, copies to and from the CPU
-│   └── tensor_buffer.cuh
+ATFormer/
 ├── kernels/                       the cost model's layers, each in 8 bits where it multiplies
-│   ├── prod/                      the products the tuner tunes
+│   ├── gemm/                      the products the tuner tunes
 │   │   ├── product_8bit.cuh
 │   │   ├── product_gelu_8bit.cuh
 │   │   ├── product_gelu_slope_8bit.cuh
@@ -505,46 +515,57 @@ cuda/
 │   ├── bidirectional_attention_8bit.cuh
 │   ├── layer_norm.cuh, gelu_8bit.cuh, residual.cuh, round_8bit.cuh
 │   ├── summary_token.cuh, score_head.cuh, mse_loss.cuh
-│   └── adamw_8bit.cuh, grad_norm.cuh
+│   └── adamw_8bit.cuh, grad_norm.cuh, attention_8bit.cuh, linear_8bit.cuh, gelu.cuh
+├── common/                        code the kernels share
+│   ├── tensor.cuh                 a GPU tensor: shape, dtype, views, copies to and from the CPU
+│   ├── tensor_buffer.cuh
+│   └── cuda_common.h              CUDA error checks and the H100's numbers
 ├── structures/                    the structures the kernels use, one file each
-└── tuner/
-    ├── write_data_set.cpp         program: writes a kernel's data set
-    ├── build_kernel.cpp           program: builds a kernel's tuning program
-    ├── cost_model_8bit.cu         program: times settings, trains, validates and saves the cost model
-    ├── config/                    config.h and the three JSON files
-    ├── kernel_runs/               one run file for each kernel, and the run code they share
-    ├── structures/                the tuner's structures, one file each
-    ├── helpers/
-    │   ├── generate_dataset.h     picks and writes the data set's settings
-    │   ├── kernel_run_timing.cuh  times one launch, and a setting as the mean of its runs
-    │   └── shape_view.cuh         views of the largest inputs at a smaller shape
-    ├── lib/json.hpp               nlohmann/json
-    ├── data-set/                  written: <kernel>.csv
-    ├── build/                     written: <kernel>/ with its object files, logs and program
-    └── models/                    written: <kernel>.bin
+├── tuner/                         the tuner's headers
+│   ├── config.h                   every constant the programs use
+│   ├── data_set.h                 picks and writes the data set's settings
+│   ├── timing.cuh                 times one launch, and a setting as the mean of its runs
+│   ├── shape_view.cuh             views of the largest inputs at a smaller shape
+│   ├── kernel_runs/               one run file for each kernel, and the run code they share
+│   └── structures/                the tuner's structures, one file each
+├── tools/                         the programs, one file each
+│   ├── write_data_set.cpp         writes a kernel's data set
+│   ├── build_kernel.cpp           builds a kernel's tuning program
+│   └── train_cost_model.cu        times settings, trains, validates and saves the cost model
+├── tests/
+│   └── test_dictionary.cpp        checks every knob value has a token id
+├── configs/                       kernels_build_config.json, data_set_config.json, dictionary.json
+├── third_party/
+│   └── json.hpp                   nlohmann/json
+├── Makefile                       test, data, build, relink, train, clean
+├── data/                          written: <kernel>.csv
+├── models/                        written: <kernel>.bin
+├── build/                         written: the programs, and <kernel>/ with its object files, logs and program
+└── logs/                          written: the training logs
 ```
 
 ## Adding a kernel
 
-1. **The kernel.** Write it in `cuda/kernels/prod/`, with each compiled knob as a template parameter and each launched
-   knob as an argument. If an existing prod kernel already does the work at other sizes, reuse it.
-2. **Its run code.** If it runs differently from every existing kernel, add `cuda/tuner/kernel_runs/<prod>_run.cuh`
-   and its input structure in `cuda/tuner/structures/`. It gives `KernelInput`, `init_kernel_input` (makes the inputs
+1. **The kernel.** Write it in `kernels/gemm/`, with each compiled knob as a template parameter and each launched
+   knob as an argument. If an existing GEMM kernel already does the work at other sizes, reuse it.
+2. **Its run code.** If it runs differently from every existing kernel, add `tuner/kernel_runs/<gemm>_run.cuh`
+   and its input structure in `tuner/structures/`. It gives `KernelInput`, `init_kernel_input` (makes the inputs
    once, at the largest shape), `run_kernel_once` (runs one setting once and returns its milliseconds) and the
    `KERNEL_COMPILED_KNOBS` list. See `product_8bit_run.cuh`.
-3. **Its run file.** Add `cuda/tuner/kernel_runs/<kernel>_run.cuh`, which includes the run code and names the kernel:
+3. **Its run file.** Add `tuner/kernel_runs/<kernel>_run.cuh`, which includes the run code and names the kernel:
    `constexpr const char* kernel_name = "<kernel>";`. See `qkv_run.cuh`.
-4. **Its configs.** Add the kernel and its knobs to `kernels_build_config.json`, their values to
-   `data_set_config.json`, and a token id for the kernel and for each new knob value to `dictionary.json`.
+4. **Its configs.** Add the kernel and its knobs to `configs/kernels_build_config.json`, their values to
+   `configs/data_set_config.json`, and a token id for the kernel and for each new knob value to
+   `configs/dictionary.json`. `make test` says which values still have no token id.
 5. **Build and run.** Set `built_kernel_name` in `config.h` and follow [Quick start](#quick-start).
 
 ## Troubleshooting
 
 | Problem | Cause and fix |
 | --- | --- |
-| `./build_kernel` reports every copy failed | `nvcc` is not on the path. Run `export PATH=/usr/local/cuda/bin:$PATH` and build again. A copy's log in `cuda/tuner/build/<kernel>/` says why it failed. |
-| `key '16' not found` (or another value) | A knob value in `data_set_config.json` has no token id in `dictionary.json`. Add one. |
-| `cannot open the file: cuda/tuner/data-set/<kernel>.csv` | The data set was not written, or the programs ran from another folder. Run `./write_data_set` from the repository's root. |
+| `make build` reports every copy failed | `nvcc` is not on the path. Run `export PATH=/usr/local/cuda/bin:$PATH` and build again. A copy's log in `build/<kernel>/` says why it failed. |
+| `key '16' not found` (or another value) | A knob value in `data_set_config.json` has no token id in `dictionary.json`. `make test` lists every such value; add a token id for each. |
+| `cannot open the file: data/<kernel>.csv` | The data set was not written, or the programs ran from another folder. Run `make data` from the repository's root. |
 | Each step takes far longer than 6 s | Too many slow settings: check that `blocks` and `block_rows_per_group` start at 64 and 16, and that `max_run_milliseconds` is set. |
 | The loss jumps from check to check | Expected while the learning rate is at its peak; watch the trend across several checks. |
 | The run stops before the last step | The data set ran out of rows that ran; write it with a larger `data_set_settings`. |

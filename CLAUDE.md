@@ -1,6 +1,6 @@
 # How code is written here
 
-These rules apply to new and rewritten code. The kernels in `cuda/kernels/` still use the earlier style and move over
+These rules apply to new and rewritten code. The kernels in `kernels/` still use the earlier style and move over
 when they are next rewritten.
 
 ## Rules we follow
@@ -17,36 +17,42 @@ when they are next rewritten.
 
 - The tuner's goal: given a shape (m, n, k), the model predicts the setting of the other knobs that runs fastest
   for it. Settings are compared only within one shape; the fastest setting over all shapes means nothing.
-- `cuda/kernels/`: the kernels. `cuda/common/`: shared code. `cuda/tuner/`: the tuner.
+- The repository's root holds folders by role, as the Pitchfork layout and CUTLASS do, never one named for the
+  language: `kernels/` the cost model's layers and, in `kernels/gemm/`, the products the tuner tunes; `common/` the code
+  the kernels share (`tensor.cuh`, `cuda_common.h`); `structures/` the kernels' structures; `tuner/` the tuner's
+  headers; `tools/` the programs, each one file with a `main`, named for what it does (`train_cost_model.cu`);
+  `tests/` the checks `make test` runs; `configs/` the JSON files; `third_party/` code not written here
+  (`json.hpp`, nlohmann/json). What the programs write goes in `data/` (the data sets), `models/` (the trained
+  models) and `build/`, at the root, which git ignores. The `Makefile` runs every step.
+- A name is spelled one way everywhere: `data_set`, never `dataset` or `data-set`.
 - On this branch the kernels serve the tuner's model: when the model needs a kernel to work differently, change the
   kernel's own code, rather than adding a copy, a wrapper or a workaround beside it.
-- A structure a kernel uses lives in `cuda/structures/`, one file each, named for it, not inside the kernel's file:
-  the kernels in `cuda/kernels/` and in `cuda/kernels/prod/` alike.
+- A structure a kernel uses lives in `structures/`, one file each, named for it, not inside the kernel's file:
+  the kernels in `kernels/` and in `kernels/gemm/` alike.
 - Kernel code is written once. Uses that differ only in their sizes or their default knobs share one kernel file,
   named for what it works out (`product_8bit`, `weight_grad_8bit`), and structures with the same fields are one
   structure (`Product8bitCopies`). Each use stays an entry of its own in `kernels_build_config.json`, with its own run
   file.
 - A kernel file that only one other kernel file includes is folded into that file, in a section of its own, and
   deleted (`wgmma_matmul_8bit.cuh` lives inside `linear_8bit.cuh`).
-- Inside `cuda/tuner/`: `structures/` holds the structures (`Error.h` too), `helpers/` the code that serves the rest
-  (`generate_dataset.h`, `kernel_run_timing.cuh`), `lib/` third-party code (`json.hpp`, nlohmann/json), `data-set/` the
-  data files they write (`qkv.csv`), `models/` the trained models' parameters (`qkv.bin`), and `kernel_runs/` each
-  kernel's run file. Data files never sit beside code.
-- Facts about the kernels live in data, not in code, and in two files. `cuda/tuner/config/kernels_build_config.json`
+- Inside `tuner/`: `config.h`, the headers that serve the programs, each named for what it works on (`data_set.h`,
+  `timing.cuh`, `shape_view.cuh`), `structures/` the structures (`Error.h` too) and `kernel_runs/` each kernel's run
+  file. No folder is named for a vague kind (`helpers/`, `utils/`, `lib/`). Data files never sit beside code.
+- Facts about the kernels live in data, not in code, and in two files. `configs/kernels_build_config.json`
   holds only each kernel's knobs and each knob's `run_type` (`compiled` or `launched`).
-  `cuda/tuner/config/data_set_config.json` holds each knob's `values`: the builder builds every combination of the
-  compiled knobs' values from it, and `generate_dataset.h` writes the data set from it.
+  `configs/data_set_config.json` holds each knob's `values`: the builder builds every combination of the
+  compiled knobs' values from it, and `data_set.h` writes the data set from it.
   Code reads them from there and never writes the same fact again.
 - What is particular to one kernel (its inputs, how to make them, its steps) lives in its own run file,
-  `cuda/tuner/kernel_runs/<kernel>_run.cuh`. Every run file gives the same names (`kernel_name`, `KernelInput`,
+  `tuner/kernel_runs/<kernel>_run.cuh`. Every run file gives the same names (`kernel_name`, `KernelInput`,
   `init_kernel_input`, `run_kernel_once`). There is one copy file for every kernel, `kernel_copy.cu`, which the builder
   writes into the build folder; it includes no run file itself. Each build puts the kernel's run file in front of it
   (`nvcc -include`) and builds it once for each combination of the compiled knobs, each into an object file
-  (`nvcc -c`) that adds its copy to the run file's table. The tuning program, `cost_model_8bit.cu`, gets the run file
+  (`nvcc -c`) that adds its copy to the run file's table. The tuning program, `train_cost_model.cu`, gets the run file
   put in front of it the same way, so it names no kernel itself.
-- Kernels that run the same prod kernel the same way share its run code (`product_8bit_run.cuh`); each one's own run
+- Kernels that run the same GEMM kernel the same way share its run code (`product_8bit_run.cuh`); each one's own run
   file only gives its `kernel_name` and includes that code.
-- No warmup data set, no rounds and no training set: `generate_dataset.h` writes `data_set_settings` different
+- No warmup data set, no rounds and no training set: `data_set.h` writes `data_set_settings` different
   combinations of the knobs' values, picked at random, and each training step times the data set's next rows until
   `batch_settings` of them have run, then trains the model one step on them, on a warmup and cosine learning-rate
   schedule. The steps' number follows Chinchilla's rule: the model's parameters x `tokens_per_parameter`, a setting
@@ -107,7 +113,7 @@ when they are next rewritten.
   by `KernelBuildConfig`). Every enum class sits in one file, `structures/Enums.h`. A kind of a structure inherits from
   it (`CompiledKnob : public Knob`), and a structure's name is singular: it holds one thing (`CompiledKnob`, not
   `CompiledKnobs`).
-- Every structure lives in `cuda/tuner/structures/`, one file each, named for it: the class and its file have the same
+- Every structure lives in `tuner/structures/`, one file each, named for it: the class and its file have the same
   name, letter for letter (`Product8bitKernelInput` in `Product8bitKernelInput.cuh`, `CompiledKnob` in
   `CompiledKnob.h`). It is a class with private fields ending in `_` and a `get_`/`set_` pair for each field
   (`get_name()`, `set_name(...)`); a table also gets one entry (`get_row(token_id)`, `set_row(...)`), and a list that
@@ -137,10 +143,10 @@ when they are next rewritten.
 
 ## Errors
 
-- Report errors by throwing `tuner::Error` from `cuda/tuner/structures/Error.h` (E.2).
+- Report errors by throwing `tuner::Error` from `tuner/structures/Error.h` (E.2).
 - Every message lives in `Error.h`'s `error_message` namespace and is general (`cannot_open`, `unknown_value`,
   `not_found`). What is specific to this case (a path, a key, a value) is passed as details after it:
-  `Error(error_message::not_found, name, path)` prints `not found: mlp_side, cuda/tuner/kernels_build_config.json`.
+  `Error(error_message::not_found, name, path)` prints `not found: mlp_side, tuner/kernels_build_config.json`.
 - `main` has one `catch (const std::exception&)`, which catches `tuner::Error` and library errors alike, reads the
   message into a variable (`const char* message = error.what();`), makes `const Error tuner_error(message);`, calls
   `tuner_error.print()` and returns `EXIT_FAILURE`.

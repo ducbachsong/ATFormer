@@ -1,39 +1,16 @@
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-.ipynb_checkpoints/
-
-# what the programs make: every build in build/, training runs in runs/
+# What the programs write, each made again by a make target
 build/
-runs/
+data/
+models/
 logs/
 
-# data: the token files (python/tokenizer/data/), PyTorch's reference numbers (cuda/tests/reference/), logs
-*.bin
-# ... but the trained tuner
-!cuda/tuner/model.bin
-*.csv
-# ... but each kernel's search: its timings and its GPU's occupancy
-!cuda/tuner/*/*.csv
-# ... except the data sets, which write_data_set writes again in seconds
-cuda/tuner/data-set/
-*.parquet
-*.safetensors
-python/tokenizer/data/tinyshakespeare/
-python/tokenizer/data/fineweb10B/
-python/tokenizer/data/chat_sft/
-python/tokenizer/data/finetune_init/
-
-# built files that can land outside build/ (MSVC and nvcc on Windows)
+# Built files that can land outside build/ (MSVC and nvcc on Windows)
 *.exe
 *.obj
 *.exp
 *.lib
 
-# the C# branches build into these, if you switch to one and back
-bin/
-obj/
-
+# Editors and operating systems
+.vscode/
+.idea/
 .DS_Store
