@@ -1,11 +1,11 @@
 // CostModelActivations.cuh: what the cost model's forward writes for one batch of settings and keeps for its backward.
-#ifndef TUNER_STRUCTURES_COST_MODEL_ACTIVATIONS_CUH
-#define TUNER_STRUCTURES_COST_MODEL_ACTIVATIONS_CUH
+#ifndef TUNER_STRUCTURES_COST_MODEL_COST_MODEL_ACTIVATIONS_CUH
+#define TUNER_STRUCTURES_COST_MODEL_COST_MODEL_ACTIVATIONS_CUH
 
 #include <cstddef>
 #include <vector>
 
-#include "../../common/tensor.cuh"
+#include "../../../common/tensor.cuh"
 #include "CostModelBlockActivations.cuh"
 
 namespace tuner {
@@ -64,4 +64,4 @@ class CostModelActivations {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_COST_MODEL_ACTIVATIONS_CUH
+#endif  // TUNER_STRUCTURES_COST_MODEL_COST_MODEL_ACTIVATIONS_CUH

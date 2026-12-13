@@ -1,11 +1,11 @@
 // CompiledKnob.h: a knob built into the kernel, so each of its values needs its own build.
-#ifndef TUNER_STRUCTURES_COMPILED_KNOB_H
-#define TUNER_STRUCTURES_COMPILED_KNOB_H
+#ifndef TUNER_STRUCTURES_BUILD_COMPILED_KNOB_H
+#define TUNER_STRUCTURES_BUILD_COMPILED_KNOB_H
 
 #include <string>
 #include <vector>
 
-#include "Enums.h"
+#include "../Enums.h"
 #include "KernelBuildConfig.h"
 #include "Knob.h"
 
@@ -61,4 +61,4 @@ class CompiledKnob : public Knob {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_COMPILED_KNOB_H
+#endif  // TUNER_STRUCTURES_BUILD_COMPILED_KNOB_H

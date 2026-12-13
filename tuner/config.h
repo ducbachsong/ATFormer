@@ -147,11 +147,54 @@ constexpr double max_run_milliseconds = 20.0;
 constexpr int print_loss_every = 10;
 // Training steps between two saves of the model's parameters; the model is saved once more when the training ends.
 constexpr int save_model_every = 500;
-// Where the model's parameters are saved: a file named for the kernel, with this ending.
+// Where the model is saved: a folder for each kernel inside, as Hugging Face keeps a model, with the parameters in one
+// safetensors file, the sizes in config.json and the tokenizer's dictionary.json beside them.
 constexpr const char* default_model_folder = "models";
-constexpr const char* model_extension = ".bin";
-// The ending of the file a save writes first; it takes the model file's name only once it is whole.
+constexpr const char* model_file_name = "model.safetensors";
+constexpr const char* model_config_file_name = "config.json";
+constexpr const char* dictionary_file_name = "dictionary.json";
+// The ending of a file a save writes first; it takes its own name only once it is whole.
 constexpr const char* unfinished_extension = ".unfinished";
+// Spaces each level of config.json is indented by.
+constexpr int model_config_indent = 2;
+
+// ---- The safetensors format ----
+
+// A safetensors file is an 8-byte little-endian header length, a JSON header naming each tensor's dtype, shape and
+// byte range, then the tensors' raw bytes. The header is padded with spaces to a multiple of this, so the bytes after
+// it start aligned.
+constexpr std::size_t safetensors_alignment = 8;
+// The header's keys and words.
+constexpr const char* safetensors_metadata_key = "__metadata__";
+constexpr const char* safetensors_format_key = "format";
+constexpr const char* safetensors_pytorch_text = "pt";
+constexpr const char* safetensors_dtype_key = "dtype";
+constexpr const char* safetensors_shape_key = "shape";
+constexpr const char* safetensors_data_offsets_key = "data_offsets";
+// The format's names for the tensors' dtypes.
+constexpr const char* safetensors_float32_text = "F32";
+constexpr const char* safetensors_float16_text = "F16";
+constexpr const char* safetensors_bfloat16_text = "BF16";
+constexpr const char* safetensors_int32_text = "I32";
+constexpr const char* safetensors_e4m3_text = "F8_E4M3";
+
+// ---- The saved model's config.json ----
+
+// Its keys: what a program that loads the model needs to make the same model and feed it the same tokens.
+constexpr const char* model_kernel_key = "kernel";
+constexpr const char* model_step_key = "step";
+constexpr const char* model_knob_names_key = "knob_names";
+constexpr const char* model_vocab_size_key = "vocab_size";
+constexpr const char* model_embedding_dim_key = "embedding_dim";
+constexpr const char* model_block_count_key = "block_count";
+constexpr const char* model_head_size_key = "head_size";
+constexpr const char* model_layer_norm_epsilon_key = "layer_norm_epsilon";
+constexpr const char* model_size_log2_mean_key = "size_log2_mean";
+constexpr const char* model_size_log2_spread_key = "size_log2_spread";
+constexpr const char* model_score_key = "score";
+constexpr const char* model_peak_fp8_tflops_key = "peak_fp8_tflops";
+// What the model's score is, in words, for whoever reads config.json.
+constexpr const char* score_formula_text = "ln(tflops / peak_fp8_tflops)";
 
 // ---- The GPU ----
 

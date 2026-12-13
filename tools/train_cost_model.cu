@@ -4,10 +4,23 @@
 // Each training step times the data set's next rows, which data_set.h wrote in a random order, until
 // batch_settings of them have run, then trains the model one step on them. Every setting is used for one step only.
 //
-// Every save_model_every steps, and once more when the training ends, it saves the model's parameters to
-// models/<kernel>.bin: the tensor count, then for each tensor in list_tensors' order its number of
-// dimensions, each dimension's size and its bytes for each value, all as 64-bit numbers, then its values as they are
-// on the GPU.
+// Every save_model_every steps, and once more when the training ends, it saves the model to models/<kernel>/, as
+// Hugging Face keeps a model: model.safetensors holds every parameter by name, in bfloat16 (the safetensors format: an
+// 8-byte header length, a JSON header naming each tensor's dtype, shape and byte range, then the raw bytes, so loading
+// it runs no code); config.json holds the sizes and what a loader needs to feed it the same tokens; and dictionary.json
+// is the tokenizer's copy. The names are the tensors' fields, as PyTorch names a module's tensors:
+//
+//     embedding_table, value_weight          {vocab_size, embedding_dim}
+//     summary_token                          {1, embedding_dim}
+//     blocks.<b>.ln1.weight, .bias           {embedding_dim}
+//     blocks.<b>.qkv.weight, .bias           {3 x embedding_dim, embedding_dim}, {3 x embedding_dim}
+//     blocks.<b>.attention_out.weight, .bias {embedding_dim, embedding_dim}, {embedding_dim}
+//     blocks.<b>.ln2.weight, .bias           {embedding_dim}
+//     blocks.<b>.mlp_up.weight, .bias        {4 x embedding_dim, embedding_dim}, {4 x embedding_dim}
+//     blocks.<b>.mlp_down.weight, .bias      {embedding_dim, 4 x embedding_dim}, {embedding_dim}
+//     lnf.weight, .bias                      {embedding_dim}
+//     readout.weight, .bias                  {embedding_dim, embedding_dim}, {embedding_dim}
+//     score.weight, .bias                    {embedding_dim}, {4}: only the first bias value is used
 //
 // Before the training it picks a validation shape at random, its sizes from outside data_set_config.json's lists, so
 // the model has never trained on it. It times one batch of settings at that shape, and prints the model's loss on it
@@ -49,6 +62,7 @@
 //     master parameters                      float                           each parameter's shape
 //     AdamW's moments                        E4M3, one float scale a warp    each parameter's shape
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstddef>
@@ -77,24 +91,25 @@
 #include "../kernels/score_head.cuh"
 #include "../kernels/summary_token.cuh"
 #include "../kernels/token_embedding.cuh"
+#include "../third_party/json.hpp"
 #include "../tuner/config.h"
-#include "../tuner/structures/AdamW8bitState.cuh"
-#include "../tuner/structures/CostModelParameters.cuh"
-#include "../tuner/structures/CostModelActivations.cuh"
-#include "../tuner/structures/CostModelAdamWState.cuh"
-#include "../tuner/structures/CostModelBlockParameters.cuh"
-#include "../tuner/structures/CostModelBlockActivations.cuh"
-#include "../tuner/structures/CostModelTrainState.cuh"
-#include "../tuner/structures/CostModelWorkspace.cuh"
+#include "../tuner/structures/train/AdamW8bitState.cuh"
+#include "../tuner/structures/cost_model/CostModelParameters.cuh"
+#include "../tuner/structures/cost_model/CostModelActivations.cuh"
+#include "../tuner/structures/train/CostModelAdamWState.cuh"
+#include "../tuner/structures/cost_model/CostModelBlockParameters.cuh"
+#include "../tuner/structures/cost_model/CostModelBlockActivations.cuh"
+#include "../tuner/structures/train/CostModelTrainState.cuh"
+#include "../tuner/structures/cost_model/CostModelWorkspace.cuh"
 #include "../tuner/structures/Error.h"
-#include "../tuner/structures/KernelBuildConfig.h"
-#include "../tuner/structures/KernelRunResult.h"
-#include "../tuner/structures/KernelSetting.h"
-#include "../tuner/structures/Knob.h"
-#include "../tuner/structures/Tokenizer.h"
-#include "../tuner/structures/TrainStepResult.h"
-#include "../tuner/structures/TrainBatch.h"
-#include "../tuner/structures/ValidationResult.h"
+#include "../tuner/structures/build/KernelBuildConfig.h"
+#include "../tuner/structures/run/KernelRunResult.h"
+#include "../tuner/structures/run/KernelSetting.h"
+#include "../tuner/structures/build/Knob.h"
+#include "../tuner/structures/cost_model/Tokenizer.h"
+#include "../tuner/structures/train/TrainStepResult.h"
+#include "../tuner/structures/train/TrainBatch.h"
+#include "../tuner/structures/train/ValidationResult.h"
 
 namespace tuner {
 
@@ -109,6 +124,11 @@ constexpr const char* cuda_sm_count_name = "cudaDeviceGetAttribute";
 constexpr const char* cuda_clock_rate_name = "cudaDeviceGetAttribute";
 // The CUDA call that copies a tensor's values to the CPU for a save, named in its error.
 constexpr const char* cuda_copy_name = "cudaMemcpy";
+// The names a save gives the model's tensors, in list_tensors' order. Each block's names follow blocks.<b>.
+constexpr std::array<const char*, 3> embedding_tensor_names = {"embedding_table", "value_weight", "summary_token"};
+constexpr const char* block_name_prefix = "blocks.";
+constexpr std::array<const char*, 12> block_tensor_names = {"ln1.weight", "ln1.bias", "qkv.weight", "qkv.bias", "attention_out.weight", "attention_out.bias", "ln2.weight", "ln2.bias", "mlp_up.weight", "mlp_up.bias", "mlp_down.weight", "mlp_down.bias"};
+constexpr std::array<const char*, 6> head_tensor_names = {"lnf.weight", "lnf.bias", "readout.weight", "readout.bias", "score.weight", "score.bias"};
 
 double compute_peak_fp8_tflops();
 CostModelTrainState make_cost_model_train_state(std::size_t vocab_size);
@@ -127,7 +147,8 @@ std::vector<int> make_validation_shape(const KernelBuildConfig& kernel_build_con
 int pick_unlisted_size(const std::vector<int>& listed_sizes, std::mt19937& validation_generator);
 TrainBatch time_validation_settings(KernelInput& kernel_input, const Tokenizer& tokenizer, double peak_fp8_tflops, const std::vector<std::string>& knob_names, const std::string& settings_path, const std::vector<int>& validation_shape);
 float real_score(double tflops, double peak_fp8_tflops);
-std::string make_model_path();
+std::string make_model_folder();
+nlohmann::ordered_json make_model_config(const std::vector<std::string>& knob_names, std::size_t vocab_size, double peak_fp8_tflops);
 TrainBatch time_train_batch(KernelInput& kernel_input, const Tokenizer& tokenizer, double peak_fp8_tflops, const std::vector<std::string>& knob_names, std::ifstream& settings_file);
 TrainStepResult train_cost_model_step(const CostModelTrainState& cost_model_train_state, const CostModelActivations& activations, const CostModelWorkspace& workspace, const Tensor& real_scores, const TrainBatch& train_batch, int step_number, int train_steps);
 void copy_train_batch(const CostModelActivations& activations, const Tensor& real_scores, const TrainBatch& train_batch);
@@ -145,10 +166,16 @@ float run_validation_step(const CostModelParameters& cost_model_parameters, cons
 ValidationResult make_validation_result(const CostModelActivations& activations, const TrainBatch& validation_train_batch, float validation_loss);
 float convert_score_to_peak_percent(float score);
 void print_validation_loss(const std::vector<int>& validation_shape, const ValidationResult& validation_result, int step_number);
-void save_cost_model(const CostModelParameters& cost_model_parameters, const std::string& model_path);
+void save_cost_model(const CostModelParameters& cost_model_parameters, const nlohmann::ordered_json& model_config_json, const std::string& model_folder, int step_number);
+std::vector<std::string> list_tensor_names(std::size_t saved_block_count);
+void write_safetensors(const std::vector<Tensor>& tensors, const std::vector<std::string>& tensor_names, const std::string& path);
+std::string make_safetensors_header(const std::vector<Tensor>& tensors, const std::vector<std::string>& tensor_names);
+const char* make_safetensors_dtype_text(DType dtype);
 void write_number(std::ofstream& model_file, std::uint64_t number);
-void write_tensor(std::ofstream& model_file, const Tensor& tensor);
-void print_saved_model(const std::string& model_path, int step_number);
+void write_tensor_values(std::ofstream& model_file, const Tensor& tensor);
+void write_model_config(const nlohmann::ordered_json& model_config_json, int step_number, const std::string& path);
+void copy_dictionary(const std::string& path);
+void print_saved_model(const std::string& model_folder, int step_number);
 
 }  // namespace tuner
 
@@ -192,7 +219,8 @@ int main() {
     // Each step trains on settings of its own: the data set's next rows, which data_set.h made random. AdamW
     // counts its steps from 1: its first step divides by 1 - beta^step, which is 0 at step 0.
     std::ifstream settings_file = KernelSetting::open_settings_file(settings_path);
-    const std::string model_path = make_model_path();
+    const std::string model_folder = make_model_folder();
+    const nlohmann::ordered_json model_config_json = make_model_config(knob_names, vocab_size, peak_fp8_tflops);
     int trained_steps = 0;
     for (int step_number = 1; step_number <= train_steps; ++step_number) {
       const TrainBatch train_batch = time_train_batch(kernel_input, tokenizer, peak_fp8_tflops, knob_names, settings_file);
@@ -211,13 +239,13 @@ int main() {
       }
       const bool is_save_step = step_number % save_model_every == 0;
       if (is_save_step) {
-        save_cost_model(cost_model_parameters, model_path);
-        print_saved_model(model_path, step_number);
+        save_cost_model(cost_model_parameters, model_config_json, model_folder, step_number);
+        print_saved_model(model_folder, step_number);
       }
     }
     // The last steps since the last save and the last validation, or every step when the data set ran out early.
-    save_cost_model(cost_model_parameters, model_path);
-    print_saved_model(model_path, trained_steps);
+    save_cost_model(cost_model_parameters, model_config_json, model_folder, trained_steps);
+    print_saved_model(model_folder, trained_steps);
     const float final_validation_loss = measure_validation_loss(cost_model_parameters, activations, workspace, real_scores, validation_train_batch);
     const ValidationResult final_validation_result = make_validation_result(activations, validation_train_batch, final_validation_loss);
     print_validation_loss(validation_shape, final_validation_result, trained_steps);
@@ -782,10 +810,34 @@ float real_score(double tflops, double peak_fp8_tflops) {
   return static_cast<float>(std::log(tflops / peak_fp8_tflops));
 }
 
-/// Returns the path the model's parameters are saved to: default_model_folder, the kernel's name and model_extension.
-std::string make_model_path() {
-  const std::string model_folder = default_model_folder;
-  return model_folder + "/" + kernel_name + model_extension;
+/// Returns the folder the model is saved to: default_model_folder, then the kernel's name.
+std::string make_model_folder() {
+  const std::string models_folder = default_model_folder;
+  return models_folder + "/" + kernel_name;
+}
+
+/// Returns the saved model's config.json, all but the step, which each save sets: the kernel, the knobs in the order
+/// their tokens go in, the model's sizes, its attention heads' size, its layer norms' epsilon, how a size is
+/// normalized, and what the score means.
+///
+///   knob_names        the knobs' names, in the order a setting's tokens go into the model
+///   vocab_size        the token ids dictionary.json gives
+///   peak_fp8_tflops   the FP8 peak the scores compare with, as compute_peak_fp8_tflops gives it
+nlohmann::ordered_json make_model_config(const std::vector<std::string>& knob_names, std::size_t vocab_size, double peak_fp8_tflops) {
+  nlohmann::ordered_json model_config_json;
+  model_config_json[model_kernel_key] = kernel_name;
+  model_config_json[model_step_key] = 0;
+  model_config_json[model_knob_names_key] = knob_names;
+  model_config_json[model_vocab_size_key] = vocab_size;
+  model_config_json[model_embedding_dim_key] = embedding_dim;
+  model_config_json[model_block_count_key] = block_count;
+  model_config_json[model_head_size_key] = ATTENTION_8BIT_HEAD_SIZE;
+  model_config_json[model_layer_norm_epsilon_key] = LAYER_NORM_BF16_EPS;
+  model_config_json[model_size_log2_mean_key] = size_log2_mean;
+  model_config_json[model_size_log2_spread_key] = size_log2_spread;
+  model_config_json[model_score_key] = score_formula_text;
+  model_config_json[model_peak_fp8_tflops_key] = peak_fp8_tflops;
+  return model_config_json;
 }
 
 /// Times the data set's next settings until batch_settings of them have run, and returns them as one batch: their
@@ -1350,26 +1402,111 @@ void print_validation_loss(const std::vector<int>& validation_shape, const Valid
   std::fflush(stdout);
 }
 
-/// Saves the model's parameters to a file, in the layout this file's first comment gives. The file is written under
-/// another name first and renamed when whole, so a run stopped during a save leaves the last whole save as it was.
+/// Saves the model to its folder: model.safetensors, config.json and a copy of dictionary.json. Each file is written
+/// under another name first and renamed when whole, so a run stopped during a save leaves the last whole file.
 ///
 ///   cost_model_parameters   the model's parameters
-///   model_path              the file to save to, as make_model_path gives it
-void save_cost_model(const CostModelParameters& cost_model_parameters, const std::string& model_path) {
-  const std::filesystem::path model_file_path = model_path;
-  const std::filesystem::path model_folder = model_file_path.parent_path();
+///   model_config_json       config.json, as make_model_config gives it
+///   model_folder            the folder to save to, as make_model_folder gives it
+///   step_number             the last step trained before the save
+void save_cost_model(const CostModelParameters& cost_model_parameters, const nlohmann::ordered_json& model_config_json, const std::string& model_folder, int step_number) {
   std::filesystem::create_directories(model_folder);
-  const std::string unfinished_path = model_path + unfinished_extension;
+  const std::vector<Tensor> tensors = list_tensors(cost_model_parameters);
+  const std::vector<CostModelBlockParameters>& blocks = cost_model_parameters.get_blocks();
+  const std::size_t saved_block_count = blocks.size();
+  const std::vector<std::string> tensor_names = list_tensor_names(saved_block_count);
+  const std::string model_path = model_folder + "/" + model_file_name;
+  write_safetensors(tensors, tensor_names, model_path);
+  const std::string config_path = model_folder + "/" + model_config_file_name;
+  write_model_config(model_config_json, step_number, config_path);
+  const std::string dictionary_copy_path = model_folder + "/" + dictionary_file_name;
+  copy_dictionary(dictionary_copy_path);
+}
+
+/// Returns the name of every one of the model's tensors, in list_tensors' order.
+///
+///   saved_block_count   how many blocks the model has
+std::vector<std::string> list_tensor_names(std::size_t saved_block_count) {
+  std::vector<std::string> tensor_names;
+  for (const char* embedding_tensor_name : embedding_tensor_names) tensor_names.push_back(embedding_tensor_name);
+  for (std::size_t block_index = 0; block_index < saved_block_count; ++block_index) {
+    const std::string block_index_text = std::to_string(block_index);
+    const std::string block_name = block_name_prefix + block_index_text + ".";
+    for (const char* block_tensor_name : block_tensor_names) tensor_names.push_back(block_name + block_tensor_name);
+  }
+  for (const char* head_tensor_name : head_tensor_names) tensor_names.push_back(head_tensor_name);
+  return tensor_names;
+}
+
+/// Writes the tensors into one safetensors file: the header's length, the header, then each tensor's values in the
+/// same order.
+///
+///   tensors        the model's tensors, as list_tensors gives them
+///   tensor_names   their names, in the same order
+///   path           the file to write
+void write_safetensors(const std::vector<Tensor>& tensors, const std::vector<std::string>& tensor_names, const std::string& path) {
+  const std::string header = make_safetensors_header(tensors, tensor_names);
+  const std::string unfinished_path = path + unfinished_extension;
   std::ofstream model_file(unfinished_path, std::ios::binary);
   if (!model_file) throw Error(error_message::cannot_open, unfinished_path);
-
-  const std::vector<Tensor> tensors = list_tensors(cost_model_parameters);
-  const std::uint64_t tensor_count = tensors.size();
-  write_number(model_file, tensor_count);
-  for (const Tensor& tensor : tensors) write_tensor(model_file, tensor);
+  // The format's length is little-endian, as the CPU writes it.
+  const std::uint64_t header_size = header.size();
+  write_number(model_file, header_size);
+  const char* header_data = header.data();
+  const std::streamsize header_byte_count = static_cast<std::streamsize>(header_size);
+  model_file.write(header_data, header_byte_count);
+  for (const Tensor& tensor : tensors) write_tensor_values(model_file, tensor);
   model_file.close();
   if (!model_file) throw Error(error_message::cannot_open, unfinished_path);
-  std::filesystem::rename(unfinished_path, model_path);
+  std::filesystem::rename(unfinished_path, path);
+}
+
+/// Returns the safetensors header: each tensor's dtype, shape and byte range by its name, the ranges one after another
+/// from 0, padded with spaces to a multiple of safetensors_alignment.
+///
+///   tensors        the model's tensors, as list_tensors gives them
+///   tensor_names   their names, in the same order
+std::string make_safetensors_header(const std::vector<Tensor>& tensors, const std::vector<std::string>& tensor_names) {
+  nlohmann::ordered_json header_json;
+  nlohmann::ordered_json metadata_json;
+  metadata_json[safetensors_format_key] = safetensors_pytorch_text;
+  header_json[safetensors_metadata_key] = metadata_json;
+  std::size_t start_offset = 0;
+  for (std::size_t tensor_index = 0; tensor_index < tensors.size(); ++tensor_index) {
+    const Tensor& tensor = tensors[tensor_index];
+    const std::string& tensor_name = tensor_names[tensor_index];
+    const DType dtype = tensor.dtype();
+    const char* dtype_text = make_safetensors_dtype_text(dtype);
+    const Shape& shape = tensor.shape();
+    const std::size_t value_count = tensor.numel();
+    const std::size_t element_size = tensor.element_size();
+    const std::size_t end_offset = start_offset + value_count * element_size;
+    const std::vector<std::size_t> data_offsets = {start_offset, end_offset};
+    nlohmann::ordered_json tensor_json;
+    tensor_json[safetensors_dtype_key] = dtype_text;
+    tensor_json[safetensors_shape_key] = shape;
+    tensor_json[safetensors_data_offsets_key] = data_offsets;
+    header_json[tensor_name] = tensor_json;
+    start_offset = end_offset;
+  }
+  std::string header = header_json.dump();
+  const std::size_t padding = (safetensors_alignment - header.size() % safetensors_alignment) % safetensors_alignment;
+  header.append(padding, ' ');
+  return header;
+}
+
+/// Returns the safetensors format's name for a tensor's dtype.
+///
+///   dtype   the tensor's dtype
+const char* make_safetensors_dtype_text(DType dtype) {
+  switch (dtype) {
+    case DType::Float32: return safetensors_float32_text;
+    case DType::Float16: return safetensors_float16_text;
+    case DType::BFloat16: return safetensors_bfloat16_text;
+    case DType::Int32: return safetensors_int32_text;
+    case DType::E4M3: return safetensors_e4m3_text;
+  }
+  throw Error(error_message::unknown_value, safetensors_dtype_key);
 }
 
 /// Writes one 64-bit number, in the CPU's byte order.
@@ -1381,20 +1518,13 @@ void write_number(std::ofstream& model_file, std::uint64_t number) {
   model_file.write(number_bytes, sizeof(number));
 }
 
-/// Writes one tensor: its number of dimensions, each dimension's size and its bytes for each value, then its values
-/// as they are on the GPU.
+/// Writes one tensor's values as they are on the GPU.
 ///
 ///   model_file   the file being saved
 ///   tensor       one of the model's tensors
-void write_tensor(std::ofstream& model_file, const Tensor& tensor) {
-  const Shape& shape = tensor.shape();
-  const std::uint64_t dim_count = shape.size();
-  write_number(model_file, dim_count);
-  for (const std::size_t dim_size : shape) write_number(model_file, dim_size);
-  const std::uint64_t element_size = tensor.element_size();
-  write_number(model_file, element_size);
-
+void write_tensor_values(std::ofstream& model_file, const Tensor& tensor) {
   const std::size_t value_count = tensor.numel();
+  const std::size_t element_size = tensor.element_size();
   const std::size_t byte_count = value_count * element_size;
   std::vector<char> values(byte_count);
   char* values_data = values.data();
@@ -1408,12 +1538,39 @@ void write_tensor(std::ofstream& model_file, const Tensor& tensor) {
   model_file.write(values_data, stream_byte_count);
 }
 
+/// Writes config.json with the step the save comes after.
+///
+///   model_config_json   config.json, as make_model_config gives it
+///   step_number         the last step trained before the save
+///   path                the file to write
+void write_model_config(const nlohmann::ordered_json& model_config_json, int step_number, const std::string& path) {
+  nlohmann::ordered_json saved_config_json = model_config_json;
+  saved_config_json[model_step_key] = step_number;
+  const std::string config_text = saved_config_json.dump(model_config_indent);
+  const std::string unfinished_path = path + unfinished_extension;
+  std::ofstream config_file(unfinished_path);
+  if (!config_file) throw Error(error_message::cannot_open, unfinished_path);
+  config_file << config_text << "\n";
+  config_file.close();
+  if (!config_file) throw Error(error_message::cannot_open, unfinished_path);
+  std::filesystem::rename(unfinished_path, path);
+}
+
+/// Copies dictionary.json beside the model, so the folder holds the tokens the model was trained on.
+///
+///   path   the copy to write
+void copy_dictionary(const std::string& path) {
+  const std::string unfinished_path = path + unfinished_extension;
+  std::filesystem::copy_file(default_dictionary_path, unfinished_path, std::filesystem::copy_options::overwrite_existing);
+  std::filesystem::rename(unfinished_path, path);
+}
+
 /// Prints that the model was saved, and after which step.
 ///
-///   model_path    the file it was saved to
-///   step_number   the last step trained before the save
-void print_saved_model(const std::string& model_path, int step_number) {
-  const char* model_text = model_path.c_str();
+///   model_folder   the folder it was saved to
+///   step_number    the last step trained before the save
+void print_saved_model(const std::string& model_folder, int step_number) {
+  const char* model_text = model_folder.c_str();
   std::printf("saved    %s after step %d\n", model_text, step_number);
   std::fflush(stdout);
 }

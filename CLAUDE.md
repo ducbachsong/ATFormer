@@ -17,13 +17,14 @@ when they are next rewritten.
 
 - The tuner's goal: given a shape (m, n, k), the model predicts the setting of the other knobs that runs fastest
   for it. Settings are compared only within one shape; the fastest setting over all shapes means nothing.
-- The repository's root holds folders by role, as the Pitchfork layout and CUTLASS do, never one named for the
-  language: `kernels/` the cost model's layers and, in `kernels/gemm/`, the products the tuner tunes; `common/` the code
-  the kernels share (`tensor.cuh`, `cuda_common.h`); `structures/` the kernels' structures; `tuner/` the tuner's
-  headers; `tools/` the programs, each one file with a `main`, named for what it does (`train_cost_model.cu`);
-  `tests/` the checks `make test` runs; `configs/` the JSON files; `third_party/` code not written here
-  (`json.hpp`, nlohmann/json). What the programs write goes in `data/` (the data sets), `models/` (the trained
-  models) and `build/`, at the root, which git ignores. The `Makefile` runs every step.
+- The repository's root holds folders by role, as the Pitchfork layout and CUTLASS do, never one named for the language:
+  `kernels/` the cost model's layers and, in `kernels/gemm/`, the products the tuner tunes; `common/` the code the
+  kernels share (`tensor.cuh`, `cuda_common.h`); `structures/` the kernels' structures; `tuner/` the tuner's headers;
+  `tools/` the programs, each one file with a `main`, named for what it does (`train_cost_model.cu`); `tests/` the
+  checks `make test` runs; `python/` the code that loads and uses a saved model (`cost_model.py`); `configs/` the JSON
+  files; `third_party/` code not written here (`json.hpp`, nlohmann/json). What the programs write goes in `data/` (the
+  data sets), `models/` (each trained model a folder: `model.safetensors`, `config.json` and `dictionary.json`, as
+  Hugging Face keeps a model) and `build/`, at the root, which git ignores. The `Makefile` runs every step.
 - A name is spelled one way everywhere: `data_set`, never `dataset` or `data-set`.
 - On this branch the kernels serve the tuner's model: when the model needs a kernel to work differently, change the
   kernel's own code, rather than adding a copy, a wrapper or a workaround beside it.
@@ -36,8 +37,10 @@ when they are next rewritten.
 - A kernel file that only one other kernel file includes is folded into that file, in a section of its own, and
   deleted (`wgmma_matmul_8bit.cuh` lives inside `linear_8bit.cuh`).
 - Inside `tuner/`: `config.h`, the headers that serve the programs, each named for what it works on (`data_set.h`,
-  `timing.cuh`, `shape_view.cuh`), `structures/` the structures (`Error.h` too) and `kernel_runs/` each kernel's run
-  file. No folder is named for a vague kind (`helpers/`, `utils/`, `lib/`). Data files never sit beside code.
+  `timing.cuh`, `shape_view.cuh`), `structures/` the structures, grouped by the part of the tuner that uses them
+  (`build/`, `run/`, `cost_model/`, `train/`; `Error.h` and `Enums.h`, which every part uses, at its top) and
+  `kernel_runs/` each kernel's run file. No folder is named for a vague kind (`helpers/`, `utils/`, `lib/`). Data files
+  never sit beside code.
 - Facts about the kernels live in data, not in code, and in two files. `configs/kernels_build_config.json`
   holds only each kernel's knobs and each knob's `run_type` (`compiled` or `launched`).
   `configs/data_set_config.json` holds each knob's `values`: the builder builds every combination of the
@@ -113,14 +116,14 @@ when they are next rewritten.
   by `KernelBuildConfig`). Every enum class sits in one file, `structures/Enums.h`. A kind of a structure inherits from
   it (`CompiledKnob : public Knob`), and a structure's name is singular: it holds one thing (`CompiledKnob`, not
   `CompiledKnobs`).
-- Every structure lives in `tuner/structures/`, one file each, named for it: the class and its file have the same
-  name, letter for letter (`Product8bitKernelInput` in `Product8bitKernelInput.cuh`, `CompiledKnob` in
-  `CompiledKnob.h`). It is a class with private fields ending in `_` and a `get_`/`set_` pair for each field
-  (`get_name()`, `set_name(...)`); a table also gets one entry (`get_row(token_id)`, `set_row(...)`), and a list that
-  grows one item at a time an `add_`, so it is not copied out and back to add one. Code uses only these, never a field.
-  This is chosen over C.131 ("Avoid trivial getters and setters"). Getters and setters get no comment: what the field
-  holds is said once, beside the private field. The private fields come first in the class, then the public getters and
-  setters.
+- Every structure lives in `tuner/structures/`, in the folder of the part that uses it, one file each, named for it: the
+  class and its file have the same name, letter for letter (`Product8bitKernelInput` in `Product8bitKernelInput.cuh`,
+  `CompiledKnob` in `CompiledKnob.h`). It is a class with private fields ending in `_` and a `get_`/`set_` pair for each
+  field (`get_name()`, `set_name(...)`); a table also gets one entry (`get_row(token_id)`, `set_row(...)`), and a list
+  that grows one item at a time an `add_`, so it is not copied out and back to add one. Code uses only these, never a
+  field. This is chosen over C.131 ("Avoid trivial getters and setters"). Getters and setters get no comment: what the
+  field holds is said once, beside the private field. The private fields come first in the class, then the public
+  getters and setters.
 - Fill a structure field by field with its setters and named variables (`knob.set_values(...)`), not by position in
   braces. No structured bindings (`auto [a, b]`): read each part into a variable with its own name.
 - Return several values as a named struct, never `std::tuple` or `std::pair` with unnamed meaning (F.21).

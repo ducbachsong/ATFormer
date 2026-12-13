@@ -1,6 +1,6 @@
 // TrainStepResult.h: what one training step of the cost model gives, printed to watch how the training goes.
-#ifndef TUNER_STRUCTURES_TRAIN_STEP_RESULT_H
-#define TUNER_STRUCTURES_TRAIN_STEP_RESULT_H
+#ifndef TUNER_STRUCTURES_TRAIN_TRAIN_STEP_RESULT_H
+#define TUNER_STRUCTURES_TRAIN_TRAIN_STEP_RESULT_H
 
 namespace tuner {
 
@@ -26,4 +26,4 @@ class TrainStepResult {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_TRAIN_STEP_RESULT_H
+#endif  // TUNER_STRUCTURES_TRAIN_TRAIN_STEP_RESULT_H

@@ -1,8 +1,8 @@
 // CostModelBlockParameters.cuh: one transformer block of the cost model, its learned parameters.
-#ifndef TUNER_STRUCTURES_COST_MODEL_BLOCK_PARAMETERS_CUH
-#define TUNER_STRUCTURES_COST_MODEL_BLOCK_PARAMETERS_CUH
+#ifndef TUNER_STRUCTURES_COST_MODEL_COST_MODEL_BLOCK_PARAMETERS_CUH
+#define TUNER_STRUCTURES_COST_MODEL_COST_MODEL_BLOCK_PARAMETERS_CUH
 
-#include "../../common/tensor.cuh"
+#include "../../../common/tensor.cuh"
 
 namespace tuner {
 
@@ -52,4 +52,4 @@ class CostModelBlockParameters {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_COST_MODEL_BLOCK_PARAMETERS_CUH
+#endif  // TUNER_STRUCTURES_COST_MODEL_COST_MODEL_BLOCK_PARAMETERS_CUH

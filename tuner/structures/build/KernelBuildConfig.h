@@ -7,17 +7,17 @@
 //
 // A compiled knob is a template parameter of the kernel, so trying a new value needs a new nvcc build. A launched
 // knob is an argument of the launch, so a new value runs without building again.
-#ifndef TUNER_STRUCTURES_KERNEL_BUILD_CONFIG_H
-#define TUNER_STRUCTURES_KERNEL_BUILD_CONFIG_H
+#ifndef TUNER_STRUCTURES_BUILD_KERNEL_BUILD_CONFIG_H
+#define TUNER_STRUCTURES_BUILD_KERNEL_BUILD_CONFIG_H
 
 #include <fstream>
 #include <string>
 #include <vector>
 
-#include "../config.h"
-#include "../../third_party/json.hpp"
-#include "Enums.h"
-#include "Error.h"
+#include "../../config.h"
+#include "../../../third_party/json.hpp"
+#include "../Enums.h"
+#include "../Error.h"
 #include "Knob.h"
 
 namespace tuner {
@@ -129,4 +129,4 @@ class KernelBuildConfig {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_KERNEL_BUILD_CONFIG_H
+#endif  // TUNER_STRUCTURES_BUILD_KERNEL_BUILD_CONFIG_H

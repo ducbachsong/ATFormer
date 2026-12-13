@@ -1,8 +1,8 @@
 // CostModelBlockActivations.cuh: what one transformer block of the cost model keeps from its forward for its backward.
-#ifndef TUNER_STRUCTURES_COST_MODEL_BLOCK_ACTIVATIONS_CUH
-#define TUNER_STRUCTURES_COST_MODEL_BLOCK_ACTIVATIONS_CUH
+#ifndef TUNER_STRUCTURES_COST_MODEL_COST_MODEL_BLOCK_ACTIVATIONS_CUH
+#define TUNER_STRUCTURES_COST_MODEL_COST_MODEL_BLOCK_ACTIVATIONS_CUH
 
-#include "../../common/tensor.cuh"
+#include "../../../common/tensor.cuh"
 
 namespace tuner {
 
@@ -68,4 +68,4 @@ class CostModelBlockActivations {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_COST_MODEL_BLOCK_ACTIVATIONS_CUH
+#endif  // TUNER_STRUCTURES_COST_MODEL_COST_MODEL_BLOCK_ACTIVATIONS_CUH

@@ -4,7 +4,7 @@
 #   make data     write the kernel's data set, data/<kernel>.csv
 #   make build    build every compiled setting of the kernel and link its tuning program, build/<kernel>/<kernel>
 #   make relink   link the tuning program again, after a change to tools/train_cost_model.cu only
-#   make train    time settings and train the cost model, saving models/<kernel>.bin
+#   make train    time settings and train the cost model, saving models/<kernel>/
 #   make test     check that every knob value has a token id in configs/dictionary.json
 #   make clean    delete build/
 

@@ -3,8 +3,8 @@
 //
 // A knob read by its value has a group of token ids in dictionary.json, one for each value. A knob that is a size has
 // one token id whatever its size, and its size goes to the model on its own, normalized.
-#ifndef TUNER_STRUCTURES_TOKENIZER_H
-#define TUNER_STRUCTURES_TOKENIZER_H
+#ifndef TUNER_STRUCTURES_COST_MODEL_TOKENIZER_H
+#define TUNER_STRUCTURES_COST_MODEL_TOKENIZER_H
 
 #include <cmath>
 #include <cstddef>
@@ -12,9 +12,9 @@
 #include <string>
 #include <vector>
 
-#include "../config.h"
-#include "Error.h"
-#include "../../third_party/json.hpp"
+#include "../../config.h"
+#include "../Error.h"
+#include "../../../third_party/json.hpp"
 
 namespace tuner {
 
@@ -135,4 +135,4 @@ class Tokenizer {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_TOKENIZER_H
+#endif  // TUNER_STRUCTURES_COST_MODEL_TOKENIZER_H

@@ -7,7 +7,7 @@
 
 #include "config.h"
 #include "structures/Enums.h"
-#include "structures/KernelRunResult.h"
+#include "structures/run/KernelRunResult.h"
 
 namespace tuner {
 

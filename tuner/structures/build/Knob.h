@@ -1,11 +1,11 @@
 // Knob.h: one knob of a kernel, the values to try for it and whether it is compiled or launched.
-#ifndef TUNER_STRUCTURES_KNOB_H
-#define TUNER_STRUCTURES_KNOB_H
+#ifndef TUNER_STRUCTURES_BUILD_KNOB_H
+#define TUNER_STRUCTURES_BUILD_KNOB_H
 
 #include <string>
 #include <vector>
 
-#include "Enums.h"
+#include "../Enums.h"
 
 namespace tuner {
 
@@ -27,4 +27,4 @@ class Knob {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_KNOB_H
+#endif  // TUNER_STRUCTURES_BUILD_KNOB_H

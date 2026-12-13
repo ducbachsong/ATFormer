@@ -1,24 +1,24 @@
-// Product8bitKernelInput.cuh: what a linear layer's forward product runs on: its sizes, its matrices and its knobs.
-#ifndef TUNER_STRUCTURES_PRODUCT_8BIT_KERNEL_INPUT_CUH
-#define TUNER_STRUCTURES_PRODUCT_8BIT_KERNEL_INPUT_CUH
+// Product8bitInputGradKernelInput.cuh: what a linear layer's input_grad product runs on: its sizes, its matrices and
+// its knobs.
+#ifndef TUNER_STRUCTURES_RUN_PRODUCT_8BIT_INPUT_GRAD_KERNEL_INPUT_CUH
+#define TUNER_STRUCTURES_RUN_PRODUCT_8BIT_INPUT_GRAD_KERNEL_INPUT_CUH
 
 #include <cstddef>
 
-#include "../../common/tensor.cuh"
-#include "../../structures/Product8bitCopies.cuh"
+#include "../../../common/tensor.cuh"
+#include "../../../structures/Product8bitCopies.cuh"
 
 namespace tuner {
 
-/// What product_8bit's forward runs on, output = input · weightᵀ + bias: its sizes, its matrices and its knobs.
-class Product8bitKernelInput {
+/// What product_8bit's input_grad runs on, input_grad = output_grad · weight: its sizes, its matrices and its knobs.
+class Product8bitInputGradKernelInput {
  private:
   std::size_t m_ = 0;  // The output's rows in this run; the tensors were made at the largest m of any run.
   std::size_t n_ = 0;  // The output's columns in this run; the tensors were made at the largest n.
   std::size_t k_ = 0;  // The length of each sum in this run; the tensors were made at the largest k.
-  Tensor input_;  // {m, k} bfloat16.
-  Tensor weight_;  // {n, k} bfloat16.
-  Tensor bias_;  // {n} bfloat16.
-  Tensor output_;  // {m, n} bfloat16: the kernel writes it.
+  Tensor output_grad_;  // {m, k} bfloat16.
+  Tensor weight_;  // {k, n} bfloat16: the layer's weight, {out_features, in_features}.
+  Tensor input_grad_;  // {m, n} bfloat16: the kernel writes it.
   Product8bitCopies copies_;  // The product's two sides in 8 bits: rounded into once, then read by every run.
   int row_groups_ = 0;  // Compiled knob: consumer warpgroups a block, 64 rows each.
   int columns_ = 0;  // Compiled knob: a tile's columns, the tensor-core instruction's width.
@@ -37,14 +37,12 @@ class Product8bitKernelInput {
   void set_n(std::size_t n) { n_ = n; }
   std::size_t get_k() const { return k_; }
   void set_k(std::size_t k) { k_ = k; }
-  const Tensor& get_input() const { return input_; }
-  void set_input(const Tensor& input) { input_ = input; }
+  const Tensor& get_output_grad() const { return output_grad_; }
+  void set_output_grad(const Tensor& output_grad) { output_grad_ = output_grad; }
   const Tensor& get_weight() const { return weight_; }
   void set_weight(const Tensor& weight) { weight_ = weight; }
-  const Tensor& get_bias() const { return bias_; }
-  void set_bias(const Tensor& bias) { bias_ = bias; }
-  const Tensor& get_output() const { return output_; }
-  void set_output(const Tensor& output) { output_ = output; }
+  const Tensor& get_input_grad() const { return input_grad_; }
+  void set_input_grad(const Tensor& input_grad) { input_grad_ = input_grad; }
   const Product8bitCopies& get_copies() const { return copies_; }
   void set_copies(const Product8bitCopies& copies) { copies_ = copies; }
   int get_row_groups() const { return row_groups_; }
@@ -69,4 +67,4 @@ class Product8bitKernelInput {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_PRODUCT_8BIT_KERNEL_INPUT_CUH
+#endif  // TUNER_STRUCTURES_RUN_PRODUCT_8BIT_INPUT_GRAD_KERNEL_INPUT_CUH

@@ -1,6 +1,6 @@
 // KernelSetting.h: one setting of a kernel, one value for each of its knobs.
-#ifndef TUNER_STRUCTURES_KERNEL_SETTING_H
-#define TUNER_STRUCTURES_KERNEL_SETTING_H
+#ifndef TUNER_STRUCTURES_RUN_KERNEL_SETTING_H
+#define TUNER_STRUCTURES_RUN_KERNEL_SETTING_H
 
 #include <cstddef>
 #include <fstream>
@@ -8,8 +8,8 @@
 #include <string>
 #include <vector>
 
-#include "../config.h"
-#include "Error.h"
+#include "../../config.h"
+#include "../Error.h"
 
 namespace tuner {
 
@@ -109,4 +109,4 @@ class KernelSetting {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_KERNEL_SETTING_H
+#endif  // TUNER_STRUCTURES_RUN_KERNEL_SETTING_H

@@ -1,7 +1,7 @@
 // ValidationResult.h: what one measure of the model on the validation batch gives, printed to watch how well it
 // predicts settings at a shape it never trained on.
-#ifndef TUNER_STRUCTURES_VALIDATION_RESULT_H
-#define TUNER_STRUCTURES_VALIDATION_RESULT_H
+#ifndef TUNER_STRUCTURES_TRAIN_VALIDATION_RESULT_H
+#define TUNER_STRUCTURES_TRAIN_VALIDATION_RESULT_H
 
 namespace tuner {
 
@@ -27,4 +27,4 @@ class ValidationResult {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_VALIDATION_RESULT_H
+#endif  // TUNER_STRUCTURES_TRAIN_VALIDATION_RESULT_H

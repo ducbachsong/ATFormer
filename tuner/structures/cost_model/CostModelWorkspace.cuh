@@ -1,9 +1,9 @@
 // CostModelWorkspace.cuh: the buffers the cost model's blocks and score head share, used only inside one call.
-#ifndef TUNER_STRUCTURES_COST_MODEL_WORKSPACE_CUH
-#define TUNER_STRUCTURES_COST_MODEL_WORKSPACE_CUH
+#ifndef TUNER_STRUCTURES_COST_MODEL_COST_MODEL_WORKSPACE_CUH
+#define TUNER_STRUCTURES_COST_MODEL_COST_MODEL_WORKSPACE_CUH
 
-#include "../../common/tensor.cuh"
-#include "../../structures/Linear8bitWorkspace.cuh"
+#include "../../../common/tensor.cuh"
+#include "../../../structures/Linear8bitWorkspace.cuh"
 
 namespace tuner {
 
@@ -84,4 +84,4 @@ class CostModelWorkspace {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_COST_MODEL_WORKSPACE_CUH
+#endif  // TUNER_STRUCTURES_COST_MODEL_COST_MODEL_WORKSPACE_CUH

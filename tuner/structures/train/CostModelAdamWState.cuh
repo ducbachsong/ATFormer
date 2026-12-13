@@ -1,10 +1,10 @@
 // CostModelAdamWState.cuh: what AdamW keeps for the whole cost model.
-#ifndef TUNER_STRUCTURES_COST_MODEL_ADAMW_STATE_CUH
-#define TUNER_STRUCTURES_COST_MODEL_ADAMW_STATE_CUH
+#ifndef TUNER_STRUCTURES_TRAIN_COST_MODEL_ADAMW_STATE_CUH
+#define TUNER_STRUCTURES_TRAIN_COST_MODEL_ADAMW_STATE_CUH
 
 #include <vector>
 
-#include "../../common/tensor.cuh"
+#include "../../../common/tensor.cuh"
 #include "AdamW8bitState.cuh"
 
 namespace tuner {
@@ -28,4 +28,4 @@ class CostModelAdamWState {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_COST_MODEL_ADAMW_STATE_CUH
+#endif  // TUNER_STRUCTURES_TRAIN_COST_MODEL_ADAMW_STATE_CUH

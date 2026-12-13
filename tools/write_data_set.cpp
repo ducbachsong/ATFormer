@@ -9,7 +9,7 @@
 #include "../tuner/config.h"
 #include "../tuner/data_set.h"
 #include "../tuner/structures/Error.h"
-#include "../tuner/structures/KernelBuildConfig.h"
+#include "../tuner/structures/build/KernelBuildConfig.h"
 
 int main() {
   using namespace tuner;

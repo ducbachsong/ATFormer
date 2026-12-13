@@ -20,12 +20,12 @@
 #include <vector>
 
 #include "../tuner/config.h"
-#include "../tuner/structures/CompiledKnob.h"
+#include "../tuner/structures/build/CompiledKnob.h"
 #include "../tuner/structures/Enums.h"
 #include "../tuner/structures/Error.h"
-#include "../tuner/structures/KernelObjectFile.h"
-#include "../tuner/structures/KernelBuildConfig.h"
-#include "../tuner/structures/KernelRunResult.h"
+#include "../tuner/structures/build/KernelObjectFile.h"
+#include "../tuner/structures/build/KernelBuildConfig.h"
+#include "../tuner/structures/run/KernelRunResult.h"
 
 namespace tuner {
 

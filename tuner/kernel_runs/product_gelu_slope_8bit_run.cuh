@@ -25,8 +25,8 @@
 #include "../timing.cuh"
 #include "../shape_view.cuh"
 #include "../structures/Error.h"
-#include "../structures/KernelRunResult.h"
-#include "../structures/ProductGeluSlope8bitKernelInput.cuh"
+#include "../structures/run/KernelRunResult.h"
+#include "../structures/run/ProductGeluSlope8bitKernelInput.cuh"
 
 namespace tuner {
 

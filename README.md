@@ -30,6 +30,7 @@ FP8, and AdamW keeps its moments in 8 bits.
   - [Training](#training)
   - [Validation](#validation)
   - [Saving the model](#saving-the-model)
+- [Using a trained model](#using-a-trained-model)
 - [Reading the log](#reading-the-log)
 - [Configuration](#configuration)
 - [Repository layout](#repository-layout)
@@ -102,7 +103,7 @@ tmux new-session -s qkv "make train 2>&1 | tee logs/qkv_train.log"
 Each target compiles the program it runs into `build/` first. `make relink` links the tuning program again after a
 change to `tools/train_cost_model.cu` alone, and `make clean` deletes `build/`.
 
-Reattach to the run with `tmux attach -t qkv`. The model is saved to `models/qkv.bin` every 500 steps and
+Reattach to the run with `tmux attach -t qkv`. The model is saved to `models/qkv/` every 500 steps and
 at the end. To tune another kernel, change `built_kernel_name` in `tuner/config.h` and run the steps again: the
 Makefile reads the kernel's name from there.
 
@@ -144,7 +145,7 @@ The tuning program's log is described in [Reading the log](#reading-the-log).
                                    turn each setting into tokens                    │
                                    one training step of the cost model on them      │
                                  every 100 steps: measure the validation batch      │
-                                 every 500 steps: save models/<kernel>.bin ◄────────┘
+                                 every 500 steps: save models/<kernel>/     ◄────────┘
 ```
 
 Three programs do the work, each a single source file:
@@ -379,50 +380,123 @@ The closer pick comes to best, the better the model chooses settings at sizes it
 
 ### Saving the model
 
-The model's parameters are saved to `models/<kernel>.bin` every 500 steps and once more at the end. A save
-writes `<kernel>.bin.unfinished` first and renames it when it is whole, so a run stopped during a save leaves the last
-whole save in place.
-
-The file is a simple binary layout, every number a little-endian 64-bit unsigned integer:
+The model is saved every 500 steps and once more at the end, to a folder kept the way Hugging Face keeps a model, as
+the main branch's `export_safetensors.py` writes nanochat's:
 
 ```text
-tensor count
-for each tensor:
-    number of dimensions
-    each dimension's size
-    bytes a value (2: bfloat16)
-    its values, raw
+models/qkv/
+├── model.safetensors   every parameter, by name, in bfloat16
+├── config.json         the kernel, the knobs in token order, the model's sizes, how sizes are normalized, the step
+└── dictionary.json     the tokenizer: a copy of configs/dictionary.json
 ```
 
-The tensors come in this order: `embedding_table`, `value_weight`, `summary_token`; then for each block `ln1_weight`,
-`ln1_bias`, `qkv_weight`, `qkv_bias`, `attention_out_weight`, `attention_out_bias`, `ln2_weight`, `ln2_bias`,
-`mlp_up_weight`, `mlp_up_bias`, `mlp_down_weight`, `mlp_down_bias`; then `lnf_weight`, `lnf_bias`, `readout_weight`,
-`readout_bias`, `score_weight`, `score_bias`. For `qkv` that is 45 tensors in 1,283,784 bytes.
+Each file is written as `<name>.unfinished` first and renamed when it is whole, so a run stopped during a save leaves
+the last whole file in place.
 
-Reading it in Python:
+`model.safetensors` is in the [safetensors](https://github.com/huggingface/safetensors) format: an 8-byte little-endian
+header length, a JSON header naming each tensor's dtype, shape and byte range, then the raw bytes. It holds no Python
+pickle, so loading it runs no code. The tensors, with `embedding_dim` 128 and `<b>` each block from 0:
+
+| Name | Shape |
+| --- | --- |
+| `embedding_table`, `value_weight` | {vocab_size, 128} |
+| `summary_token` | {1, 128} |
+| `blocks.<b>.ln1.weight`, `.bias` | {128} |
+| `blocks.<b>.qkv.weight`, `.bias` | {384, 128}, {384} |
+| `blocks.<b>.attention_out.weight`, `.bias` | {128, 128}, {128} |
+| `blocks.<b>.ln2.weight`, `.bias` | {128} |
+| `blocks.<b>.mlp_up.weight`, `.bias` | {512, 128}, {512} |
+| `blocks.<b>.mlp_down.weight`, `.bias` | {128, 512}, {128} |
+| `lnf.weight`, `.bias` | {128} |
+| `readout.weight`, `.bias` | {128, 128}, {128} |
+| `score.weight`, `.bias` | {128}, {4}: only the first bias value is used |
+
+A weight is `{out, in}`, as `torch.nn.Linear` keeps it. For `qkv` that is 45 tensors, 641,284 parameters.
+
+`config.json` for `qkv`:
+
+```json
+{
+  "kernel": "qkv",
+  "step": 500,
+  "knob_names": ["m", "n", "k", "block_rows_per_group", "blocks", "row_groups", "columns", "stages", "cluster",
+                 "producer_registers", "in_flight", "promotion_steps"],
+  "vocab_size": 115,
+  "embedding_dim": 128,
+  "block_count": 3,
+  "head_size": 128,
+  "layer_norm_epsilon": 1e-05,
+  "size_log2_mean": 12.0,
+  "size_log2_spread": 2.0,
+  "score": "ln(tflops / peak_fp8_tflops)",
+  "peak_fp8_tflops": 1639.0
+}
+```
+
+Loading it in Python:
 
 ```python
-import numpy as np
+import json
+from safetensors.torch import load_file
 
-def read_cost_model(path):
-    data = open(path, "rb").read()
-    offset = 0
-    def number():
-        nonlocal offset
-        value = int.from_bytes(data[offset:offset + 8], "little")
-        offset += 8
-        return value
-    tensors = []
-    for _ in range(number()):
-        shape = [number() for _ in range(number())]
-        value_bytes = number()
-        count = int(np.prod(shape))
-        raw = np.frombuffer(data, dtype=np.uint16, count=count, offset=offset)
-        offset += count * value_bytes
-        # bfloat16 is the top half of a float32
-        tensors.append((raw.astype(np.uint32) << 16).view(np.float32).reshape(shape))
-    return tensors
+tensors = load_file("models/qkv/model.safetensors")   # {name: torch.Tensor}, bfloat16
+config = json.load(open("models/qkv/config.json"))
+dictionary = json.load(open("models/qkv/dictionary.json"))
+print(tensors["blocks.0.qkv.weight"].shape)           # torch.Size([384, 128])
 ```
+
+## Using a trained model
+
+`python/cost_model.py` loads a saved model folder into PyTorch and uses it without a build or a kernel: it predicts
+how fast settings run, and picks the fastest setting for a shape out of every combination
+`configs/data_set_config.json` lists. It needs no GPU. The training runs on this project's own CUDA kernels because
+its speed matters; using a trained model does not, so the file builds the same model from PyTorch's own layers
+(`nn.Embedding`, `nn.TransformerEncoder` with pre-norm blocks and no mask, `nn.LayerNorm`, `nn.Linear`) and loads the
+saved weights into them.
+
+```sh
+pip install -r python/requirements.txt
+python python/cost_model.py --model models/qkv --shape 16384 4736 832 --top 5
+```
+
+```text
+qkv at m 16384 n 4736 k 832: 89600 settings scored, model of step 500
+  1.  36.6% of peak,  599.5 TFLOP/s | block_rows_per_group 16 blocks 2048 row_groups 2 columns 128 stages 4 cluster 1 producer_registers 24 in_flight 0 promotion_steps 0
+  2.  36.5% of peak,  598.8 TFLOP/s | block_rows_per_group 16 blocks 1024 row_groups 2 columns 128 stages 4 cluster 1 producer_registers 24 in_flight 0 promotion_steps 0
+  ...
+```
+
+It scores all 89,600 settings of a `qkv` shape in about 10 seconds on a CPU. From Python:
+
+```python
+import sys; sys.path.insert(0, "python")
+from cost_model import CostModel
+
+cost_model = CostModel.load("models/qkv")                  # device="cuda" to run it on a GPU
+best = cost_model.find_best_settings(m=16384, n=4736, k=832, top=3)
+for setting, percent in best:
+    print(f"{percent:.1f}% of peak", setting)
+
+setting = {"m": 16384, "n": 4736, "k": 832, "block_rows_per_group": 16, "blocks": 2048, "row_groups": 2,
+           "columns": 128, "stages": 4, "cluster": 1, "producer_registers": 24, "in_flight": 0, "promotion_steps": 0}
+print(cost_model.predict_peak_percents([setting]))          # its share of the FP8 peak, in percent
+print(cost_model.predict_tflops([setting]))                 # its TFLOP/s, at the peak it was trained against
+```
+
+| Method | Gives |
+| --- | --- |
+| `CostModel.load(folder, device="cpu")` | The trained model from a saved folder, its weights in float32: an `nn.Module`. |
+| `predict_scores(settings)` | Each setting's predicted score, ln(TFLOP/s / peak). |
+| `predict_peak_percents(settings)` | Each setting's predicted share of the FP8 peak, in percent. |
+| `predict_tflops(settings)` | Each setting's predicted TFLOP/s. |
+| `list_settings_at_shape(m, n, k)` | Every combination of the other knobs' values at that shape. |
+| `find_best_settings(m, n, k, top)` | The `top` settings predicted fastest at that shape, with their percent of peak. |
+| `tokenize(settings)`, `cost_model(token_ids, token_values)` | The model's own steps, for batches of tokens. |
+
+A setting is a dict with a value for every knob in `config.json`'s `knob_names`. The file runs the products in
+float32 where the GPU runs them in 8 bits, so its scores differ from the training's by about the rounding, which is
+small next to the model's own error. The model has not seen which compiled settings failed to build, so check a
+pick is in `build/<kernel>/objects.txt` before using it.
 
 ## Reading the log
 
@@ -444,7 +518,7 @@ Then three kinds of lines:
 ```text
 step    500 | loss 0.0084 | norm 0.1665 | lr 9.83e-04 | 3.03 ms | 84427 settings/s
 val      step    500 | val loss 0.0259 | peak: pick 28.9% best 28.9% median 13.9% | shape m 16384 n 4736 k 832
-saved    models/qkv.bin after step 500
+saved    models/qkv after step 500
 ```
 
 | Line | Printed | Field | Meaning |
@@ -527,11 +601,18 @@ ATFormer/
 │   ├── timing.cuh                 times one launch, and a setting as the mean of its runs
 │   ├── shape_view.cuh             views of the largest inputs at a smaller shape
 │   ├── kernel_runs/               one run file for each kernel, and the run code they share
-│   └── structures/                the tuner's structures, one file each
+│   └── structures/                the tuner's structures, one file each; Error.h and Enums.h at the top
+│       ├── build/                 what the builder reads and makes (Knob, KernelBuildConfig, KernelObjectFile)
+│       ├── run/                   a setting, its inputs, how its run ended (KernelSetting, *KernelInput)
+│       ├── cost_model/            the model and its tokens (CostModelParameters, ...Activations, Tokenizer)
+│       └── train/                 what training keeps and reports (CostModelTrainState, TrainBatch, results)
 ├── tools/                         the programs, one file each
 │   ├── write_data_set.cpp         writes a kernel's data set
 │   ├── build_kernel.cpp           builds a kernel's tuning program
 │   └── train_cost_model.cu        times settings, trains, validates and saves the cost model
+├── python/
+│   ├── cost_model.py              loads a saved model and picks settings, in plain PyTorch
+│   └── requirements.txt
 ├── tests/
 │   └── test_dictionary.cpp        checks every knob value has a token id
 ├── configs/                       kernels_build_config.json, data_set_config.json, dictionary.json
@@ -539,7 +620,7 @@ ATFormer/
 │   └── json.hpp                   nlohmann/json
 ├── Makefile                       test, data, build, relink, train, clean
 ├── data/                          written: <kernel>.csv
-├── models/                        written: <kernel>.bin
+├── models/                        written: <kernel>/ with model.safetensors, config.json, dictionary.json
 ├── build/                         written: the programs, and <kernel>/ with its object files, logs and program
 └── logs/                          written: the training logs
 ```

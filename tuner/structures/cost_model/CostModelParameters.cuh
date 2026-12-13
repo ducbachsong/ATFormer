@@ -1,11 +1,11 @@
 // CostModelParameters.cuh: the whole cost model's learned parameters, or their gradients, which have the same shapes.
-#ifndef TUNER_STRUCTURES_COST_MODEL_PARAMETERS_CUH
-#define TUNER_STRUCTURES_COST_MODEL_PARAMETERS_CUH
+#ifndef TUNER_STRUCTURES_COST_MODEL_COST_MODEL_PARAMETERS_CUH
+#define TUNER_STRUCTURES_COST_MODEL_COST_MODEL_PARAMETERS_CUH
 
 #include <cstddef>
 #include <vector>
 
-#include "../../common/tensor.cuh"
+#include "../../../common/tensor.cuh"
 #include "CostModelBlockParameters.cuh"
 
 namespace tuner {
@@ -56,4 +56,4 @@ class CostModelParameters {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_COST_MODEL_PARAMETERS_CUH
+#endif  // TUNER_STRUCTURES_COST_MODEL_COST_MODEL_PARAMETERS_CUH

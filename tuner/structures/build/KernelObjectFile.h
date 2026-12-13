@@ -1,6 +1,6 @@
 // KernelObjectFile.h: one built copy of a kernel, the object file nvcc made for one combination of its compiled knobs.
-#ifndef TUNER_STRUCTURES_KERNEL_OBJECT_FILE_H
-#define TUNER_STRUCTURES_KERNEL_OBJECT_FILE_H
+#ifndef TUNER_STRUCTURES_BUILD_KERNEL_OBJECT_FILE_H
+#define TUNER_STRUCTURES_BUILD_KERNEL_OBJECT_FILE_H
 
 #include <algorithm>
 #include <atomic>
@@ -10,7 +10,7 @@
 #include <thread>
 #include <vector>
 
-#include "KernelRunResult.h"
+#include "../run/KernelRunResult.h"
 
 namespace tuner {
 
@@ -84,4 +84,4 @@ class KernelObjectFile {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_KERNEL_OBJECT_FILE_H
+#endif  // TUNER_STRUCTURES_BUILD_KERNEL_OBJECT_FILE_H

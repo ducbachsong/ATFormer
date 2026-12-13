@@ -1,8 +1,8 @@
 // AdamW8bitState.cuh: what AdamW keeps for one of the cost model's tensors.
-#ifndef TUNER_STRUCTURES_ADAMW_8BIT_STATE_CUH
-#define TUNER_STRUCTURES_ADAMW_8BIT_STATE_CUH
+#ifndef TUNER_STRUCTURES_TRAIN_ADAMW_8BIT_STATE_CUH
+#define TUNER_STRUCTURES_TRAIN_ADAMW_8BIT_STATE_CUH
 
-#include "../../common/tensor.cuh"
+#include "../../../common/tensor.cuh"
 
 namespace tuner {
 
@@ -40,4 +40,4 @@ class AdamW8bitState {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_ADAMW_8BIT_STATE_CUH
+#endif  // TUNER_STRUCTURES_TRAIN_ADAMW_8BIT_STATE_CUH

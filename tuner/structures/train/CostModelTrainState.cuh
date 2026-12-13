@@ -1,8 +1,8 @@
 // CostModelTrainState.cuh: the cost model as training holds it: its parameters, their gradients and AdamW's state.
-#ifndef TUNER_STRUCTURES_COST_MODEL_TRAIN_STATE_CUH
-#define TUNER_STRUCTURES_COST_MODEL_TRAIN_STATE_CUH
+#ifndef TUNER_STRUCTURES_TRAIN_COST_MODEL_TRAIN_STATE_CUH
+#define TUNER_STRUCTURES_TRAIN_COST_MODEL_TRAIN_STATE_CUH
 
-#include "CostModelParameters.cuh"
+#include "../cost_model/CostModelParameters.cuh"
 #include "CostModelAdamWState.cuh"
 
 namespace tuner {
@@ -26,4 +26,4 @@ class CostModelTrainState {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_COST_MODEL_TRAIN_STATE_CUH
+#endif  // TUNER_STRUCTURES_TRAIN_COST_MODEL_TRAIN_STATE_CUH

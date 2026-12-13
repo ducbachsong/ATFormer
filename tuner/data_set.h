@@ -17,8 +17,8 @@
 
 #include "config.h"
 #include "structures/Error.h"
-#include "structures/KernelBuildConfig.h"
-#include "structures/Knob.h"
+#include "structures/build/KernelBuildConfig.h"
+#include "structures/build/Knob.h"
 
 namespace tuner {
 

@@ -10,9 +10,9 @@
 
 #include "../third_party/json.hpp"
 #include "../tuner/structures/Error.h"
-#include "../tuner/structures/KernelBuildConfig.h"
-#include "../tuner/structures/Knob.h"
-#include "../tuner/structures/Tokenizer.h"
+#include "../tuner/structures/build/KernelBuildConfig.h"
+#include "../tuner/structures/build/Knob.h"
+#include "../tuner/structures/cost_model/Tokenizer.h"
 
 namespace tuner {
 

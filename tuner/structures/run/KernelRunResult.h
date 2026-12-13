@@ -1,12 +1,12 @@
 // KernelRunResult.h: what one run of a kernel gives back, for the dictionary's fields that are known only after it.
-#ifndef TUNER_STRUCTURES_KERNEL_RUN_RESULT_H
-#define TUNER_STRUCTURES_KERNEL_RUN_RESULT_H
+#ifndef TUNER_STRUCTURES_RUN_KERNEL_RUN_RESULT_H
+#define TUNER_STRUCTURES_RUN_KERNEL_RUN_RESULT_H
 
 #include <cstddef>
 #include <string>
 #include <vector>
 
-#include "Enums.h"
+#include "../Enums.h"
 #include "KernelSetting.h"
 
 namespace tuner {
@@ -77,4 +77,4 @@ class KernelRunResult {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_KERNEL_RUN_RESULT_H
+#endif  // TUNER_STRUCTURES_RUN_KERNEL_RUN_RESULT_H

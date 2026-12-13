@@ -1,6 +1,6 @@
 // TrainBatch.h: one batch of timed settings for one training step, laid out as the cost model reads it.
-#ifndef TUNER_STRUCTURES_TRAIN_BATCH_H
-#define TUNER_STRUCTURES_TRAIN_BATCH_H
+#ifndef TUNER_STRUCTURES_TRAIN_TRAIN_BATCH_H
+#define TUNER_STRUCTURES_TRAIN_TRAIN_BATCH_H
 
 #include <vector>
 
@@ -24,4 +24,4 @@ class TrainBatch {
 
 }  // namespace tuner
 
-#endif  // TUNER_STRUCTURES_TRAIN_BATCH_H
+#endif  // TUNER_STRUCTURES_TRAIN_TRAIN_BATCH_H
