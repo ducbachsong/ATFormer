@@ -587,10 +587,11 @@ ATFormer/
 │   │   └── weight_grad_8bit.cuh
 │   ├── token_embedding.cuh        tokens from token ids and sizes
 │   ├── bidirectional_attention_8bit.cuh
-│   ├── layer_norm.cuh, gelu_8bit.cuh, residual.cuh, round_8bit.cuh
+│   ├── layer_norm.cuh, gelu_8bit.cuh, residual.cuh
 │   ├── summary_token.cuh, score_head.cuh, mse_loss.cuh
 │   └── adamw_8bit.cuh, grad_norm.cuh, attention_8bit.cuh, linear_8bit.cuh, gelu.cuh
 ├── common/                        code the kernels share
+│   ├── round_8bit.cuh             rounds bfloat16 to FP8 E4M3 with its scales
 │   ├── tensor.cuh                 a GPU tensor: shape, dtype, views, copies to and from the CPU
 │   ├── tensor_buffer.cuh
 │   └── cuda_common.h              CUDA error checks and the H100's numbers

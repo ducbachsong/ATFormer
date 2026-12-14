@@ -13,7 +13,7 @@
 
 #include "../common/cuda_common.h"             // cudaCheck
 #include "../common/tensor.cuh"
-#include "round_8bit.cuh"            // the 8-bit copies: round_8bit, ROUND_8BIT_ROW_LENGTH_MULTIPLE
+#include "../common/round_8bit.cuh"            // the 8-bit copies: round_8bit, ROUND_8BIT_ROW_LENGTH_MULTIPLE
 #include "../structures/Linear8bitWorkspace.cuh"   // the 8-bit copies each call rounds into
 
 // ══ wgmma_matmul_8bit.cuh, merged here: the matrix products in 8 bits that the three products below run on. ══════════
@@ -36,7 +36,7 @@
 #include <cuda_fp8.h>                // FP8 E4M3
 #include "../common/cuda_common.h"             // cudaCheck, HARDWARE_THREADS_PER_WARP
 #include "../common/tensor.cuh"
-#include "round_8bit.cuh"            // the 8-bit copies: ROUND_8BIT_ROW_LENGTH_MULTIPLE
+#include "../common/round_8bit.cuh"            // the 8-bit copies: ROUND_8BIT_ROW_LENGTH_MULTIPLE
 #include "../structures/WgmmaMatmul8bitStore.cuh"
 
 // The squares and steps: our choices. The hardware's numbers (WARPGROUP_*, WGMMA_*, TMA_*) are in cuda_common.h.

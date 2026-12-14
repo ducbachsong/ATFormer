@@ -21,7 +21,7 @@
 #include <cuda_fp8.h>                // FP8 E4M3
 #include "../../common/cuda_common.h"       // cudaCheck, check_threads_per_block, the HARDWARE_ numbers
 #include "../../common/tensor.cuh"
-#include "../round_8bit.cuh"         // the 8-bit copies: round_8bit_per_tensor, ROUND_8BIT_ROW_LENGTH_MULTIPLE
+#include "../../common/round_8bit.cuh"         // the 8-bit copies: round_8bit_per_tensor, ROUND_8BIT_ROW_LENGTH_MULTIPLE
 #include "../../structures/Product8bitCopies.cuh"
 #include "../../structures/Product8bitOutput8bit.cuh"
 

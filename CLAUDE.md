@@ -19,12 +19,13 @@ when they are next rewritten.
   for it. Settings are compared only within one shape; the fastest setting over all shapes means nothing.
 - The repository's root holds folders by role, as the Pitchfork layout and CUTLASS do, never one named for the language:
   `kernels/` the cost model's layers and, in `kernels/gemm/`, the products the tuner tunes; `common/` the code the
-  kernels share (`tensor.cuh`, `cuda_common.h`); `structures/` the kernels' structures; `tuner/` the tuner's headers;
-  `tools/` the programs, each one file with a `main`, named for what it does (`train_cost_model.cu`); `tests/` the
-  checks `make test` runs; `python/` the code that loads and uses a saved model (`cost_model.py`); `configs/` the JSON
-  files; `third_party/` code not written here (`json.hpp`, nlohmann/json). What the programs write goes in `data/` (the
-  data sets), `models/` (each trained model a folder: `model.safetensors`, `config.json` and `dictionary.json`, as
-  Hugging Face keeps a model) and `build/`, at the root, which git ignores. The `Makefile` runs every step.
+  kernels share (`tensor.cuh`, `cuda_common.h`, `round_8bit.cuh`); `structures/` the kernels' structures; `tuner/` the
+  tuner's headers; `tools/` the programs, each one file with a `main`, named for what it does (`train_cost_model.cu`);
+  `tests/` the checks `make test` runs; `python/` the code that loads and uses a saved model (`cost_model.py`);
+  `configs/` the JSON files; `third_party/` code not written here (`json.hpp`, nlohmann/json). What the programs write
+  goes in `data/` (the data sets), `models/` (each trained model a folder: `model.safetensors`, `config.json` and
+  `dictionary.json`, as Hugging Face keeps a model) and `build/`, at the root, which git ignores. The `Makefile` runs
+  every step.
 - A name is spelled one way everywhere: `data_set`, never `dataset` or `data-set`.
 - On this branch the kernels serve the tuner's model: when the model needs a kernel to work differently, change the
   kernel's own code, rather than adding a copy, a wrapper or a workaround beside it.
