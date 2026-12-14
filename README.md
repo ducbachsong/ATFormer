@@ -105,7 +105,7 @@ tmux new-session -s qkv "make train 2>&1 | tee logs/qkv_train.log"
 Each target compiles the program it runs into `build/` first. `make relink` links the tuning program again after a
 change to `tools/train_cost_model.cu` alone, and `make clean` deletes `build/`.
 
-Reattach to the run with `tmux attach -t qkv_8bit_baseline`. The model is saved to `models/qkv_8bit_baseline/` every 500 steps and
+Reattach to the run with `tmux attach -t qkv`. The model is saved to `models/qkv_8bit_baseline/` every 500 steps and
 at the end. To tune another kernel, change `built_kernel_name` in `tuner/config.h` and run the steps again: the
 Makefile reads the kernel's name from there.
 
