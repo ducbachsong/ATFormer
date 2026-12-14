@@ -1,8 +1,9 @@
-# What the programs write, each made again by a make target
-build/
-data/
-models/
-logs/
+# What the programs write, each made again by a make target: the folders at the root only, so a folder of code with
+# the same name (tuner/structures/build/) is kept
+/build/
+/data/
+/models/
+/logs/
 
 # Built files that can land outside build/ (MSVC and nvcc on Windows)
 *.exe
