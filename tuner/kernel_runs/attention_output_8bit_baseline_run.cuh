@@ -12,6 +12,7 @@
 #include "../../common/tensor.cuh"
 #include "../config.h"
 #include "../timing.cuh"
+#include "../structures/Enums.h"
 #include "../structures/Error.h"
 #include "../structures/run/KernelRunResult.h"
 #include "../structures/run/Product8bitKernelInput.cuh"
@@ -170,17 +171,27 @@ inline bool set_launched_knob(KernelInput& kernel_input, const std::string& knob
 }
 
 /// The run phase: launches the kernel once, with the copy built for kernel_input's compiled knobs and its launched
-/// knobs, and returns how the run ended and the milliseconds the kernel took on the GPU.
+/// knobs, and returns how the run ended and the milliseconds the kernel took on the GPU. When no copy was built for
+/// those compiled knobs, it launches nothing and returns compile_failed.
 ///
 ///   kernel_input   what the kernel runs on; the kernel writes its output
 inline KernelRunResult run_kernel_once(const KernelInput& kernel_input) {
   // The view is made before the timing starts, so the timing counts only the entry function.
   const KernelEntry entry = make_kernel_entry_view(kernel_input);
 
-  // The compiled knobs' values, in kernels_build_config.json's order, find the copy built for them.
+  // The compiled knobs' values, in kernels_build_config.json's order, find the copy built for them. A copy nvcc could
+  // not build is not in the table: its setting is returned as compile_failed, so the tuning skips it as it skips any
+  // setting that does not run.
   const std::vector<int>& compiled_values = kernel_input.get_compiled_values();
   const std::map<std::vector<int>, KernelCopy>& kernel_copy_table = kernel_copies();
-  const KernelCopy kernel_copy = kernel_copy_table.at(compiled_values);
+  const auto copy_place = kernel_copy_table.find(compiled_values);
+  const bool is_built = copy_place != kernel_copy_table.end();
+  if (!is_built) {
+    KernelRunResult kernel_run_result;
+    kernel_run_result.set_status(RunStatus::compile_failed);
+    return kernel_run_result;
+  }
+  const KernelCopy kernel_copy = copy_place->second;
 
   const auto launch = [&]() { kernel_copy(entry); };
   return time_kernel_launch(launch);

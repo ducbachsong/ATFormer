@@ -72,7 +72,7 @@ about 3 ms. The whole 3,853-step run takes about 6½ hours on one H100 PCIe.
 | --- | --- | --- |
 | NVIDIA H100 (SXM, PCIe or NVL) | H100 PCIe 80 GB | The kernels use WGMMA, TMA and clusters, which need `sm_90a`. |
 | Linux | Ubuntu | The builder runs shell commands; the programs run from the repository's root. |
-| CUDA toolkit | 12.8 | `nvcc` builds the kernels and the tuning program. |
+| CUDA toolkit | 12.8 | `nvcc` builds the kernels and the tuning program. At least 12.5, for `cudaGetDriverEntryPointByVersion`; 12.5's `ptxas` crashes on 22 of `attention_output_8bit_baseline`'s copies, which 12.8 builds. |
 | A C++17 compiler and make | g++, GNU make | Build and run the host programs and the test. |
 | CPU cores | 28 | The build runs one nvcc per core; fewer cores only make it slower. |
 | Disk | about 3 GB free | The 2,560 object files of one kernel's build, and its data set (78 MB). |
@@ -733,6 +733,7 @@ ATFormer/
 | `cannot open the file: data/<kernel>.csv` | The data set was not written, or the programs ran from another folder. Run `make data` from the repository's root. |
 | Each step takes far longer than 6 s | Too many slow settings: check that `blocks` and `block_rows_per_group` start at 64 and 16, and that `max_run_milliseconds` is set. |
 | The loss jumps from check to check | Expected while the learning rate is at its peak; watch the trend across several checks. |
+| `make build` reports some copies failed, their logs ending in a `ptxas` crash | CUDA 12.5's `ptxas` crashes on some copies. Build with CUDA 12.8, which builds them all; or train as it is, since a setting whose copy did not build is skipped as `compile_failed`. |
 | The run stops before the last step | The data set ran out of rows that ran; write it with a larger `data_set_settings`. |
 
 ## Limitations

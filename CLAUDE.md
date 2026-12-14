@@ -103,7 +103,8 @@ when they are next rewritten.
 - Every timing is taken with the GPU's SM clock left free, as the GPU runs in use: the clock moves with power and heat,
   and a setting's time moves a little with it; that noise is accepted. Scores compare with the FP8 peak at the GPU's top
   SM clock. A setting whose warmup run takes longer than `max_run_milliseconds` is skipped, timed no more and not
-  trained on.
+  trained on. A setting whose copy was not built is skipped too: `run_kernel_once` returns it as `compile_failed`,
+  so a copy nvcc could not build never stops the tuning.
 - A knob is never fixed in code: compiled knobs come from the build (`-DKNOB_...`); launched knobs the built program
   reads from the data set's rows, which `data_set_config.json`'s values made, with no command-line arguments.
 - `data_set_config.json` holds each value exactly as the kernel takes it, so no code translates it: `blocks` 2 is two
