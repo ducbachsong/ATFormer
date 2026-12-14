@@ -1,0 +1,76 @@
+@startuml 4_train_cost_model_activity_diagram
+' 4_train_cost_model_activity_diagram.puml: the UML 2.5 activity of make train, tools/train_cost_model.cu, linked with
+' the kernel's built copies: it times the data set's settings on the GPU a batch at a time, trains the cost model one
+' step on each batch, and saves it. Each action names the function that does it, and the notes name the files.
+'
+' Render it with: plantuml -tsvg docs/4_train_cost_model_activity_diagram.puml
+
+title 4 make train: tools/train_cost_model.cu
+
+start
+:Read the knobs' names and the dictionary
+<font:monospaced>get_all_knob_names, Tokenizer</font>;
+note right
+  reads the first line of data/~<kernel>.csv
+  and configs/dictionary.json
+end note
+:Work out the FP8 peak at the top SM clock
+<font:monospaced>compute_peak_fp8_tflops</font>;
+:Make the model, its AdamW state and one batch's buffers
+<font:monospaced>make_cost_model_train_state</font>;
+:Work out the number of steps
+<font:monospaced>compute_train_steps</font>;
+note right: Chinchilla's rule: parameters x tokens_per_parameter
+:Print the training setup
+<font:monospaced>print_training_setup</font>;
+:Make the kernel's inputs at the largest shape
+<font:monospaced>init_kernel_input</font>;
+:Pick the validation shape
+<font:monospaced>make_validation_shape</font>;
+note right: sizes from outside data_set_config.json's lists
+:Time the validation batch
+<font:monospaced>time_validation_settings</font>;
+note right: each setting at the validation shape, as diagram 4.1 draws it
+:Open the data set
+<font:monospaced>open_settings_file</font>;
+repeat
+  :Time the data set's next settings until batch_settings have run
+  <font:monospaced>time_train_batch</font>;
+  note right
+    Each setting is timed as diagram 4.1 draws it.
+    One that does not run is dropped, and the next
+    row is read in its place.
+  end note
+  if (the data set ran out?) then ([yes])
+    break
+  else ([no])
+  endif
+  :Train the model one step
+  <font:monospaced>train_cost_model_step</font>;
+  note right
+    copy the batch to the GPU, the learning rate,
+    forward, loss, backward, AdamW
+  end note
+  :Print the step
+  <font:monospaced>print_train_step</font>;
+  if (a validation step?) then ([yes])
+    :Measure and print the validation loss
+    <font:monospaced>measure_validation_loss</font>;
+  else ([no])
+  endif
+  if (a save step?) then ([yes])
+    :Save the model
+    <font:monospaced>save_cost_model</font>;
+  else ([no])
+  endif
+repeat while (steps left?) is ([yes]) not ([no])
+:Save the model
+<font:monospaced>save_cost_model</font>;
+note right
+  writes models/~<kernel>/model.safetensors,
+  config.json and dictionary.json
+end note
+:Measure and print the validation loss
+<font:monospaced>measure_validation_loss</font>;
+stop
+@enduml

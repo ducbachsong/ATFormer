@@ -1,0 +1,108 @@
+@startuml 4_1_time_kernel_setting_activity_diagram
+' 4_1_time_kernel_setting_activity_diagram.puml: the UML 2.5 activity of timing one kernel setting,
+' KernelRunResult::time_kernel_setting, which diagram 4's timing steps (time_train_batch, time_validation_settings) run
+' for each setting. It follows one setting from its knobs' values to its result: ran, with its TFLOP/s, or one of the
+' ways a setting is skipped. Running the kernel once is an activity of its own, drawn in the frame below, because both
+' the warmup runs and the timed runs call it. Each action names the function that does it, and the notes name the files.
+'
+' Render it with: plantuml -tsvg docs/4_1_time_kernel_setting_activity_diagram.puml
+
+title 4.1 Time one kernel setting: KernelRunResult::time_kernel_setting
+
+start
+:setting: its knobs' values, one row of data/~<kernel>.csv; <<object>>
+repeat
+  :Take the setting's next knob
+  <font:monospaced>set_kernel_setting, set_kernel_knob</font>;
+  if (a size: m, n or k?) then ([yes])
+    :Set the size
+    <font:monospaced>set_kernel_size</font>;
+  elseif (a compiled knob?) then ([yes])
+    :Keep its value, in kernels_build_config.json's order
+    <font:monospaced>set_compiled_knob</font>;
+  elseif (a launched knob?) then ([yes])
+    :Hand it to the kernel's entry by its name
+    <font:monospaced>set_launched_knob</font>;
+  else ([no])
+    :Throw unknown_value;
+    note right: main prints it and the program stops
+    stop
+  endif
+repeat while (knobs left?) is ([yes]) not ([no])
+repeat
+  :Run the kernel once, a warmup run whose time is not kept
+  <font:monospaced>run_kernel_several_times, run_kernel_once</font>;
+  note right
+    Run the kernel once is the activity in the frame below.
+    The first run may load the kernel's code onto the GPU,
+    so only the later warmup runs are judged on their time.
+  end note
+  if (it ran?) then ([no])
+    :compile_failed or launch_failed; <<object>>
+    stop
+  else ([yes])
+  endif
+  if (a later warmup run, slower than max_run_milliseconds?) then ([yes])
+    :too_slow, with that run's time; <<object>>
+    stop
+  else ([no])
+  endif
+repeat while (fewer than warmup_run_count runs?) is ([yes]) not ([no])
+repeat
+  :Run the kernel once and add its time
+  <font:monospaced>run_kernel_once</font>;
+  if (it ran?) then ([no])
+    :compile_failed or launch_failed; <<object>>
+    stop
+  else ([yes])
+  endif
+repeat while (fewer than timed_run_count runs?) is ([yes]) not ([no])
+:Take the mean of the timed runs' milliseconds
+<font:monospaced>run_kernel_several_times</font>;
+:Work out its TFLOP/s from m, n and k
+<font:monospaced>set_speed</font>;
+:ran, with its milliseconds and TFLOP/s; <<object>>
+note right
+  time_train_batch turns it into a score and adds the setting to the batch.
+  A setting that ends any other way is dropped, and the next row is read
+  in its place.
+end note
+stop
+
+group act Run the kernel once: run_kernel_once {
+  start
+  :View the kernel's entry at the setting's sizes
+  <font:monospaced>make_kernel_entry_view</font>;
+  note right
+    The first values of the tensors init_kernel_input made at the
+    largest sizes: nothing is made or copied. It is made before the
+    timing starts, so the timing counts only the entry function.
+  end note
+  :Find the copy built for the compiled knobs' values
+  <font:monospaced>kernel_copies</font>;
+  note right
+    Each copy's object file added itself to this table before main ran:
+    build/~<kernel>/kernel_copy.cu, built with that copy's -DKNOB_ values,
+    calls add_kernel_copy, which keeps the entry function compiled
+    with those values.
+  end note
+  if (a copy was built?) then ([no])
+    :compile_failed; <<object>>
+    stop
+  else ([yes])
+  endif
+  :Call the copy's entry function between two GPU events
+  <font:monospaced>time_kernel_launch</font>;
+  note right
+    the entry function at the top of target/~<kernel>.cuh,
+    which kernels_build_config.json's function names
+  end note
+  if (the launch or the events failed?) then ([yes])
+    :launch_failed; <<object>>
+    stop
+  else ([no])
+    :ran, with the GPU's milliseconds; <<object>>
+    stop
+  endif
+}
+@enduml

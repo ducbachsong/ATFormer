@@ -1,0 +1,87 @@
+@startuml 3_build_kernel_activity_diagram
+' 3_build_kernel_activity_diagram.puml: the UML 2.5 activity of make build, tools/build_kernel.cpp, from reading the
+' build machine to linking the tuning program. Each action names the function that does it, and the notes name the files
+' each step reads or writes. build_mode in tuner/config.h decides which copies are built. The copies are built at
+' once, so they are drawn as a fork and a join: one branch for each combination, of which three are drawn.
+'
+' Render it with: plantuml -tsvg docs/3_build_kernel_activity_diagram.puml
+
+title 3 make build: tools/build_kernel.cpp
+
+start
+:Read and print the build machine
+<font:monospaced>read_build_machine, print_build_machine</font>;
+:Read the kernel's knobs
+<font:monospaced>read_kernel_build_config</font>;
+note right
+  reads configs/kernels_build_config.json
+  and configs/data_set_config.json
+end note
+:Write the copy file and the flags
+<font:monospaced>write_kernel_copy_source, write_kernel_flags</font>;
+note right
+  writes build/~<kernel>/kernel_copy.cu
+  and build/~<kernel>/kernel_flags.txt
+end note
+if (build_mode) then ([all])
+  :List every combination
+  <font:monospaced>get_compiled_combinations</font>;
+  note left: 2,560 combinations
+else ([data_set])
+  :Group the data set's settings
+  by their compiled knobs' values
+  <font:monospaced>group_compiled_combinations</font>;
+  note right
+    reads data/~<kernel>.csv
+    about 1,490 groups for 3,000 rows
+  end note
+endif
+:compiled_combinations; <<object>>
+:Make one nvcc command for each
+<font:monospaced>build_command, make_nvcc_flags</font>;
+:Print the start line
+<font:monospaced>print_build_start</font>;
+fork
+  :Compile copy 1
+  <font:monospaced>nvcc -c</font>;
+  note left
+    One branch for each combination, and as
+    many at once as the CPU has threads
+    (<font:monospaced>run_commands_in_parallel</font>).
+    Each writes build/~<kernel>/~<stem>.o
+    and build/~<kernel>/~<stem>.log.
+  end note
+  :Print its line
+  <font:monospaced>print_kernel_copy_build_result</font>;
+fork again
+  :Compile copy 2
+  <font:monospaced>nvcc -c</font>;
+  :Print its line
+  <font:monospaced>print_kernel_copy_build_result</font>;
+fork again
+  :Compile copy N
+  <font:monospaced>nvcc -c</font>;
+  :Print its line
+  <font:monospaced>print_kernel_copy_build_result</font>;
+end fork
+:Keep the copies that built
+<font:monospaced>select_built_kernel_object_files</font>;
+note right
+  A copy nvcc could not build is marked
+  compile_failed and left out of the link.
+end note
+:Print built, failed and mean time
+<font:monospaced>compute_mean_build_seconds</font>;
+:Write the object list
+<font:monospaced>write_object_list</font>;
+note right: writes build/~<kernel>/objects.txt
+:Link the tuning program
+<font:monospaced>link_objects_into_program</font>;
+note right
+  nvcc: tools/train_cost_model.cu and objects.txt
+  writes build/~<kernel>/~<kernel>
+end note
+:Print the program and its link time
+<font:monospaced>measure_seconds_since</font>;
+stop
+@enduml

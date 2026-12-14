@@ -1,0 +1,30 @@
+@startuml 1_test_dictionary_activity_diagram
+' 1_test_dictionary_activity_diagram.puml: the UML 2.5 activity of make test, tests/test_dictionary.cpp: it checks that
+' configs/dictionary.json has a token id for every knob value any kernel's configs give, and fails if one has none.
+' Each action names the function that does it, and the notes name the files.
+'
+' Render it with: plantuml -tsvg docs/1_test_dictionary_activity_diagram.puml
+
+title 1 make test: tests/test_dictionary.cpp
+
+start
+:Read every kernel's knobs
+<font:monospaced>read_kernels_build_config</font>;
+note right
+  reads configs/kernels_build_config.json
+  and configs/data_set_config.json
+end note
+:Load the dictionary
+<font:monospaced>Tokenizer</font>;
+note right: reads configs/dictionary.json
+:Find every knob value without a token id
+<font:monospaced>find_values_without_token</font>;
+:Print them, or that every value has one
+<font:monospaced>print_values_without_token</font>;
+if (a value has no token id?) then ([yes])
+  :Exit with EXIT_FAILURE;
+else ([no])
+  :Exit with EXIT_SUCCESS;
+endif
+stop
+@enduml

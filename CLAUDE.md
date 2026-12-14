@@ -22,10 +22,11 @@ when they are next rewritten.
   model's products; `common/` the code both share (`tensor.cuh`, `cuda_common.h`, `round_8bit.cuh`); `structures/` the
   kernels' structures; `tuner/` the tuner's headers; `tools/` the programs, each one file with a `main`, named for what
   it does (`train_cost_model.cu`); `tests/` the checks `make test` runs; `python/` the code that loads and uses a saved
-  model (`cost_model.py`); `configs/` the JSON files; `third_party/` code not written here (`json.hpp`, nlohmann/json).
-  What the programs write goes in `data/` (the data sets), `models/` (each trained model a folder: `model.safetensors`,
-  `config.json` and `dictionary.json`, as Hugging Face keeps a model) and `build/`, at the root, which git ignores. The
-  `Makefile` runs every step.
+  model (`cost_model.py`); `configs/` the JSON files; `third_party/` code not written here (`json.hpp`, nlohmann/json);
+  `docs/` the diagrams, a UML activity diagram of each main flow in PlantUML with the SVG it renders beside it
+  (`3_build_kernel_activity_diagram.puml`). What the programs write goes in `data/` (the data sets), `models/` (each
+  trained model a folder: `model.safetensors`, `config.json` and `dictionary.json`, as Hugging Face keeps a model) and
+  `build/`, at the root, which git ignores. The `Makefile` runs every step.
 - A name is spelled one way everywhere: `data_set`, never `dataset` or `data-set`.
 - On this branch the kernels serve the tuner's model: when the model needs a kernel to work differently, change the
   kernel's own code, rather than adding a copy, a wrapper or a workaround beside it.
@@ -255,6 +256,29 @@ when they are next rewritten.
 - Never write these rules, or anything said in review, into the code as a comment: a comment explains the code, not
   the instruction it follows ("The functions, the main one first; their code follows in the same order" only repeated
   the rule on the order inside a file).
+
+## Diagrams
+
+- Each main flow has a UML 2.5 activity diagram in `docs/`, written in PlantUML: each program (`make test`, `make data`,
+  `make build`, `make train`, `python/cost_model.py`) and the tuner as a whole. A diagram is named for the program it
+  draws, then `_activity_diagram.puml`, and the SVG PlantUML renders from it sits beside it under the same name.
+- A diagram's name starts with its number, so the files list in the order they are read, as IDEF0 and data flow
+  diagrams number theirs. The overview of the whole tuner is level 0 (`0_pipeline_activity_diagram.puml`). Each action
+  on it carries a number, in the order the tuner runs, and the diagram that draws that action starts with the same
+  number (`3_build_kernel_activity_diagram.puml` draws action 3). A diagram of a step inside diagram 4 adds a part
+  for each level down (`4_1_time_kernel_setting_activity_diagram.puml`), and the actions in diagram 4 that run that
+  step say so in a note, by its number (`as diagram 4.1 draws it`), rather than drawing it again. The number is also
+  the first word of the diagram's title, with dots between its parts (`4.1`).
+- A part of a flow that runs from several places in it is an activity of its own, drawn once in a frame named for
+  it (`group act Run the kernel once: run_kernel_once { ... }`), and each action that runs it says so in a note.
+- A diagram draws the code as it is: a change to a flow changes its diagram in the same commit.
+- The notation is UML's. `start` and `stop` mark where the run begins and ends. Each step is one action, named in
+  plain words, with the function that does it on a second line in monospace. A decision has a guard in square
+  brackets on each way out (`[all]`, `[data_set]`). Steps that run at the same time are a fork and a join (`fork`,
+  `fork again`, `end fork`), never a partition: a partition says who does the steps, not that they run together. Data
+  passed from one step to the next is an object node, a plain box (`:compiled_combinations; <<object>>`), and the
+  files a step reads or writes go in a note beside it.
+- A diagram's file starts with a `'` comment that says what it draws and how to render it.
 
 ## Commits
 

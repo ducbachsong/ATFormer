@@ -20,6 +20,7 @@ FP8, and AdamW keeps its moments in 8 bits.
 - [Quick start](#quick-start)
 - [How the tuner works](#how-the-tuner-works)
   - [The pipeline](#the-pipeline)
+  - [Diagrams](#diagrams)
   - [Kernels](#kernels)
   - [Knobs](#knobs)
   - [The data set](#the-data-set)
@@ -157,6 +158,39 @@ Three programs do the work, each a single source file:
 | `build_kernel` | `tools/build_kernel.cpp` | CPU, every core | Builds the kernel's copies, one for each combination of its compiled knobs `build_mode` asks for, and links them with the tuning program. |
 | `<kernel>` (the tuning program) | `tools/train_cost_model.cu` | GPU | Times settings, trains the cost model on them, validates and saves it. |
 
+### Diagrams
+
+Each main flow is drawn as a UML 2.5 activity diagram in `docs/`, written in PlantUML, with the SVG it renders beside
+it. A file's number is its place in the reading order. Start with 0, the whole tuner: each of its steps carries the
+number of the diagram that draws it. A diagram of a step inside another adds a part to its number: 4.1 draws one step
+of 4.
+
+![The tuner, from make test to a trained model](docs/0_pipeline_activity_diagram.svg)
+
+| Number | Diagram | Draws |
+| --- | --- | --- |
+| 0 | [The tuner](docs/0_pipeline_activity_diagram.svg) | The five steps in order, and how `build_mode` orders `make data` and `make build`. |
+| 1 | [make test](docs/1_test_dictionary_activity_diagram.svg) | The check that every knob value has a token id. |
+| 2 | [make data](docs/2_write_data_set_activity_diagram.svg) | How the data set's settings are picked, each knob's value by its probability. |
+| 3 | [make build](docs/3_build_kernel_activity_diagram.svg) | Which copies are built, how they build at once, and the link. |
+| 4 | [make train](docs/4_train_cost_model_activity_diagram.svg) | The training loop: timing a batch, a training step, validation and saving. |
+| 4.1 | [Timing a setting](docs/4_1_time_kernel_setting_activity_diagram.svg) | One setting from its knobs' values to its time, and each way it can be skipped. |
+| 5 | [python/cost_model.py](docs/5_cost_model_activity_diagram.svg) | Loading a saved model and ranking the settings for a shape. |
+
+How to read them:
+
+- a black dot is where the run starts, and a ringed dot where it ends;
+- a rounded box is one step, the function that does it in monospace below it;
+- a square box is data passed from one step to the next, or a result the flow ends with;
+- a diamond is a decision, each way out with its guard in brackets (`[all]`, `[yes]`);
+- two thick bars hold steps that run at the same time (a fork and a join);
+- a yellow note names the files a step reads or writes;
+- a frame holds a part drawn once because several steps run it.
+
+After changing a flow, change its `.puml` in the same commit and render its SVG again, with `plantuml -tsvg
+docs/<diagram>.puml` (which needs Java), or in VS Code with the PlantUML extension: Alt+D previews the diagram, and
+"PlantUML: Export Current Diagram" writes the SVG.
+
 ### Kernels
 
 The kernels are in two folders, kept apart by what runs them. `kernels/` holds the cost model's own layers, which its
@@ -284,7 +318,7 @@ reads them in order, from the top, and each row is used once. When the rows run 
 the model: 3,000 settings fill about 11 steps of 256.
 
 Each size knob lists 10 sizes, spread evenly in log2 between its smallest and its largest, all multiples of 64, so
-`qkv` has 100 shapes.
+`qkv` has 100 shapes. [Diagram 2](docs/2_write_data_set_activity_diagram.svg) draws how the settings are picked.
 
 ### Building the copies the data set uses
 
@@ -349,6 +383,7 @@ Then it:
    kernel's flags, into `build/<kernel>/<kernel>`.
 
 A combination that fails to build is reported and left out of the link. Its log says why.
+[Diagram 3](docs/3_build_kernel_activity_diagram.svg) draws the build.
 
 If only `train_cost_model.cu` changes, `make relink` links it again without building the copies, which runs:
 
@@ -372,7 +407,8 @@ A setting then runs:
 - **10 timed runs**, each timed on the GPU with CUDA events. The setting's time is their mean.
 
 A setting whose compiled combination did not build, or whose launch fails, is skipped too. Each step keeps timing the
-data set's next rows until 256 settings have run.
+data set's next rows until 256 settings have run. [Diagram 4.1](docs/4_1_time_kernel_setting_activity_diagram.svg)
+draws these steps, and how a built copy is found for a setting's compiled knobs.
 
 The GPU's SM clock is left free, as it is when the kernels run in training. The clock moves a little with power and
 heat (1,725 – 1,755 MHz in the first run, at 265 – 305 W), and a setting's time moves with it; this noise is accepted
@@ -433,6 +469,7 @@ The score bias has 4 values, of which only the first is used, because AdamW step
 
 There is no fixed training set: each step times the data set's next settings until 256 have run, trains one step on
 those 256, and moves on, so every timed setting is used for exactly one step.
+[Diagram 4](docs/4_train_cost_model_activity_diagram.svg) draws the training loop.
 
 The number of steps follows **Chinchilla's rule** (Hoffmann et al., 2022), about 20 training tokens for each of the
 model's parameters:
@@ -547,7 +584,7 @@ how fast settings run, and picks the fastest setting for a shape out of every co
 `configs/data_set_config.json` lists. It needs no GPU. The training runs on this project's own CUDA kernels because
 its speed matters; using a trained model does not, so the file builds the same model from PyTorch's own layers
 (`nn.Embedding`, `nn.TransformerEncoder` with pre-norm blocks and no mask, `nn.LayerNorm`, `nn.Linear`) and loads the
-saved weights into them.
+saved weights into them. [Diagram 5](docs/5_cost_model_activity_diagram.svg) draws its command-line run.
 
 ```sh
 pip install -r python/requirements.txt
@@ -711,6 +748,15 @@ ATFormer/
 ├── configs/                       kernels_build_config.json, data_set_config.json, dictionary.json
 ├── third_party/
 │   └── json.hpp                   nlohmann/json
+├── docs/                          a UML activity diagram of each main flow, in PlantUML, each with its rendered .svg;
+│   │                              each file's number is its reading order: 0 first, then the step it draws
+│   ├── 0_pipeline_activity_diagram.puml                the whole tuner, from make test to a trained model
+│   ├── 1_test_dictionary_activity_diagram.puml         step 1, make test
+│   ├── 2_write_data_set_activity_diagram.puml          step 2, make data
+│   ├── 3_build_kernel_activity_diagram.puml            step 3, make build
+│   ├── 4_train_cost_model_activity_diagram.puml        step 4, make train
+│   ├── 4_1_time_kernel_setting_activity_diagram.puml   inside step 4: timing one setting
+│   └── 5_cost_model_activity_diagram.puml              step 5, python/cost_model.py
 ├── Makefile                       test, data, build, relink, train, clean
 ├── data/                          written: <kernel>.csv
 ├── models/                        written: <kernel>/ with model.safetensors, config.json, dictionary.json

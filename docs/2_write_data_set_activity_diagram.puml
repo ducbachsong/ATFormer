@@ -1,0 +1,49 @@
+@startuml 2_write_data_set_activity_diagram
+' 2_write_data_set_activity_diagram.puml: the UML 2.5 activity of make data, tools/write_data_set.cpp with
+' tuner/data_set.h: it picks data_set_settings different settings of the kernel, each knob's value by its probability,
+' and writes them to data/<kernel>.csv. Each action names the function that does it, and the notes name the files.
+'
+' Render it with: plantuml -tsvg docs/2_write_data_set_activity_diagram.puml
+
+title 2 make data: tools/write_data_set.cpp
+
+start
+:Read the kernel's knobs
+<font:monospaced>read_kernel_build_config</font>;
+note right
+  reads configs/kernels_build_config.json
+  and configs/data_set_config.json
+end note
+:Open the data set and write the knobs' names
+<font:monospaced>write_kernel_settings, write_knob_names</font>;
+note right: writes the first line of data/~<kernel>.csv
+:Work out how many settings to write
+<font:monospaced>count_combinations</font>;
+note right
+  data_set_settings, or every combination
+  when there are fewer
+end note
+:Make each knob's value distribution
+<font:monospaced>make_value_index_distributions</font>;
+note right
+  a Gaussian over the places in the knob's list,
+  centered on its middle; a list of one value gets 1
+end note
+:Seed the generator anew
+<font:monospaced>std::random_device</font>;
+note right: so every run picks a different data set
+while (fewer settings written than wanted?) is ([yes])
+  :Pick one value for each knob
+  <font:monospaced>pick_value_indexes</font>;
+  :Number the combination
+  <font:monospaced>make_combination_number</font>;
+  if (picked before?) then ([yes])
+  else ([no])
+    :Write the setting as one line
+    <font:monospaced>write_setting</font>;
+    note right: writes a line of data/~<kernel>.csv
+  endif
+endwhile ([no])
+:Print the data set's path;
+stop
+@enduml
