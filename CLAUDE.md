@@ -38,6 +38,17 @@ when they are next rewritten.
   (`Product8bitCopies`). Each use stays an entry of its own in `kernels_build_config.json`, with its own run file. The
   kernels in `target/` are not rewritten: they are main's kernels as main wrote them, one file each with its own
   structures, because the tuner tunes what nanochat's model runs.
+- A kernel can be tuned only if its file has an entry: a section at the top of the file, right after its includes
+  (`attention_output_8bit_baseline.cuh`), with an entry structure and an entry function, named for the kernel
+  (`AttentionOutput8bitEntry`, `attention_output_8bit_entry`). The entry structure is the one object that holds
+  everything the function needs: its tensors and its launched knobs. It is made at a size (it makes random inputs and
+  does, once, what must come before the timed call), gives a view of itself at a smaller size (`make_view`) without
+  making anything, and sets each launched knob by its name in `kernels_build_config.json` (`set_launched_knob`), so the
+  run file never needs to know which launched knobs a kernel has. The entry function takes the compiled knobs as its
+  template and the entry structure as its only argument, and does what nanochat's model's own call does, calling the
+  kernel's own functions (`attention_output_8bit_rounded_at`). A function that runs at fixed `#define` values
+  (`attention_output_8bit`) is not an entry. The entry is the only code added to a target kernel's file, and the
+  kernel's own code is left as it is.
 - A kernel file that only one other kernel file includes is folded into that file, in a section of its own, and
   deleted (`wgmma_matmul_8bit.cuh` lives inside `linear_8bit.cuh`).
 - Inside `tuner/`: `config.h`, the headers that serve the programs, each named for what it works on (`data_set.h`,

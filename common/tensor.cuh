@@ -62,6 +62,7 @@ public:
 
     // ── views: the same values, shared, not copied ──────────────────────────────
     Tensor view(const Shape& shape) const;                              // another shape: 2x4 as {8}
+    Tensor first_values(const Shape& shape) const;                      // the first values, as a smaller shape
     Tensor narrow(int dim, size_t start, size_t length) const;          // some rows (dim 0 only)
     Tensor operator[](size_t i) const;                                  // t[1]: row 1; t[1][2]: one value
 
@@ -203,6 +204,18 @@ inline T* Tensor::data_ptr() const {
 inline Tensor Tensor::view(const Shape& shape) const {
     if (numel_of(shape) != numel_) {
         fprintf(stderr, "error: cannot view %zu values as a shape of %zu values\n", numel_, numel_of(shape));
+        exit(EXIT_FAILURE);
+    }
+    return Tensor(memory_, data_, shape, dtype_);
+}
+
+/// Gives the first values, in row order, as a tensor of a shape with no more values: the first 6 of a 4x3 tensor are
+/// first_values({2, 3}). Nothing is copied: the values stay this tensor's.
+///
+///   shape   the smaller shape
+inline Tensor Tensor::first_values(const Shape& shape) const {
+    if (numel_of(shape) > numel_) {
+        fprintf(stderr, "error: cannot take %zu first values of a tensor of %zu values\n", numel_of(shape), numel_);
         exit(EXIT_FAILURE);
     }
     return Tensor(memory_, data_, shape, dtype_);

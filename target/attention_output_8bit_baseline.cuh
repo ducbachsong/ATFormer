@@ -9,9 +9,13 @@
 //     the copies    E4M3, one float scale each         AttentionOutput8bitCopies's: left {rows, k},
 //                                                      right {columns, k}
 //     sums          float                              in registers
+//
+// A program that tunes this kernel calls only its entry, attention_output_8bit_entry, on an
+// AttentionOutput8bitEntry (the entry, at the top of the file): every knob is passed in, none is read from the defines.
 #ifndef ATTENTION_OUTPUT_8BIT_CUH
 #define ATTENTION_OUTPUT_8BIT_CUH
 
+#include <string>                   // the entry's launched knobs, by name
 #include <type_traits>              // std::true_type: the split kernel or not
 #include <cuda.h>                    // CUtensorMap, the TMA tile description (the types only: no -lcuda)
 #include <cudaTypedefs.h>            // PFN_cuTensorMapEncodeTiled, to get it from the driver at run time
@@ -20,6 +24,44 @@
 #include "../common/cuda_common.h"       // cudaCheck, check_threads_per_block, the HARDWARE_ numbers
 #include "../common/tensor.cuh"
 #include "../common/round_8bit.cuh"         // the 8-bit copies: round_8bit_per_tensor, ROUND_8BIT_ROW_LENGTH_MULTIPLE
+
+// ── the entry: what a program that tunes this kernel calls ───────────────────────────────────────────────────────────
+/// The 8-bit copies of the product's two sides, each E4M3 with one float scale for the whole side.
+struct AttentionOutput8bitCopies {
+    // The 8-bit copies of the product's two sides: left {rows, k} and right {columns, k}, each E4M3
+    // with one float scale for the whole side, as round_8bit_per_tensor writes them and the product reads them. Made once for a size, used
+    // by every call.
+    Tensor left_8bit_tensor;             // {rows, k} E4M3
+    Tensor left_scale_tensor;            // {1} float: every value's scale
+    Tensor right_8bit_tensor;            // {columns, k} E4M3
+    Tensor right_scale_tensor;           // {1} float: every value's scale
+
+    AttentionOutput8bitCopies() = default;
+    /// Makes the copies, all 0, for output {rows, columns} with a sum of k (a multiple of ROUND_8BIT_ROW_LENGTH_MULTIPLE).
+    AttentionOutput8bitCopies(size_t rows_val, size_t columns_val, size_t k_val)
+        : left_8bit_tensor(Tensor::zeros({rows_val, k_val}, DType::E4M3)),
+          left_scale_tensor(Tensor::zeros({1})),
+          right_8bit_tensor(Tensor::zeros({columns_val, k_val}, DType::E4M3)),
+          right_scale_tensor(Tensor::zeros({1})) {}
+};
+
+/// Everything the entry function runs on: the output and the bias, the input and the weight already rounded to 8 bits,
+/// as the model hands them to attention_output_8bit_rounded, and the launched knobs.
+struct AttentionOutput8bitEntry {
+    Tensor output_tensor;                       // {rows, out_features} bfloat16: written
+    Tensor bias_tensor;                         // {out_features} bfloat16
+    AttentionOutput8bitCopies copies_val;       // the input {rows, in_features} and the weight {out_features, in_features}, rounded
+    int block_rows_per_group_val = 1;           // launched knob: rows of squares a group of blocks runs down (at least 1)
+    int blocks_val = 0;                         // launched knob: blocks launched; 0, as many as the GPU runs at once
+
+    AttentionOutput8bitEntry() = default;
+    AttentionOutput8bitEntry(size_t rows_val, size_t out_features_val, size_t in_features_val);
+    AttentionOutput8bitEntry make_view(size_t rows_val, size_t out_features_val, size_t in_features_val) const;
+    bool set_launched_knob(const std::string& knob_name, int knob_value);
+};
+template <int ROW_GROUPS, int COLUMNS, int STAGES, int CLUSTER, int PRODUCER_REGISTERS, int IN_FLIGHT, int PROMOTION_STEPS>
+void attention_output_8bit_entry(const AttentionOutput8bitEntry& entry_val);
+
 
 // the setting: tune_attention_output_8bit sweeps each and prints the fastest
 #define ATTENTION_OUTPUT_8BIT_ROW_GROUPS 2                       // consumer warpgroups a block, 64 rows each: 1 or 2
@@ -409,25 +451,6 @@ inline void attention_output_8bit_check_tensor(const char* caller_ptr, const cha
     }
 }
 
-/// The 8-bit copies of the product's two sides, each E4M3 with one float scale for the whole side.
-struct AttentionOutput8bitCopies {
-    // The 8-bit copies of the product's two sides: left {rows, k} and right {columns, k}, each E4M3
-    // with one float scale for the whole side, as round_8bit_per_tensor writes them and the product reads them. Made once for a size, used
-    // by every call.
-    Tensor left_8bit_tensor;             // {rows, k} E4M3
-    Tensor left_scale_tensor;            // {1} float: every value's scale
-    Tensor right_8bit_tensor;            // {columns, k} E4M3
-    Tensor right_scale_tensor;           // {1} float: every value's scale
-
-    AttentionOutput8bitCopies() = default;
-    /// Makes the copies, all 0, for output {rows, columns} with a sum of k (a multiple of ROUND_8BIT_ROW_LENGTH_MULTIPLE).
-    AttentionOutput8bitCopies(size_t rows_val, size_t columns_val, size_t k_val)
-        : left_8bit_tensor(Tensor::zeros({rows_val, k_val}, DType::E4M3)),
-          left_scale_tensor(Tensor::zeros({1})),
-          right_8bit_tensor(Tensor::zeros({columns_val, k_val}, DType::E4M3)),
-          right_scale_tensor(Tensor::zeros({1})) {}
-};
-
 // ── the product ───────────────────────────────────────────────────────────────
 void attention_output_8bit(const Tensor& output_tensor, const Tensor& input_tensor, const Tensor& weight_tensor, const Tensor& bias_tensor, const AttentionOutput8bitCopies& copies_val);
 void attention_output_8bit_rounded(const Tensor& output_tensor, const Tensor& bias_tensor, const AttentionOutput8bitCopies& copies_val);
@@ -456,6 +479,69 @@ __global__ void attention_output_8bit_kernel(const __grid_constant__ CUtensorMap
                            int rows_val, int columns_val, int sum_length_val, int block_rows_per_group_val);
 
 // ══ the code, in the order of the list above ══════════════════════════════════
+
+// ── the entry: what a program that tunes this kernel calls ───────────────────────────────────────────────────────────
+
+/// Makes random input, weight and bias for an output {rows, out_features} with sums of in_features, and an empty
+/// output, and rounds the input and the weight into the copies, once.
+///
+///   rows_val           the output's rows; each a multiple of ROUND_8BIT_ROW_LENGTH_MULTIPLE, as are the two below
+///   out_features_val   the output's columns
+///   in_features_val    the length of each sum
+inline AttentionOutput8bitEntry::AttentionOutput8bitEntry(size_t rows_val, size_t out_features_val, size_t in_features_val)
+    : output_tensor(Tensor::empty({rows_val, out_features_val}, DType::BFloat16)),
+      bias_tensor(Tensor::randn({out_features_val}, DType::BFloat16)),
+      copies_val(rows_val, out_features_val, in_features_val) {
+    // The model's inputs come in 8 bits, so the rounding runs here, once, and the entry times only the product.
+    const Tensor input_tensor = Tensor::randn({rows_val, in_features_val}, DType::BFloat16);
+    const Tensor weight_tensor = Tensor::randn({out_features_val, in_features_val}, DType::BFloat16);
+    attention_output_8bit_round(copies_val, input_tensor, weight_tensor);
+}
+
+/// Gives the same tensors' first values as an entry for a smaller product, with the same launched knobs: nothing is
+/// made or copied, so an entry made once at the largest sizes serves every smaller one.
+///
+///   rows_val, out_features_val, in_features_val   the smaller product's sizes, no more than this entry's
+inline AttentionOutput8bitEntry AttentionOutput8bitEntry::make_view(size_t rows_val, size_t out_features_val, size_t in_features_val) const {
+    AttentionOutput8bitEntry view_val;
+    view_val.output_tensor = output_tensor.first_values({rows_val, out_features_val});
+    view_val.bias_tensor = bias_tensor.first_values({out_features_val});
+    view_val.copies_val.left_8bit_tensor = copies_val.left_8bit_tensor.first_values({rows_val, in_features_val});
+    view_val.copies_val.left_scale_tensor = copies_val.left_scale_tensor;
+    view_val.copies_val.right_8bit_tensor = copies_val.right_8bit_tensor.first_values({out_features_val, in_features_val});
+    view_val.copies_val.right_scale_tensor = copies_val.right_scale_tensor;
+    view_val.block_rows_per_group_val = block_rows_per_group_val;
+    view_val.blocks_val = blocks_val;
+    return view_val;
+}
+
+/// Sets one of the launched knobs by the name kernels_build_config.json gives it, and says whether the knob is one of
+/// them: a program that tunes the kernel sets them without knowing which this kernel has.
+///
+///   knob_name    the knob's name
+///   knob_value   its value
+inline bool AttentionOutput8bitEntry::set_launched_knob(const std::string& knob_name, int knob_value) {
+    if (knob_name == "block_rows_per_group") {
+        block_rows_per_group_val = knob_value;
+        return true;
+    }
+    if (knob_name == "blocks") {
+        blocks_val = knob_value;
+        return true;
+    }
+    return false;
+}
+
+/// Works out the product once at the setting given: the compiled knobs as the template, everything else from the
+/// entry. It is attention_output_8bit_rounded, the call the model makes, with every knob passed in.
+///
+///   entry_val   what it runs on and its launched knobs, made by AttentionOutput8bitEntry (or its make_view)
+template <int ROW_GROUPS, int COLUMNS, int STAGES, int CLUSTER, int PRODUCER_REGISTERS, int IN_FLIGHT, int PROMOTION_STEPS>
+inline void attention_output_8bit_entry(const AttentionOutput8bitEntry& entry_val) {
+    attention_output_8bit_rounded_at<ROW_GROUPS, COLUMNS, STAGES, CLUSTER, PRODUCER_REGISTERS, IN_FLIGHT, PROMOTION_STEPS>(
+        entry_val.output_tensor, entry_val.bias_tensor, entry_val.copies_val, entry_val.block_rows_per_group_val,
+        entry_val.blocks_val);
+}
 
 // ── the product ───────────────────────────────────────────────────────────────
 
