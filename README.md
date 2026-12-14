@@ -295,7 +295,17 @@ Each size knob lists 10 sizes, spread evenly in log2 between its smallest and it
 3. runs one nvcc for each combination of compiled values, as many at once as the CPU has cores. Each reads the
    kernel's flags (`--options-file build/attention_output_8bit_baseline/kernel_flags.txt`), passes each compiled knob as a macro
    (`-DKNOB_ROW_GROUPS=2`), and compiles the copy file into its own object file (`-c`), with nvcc's output in a log
-   beside it. Each object file adds its copy of the kernel to a table the tuning program looks settings up in.
+   beside it. Each object file adds its copy of the kernel to a table the tuning program looks settings up in. As
+   each copy ends, it prints a line: the copy, whether it built, how long nvcc took, and how long the whole build has
+   run and has left:
+
+   ```text
+   building 2560 copies of attention_output_8bit_baseline, 2 at once
+   [  12/2560] 1_64_1_1_24_2_4            built  in   41.3 s | 0:04:12 so far, about 14:52:30 left
+   [  13/2560] 1_64_1_1_24_2_8            failed in    3.2 s | 0:04:15 so far, about 13:54:10 left
+   ```
+
+   At the end it prints how many copies built and how long a copy took on average, then how long the link took.
 4. lists the object files that built in `objects.txt` and links them with `train_cost_model.cu`, with the same
    kernel's flags, into `build/<kernel>/<kernel>`.
 
@@ -645,7 +655,8 @@ ATFormer/
 │   ├── timing.cuh                 times one launch, and a setting as the mean of its runs
 │   ├── kernel_runs/               one run file for each kernel (attention_output_8bit_baseline_run.cuh)
 │   └── structures/                the tuner's structures, one file each; Error.h and Enums.h at the top
-│       ├── build/                 what the builder reads and makes (Knob, KernelBuildConfig, KernelObjectFile)
+│       ├── build/                 what the builder reads and makes (Knob, KernelBuildConfig, KernelObjectFile,
+│       │                          KernelCopyBuildResult)
 │       ├── run/                   a setting, its inputs, how its run ended (KernelSetting, *KernelInput)
 │       ├── cost_model/            the model and its tokens (CostModelParameters, ...Activations, Tokenizer)
 │       └── train/                 what training keeps and reports (CostModelTrainState, TrainBatch, results)

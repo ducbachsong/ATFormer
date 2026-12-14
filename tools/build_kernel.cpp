@@ -3,6 +3,8 @@
 // its log beside it, then links them all with the tuner's main file into one program. It runs from the repository's
 // root.
 #include <cctype>
+#include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>
@@ -17,6 +19,7 @@
 #include "../tuner/structures/build/CompiledKnob.h"
 #include "../tuner/structures/Enums.h"
 #include "../tuner/structures/Error.h"
+#include "../tuner/structures/build/KernelCopyBuildResult.h"
 #include "../tuner/structures/build/KernelObjectFile.h"
 #include "../tuner/structures/build/KernelBuildConfig.h"
 #include "../tuner/structures/run/KernelRunResult.h"
@@ -35,16 +38,24 @@ constexpr const char* kernel_copy_source_end = R"(>();
 }  // namespace
 }  // namespace tuner
 )";
+// The seconds in an hour and in a minute, to print a duration as hours, minutes and seconds.
+constexpr long long seconds_per_hour = 3600;
+constexpr long long seconds_per_minute = 60;
 
 std::string write_kernel_copy_source(const KernelBuildConfig& kernel_build_config, const std::string& build_folder = default_build_folder);
 std::string write_kernel_flags(const KernelBuildConfig& kernel_build_config, const std::string& build_folder = default_build_folder);
 std::string make_run_path(const std::string& kernel_name);
 std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build_config, const std::string& source_path, const std::string& kernel_flags_path, const std::string& build_folder = default_build_folder);
+void print_build_start(const std::string& kernel_name, std::size_t copy_count, std::size_t worker_count);
+void print_kernel_copy_build_result(const KernelCopyBuildResult& kernel_copy_build_result, const std::string& file_stem);
+std::string make_duration_text(double seconds);
 std::string make_file_stem_from_compiled_values(const std::vector<int>& compiled_values);
 std::string build_command(const std::vector<CompiledKnob>& compiled_knobs, const std::vector<int>& compiled_values, const std::string& source_path, const std::string& kernel_flags_path, const std::string& object_path, const std::string& log_path);
 std::string make_nvcc_flags();
 std::string make_knob_macro_name(const std::string& knob_name);
 std::vector<KernelObjectFile> select_built_kernel_object_files(const std::vector<KernelObjectFile>& kernel_object_files);
+double compute_mean_build_seconds(const std::vector<KernelObjectFile>& kernel_object_files);
+double measure_seconds_since(std::chrono::steady_clock::time_point start_time);
 std::string link_objects_into_program(const KernelBuildConfig& kernel_build_config, const std::vector<KernelObjectFile>& built_kernel_object_files, const std::string& kernel_flags_path, const std::string& main_path, const std::string& build_folder = default_build_folder);
 void write_object_list(const std::vector<KernelObjectFile>& built_kernel_object_files, const std::string& object_list_path);
 std::string make_link_command(const std::string& kernel_flags_path, const std::string& main_path, const std::string& object_list_path, const std::string& program_path);
@@ -53,6 +64,9 @@ std::string make_link_command(const std::string& kernel_flags_path, const std::s
 
 int main() {
   using namespace tuner;
+  // Each line goes out as soon as it is printed, also when the output goes to a file, so the build can be followed
+  // while it runs.
+  std::setvbuf(stdout, nullptr, _IOLBF, 0);
   try {
     const KernelBuildConfig kernel_build_config = KernelBuildConfig::read_kernel_build_config(built_kernel_name);
     const std::string source_path = write_kernel_copy_source(kernel_build_config);
@@ -62,11 +76,15 @@ int main() {
     const std::size_t copy_count = kernel_object_files.size();
     const std::size_t built_count = built_kernel_object_files.size();
     const std::size_t failed_count = copy_count - built_count;
-    std::printf("%zu copies built, %zu failed\n", built_count, failed_count);
+    const double mean_build_seconds = compute_mean_build_seconds(kernel_object_files);
+    std::printf("%zu copies built, %zu failed; a copy took %.1f s to build on average\n", built_count, failed_count, mean_build_seconds);
 
+    std::printf("linking the program\n");
+    const std::chrono::steady_clock::time_point link_start_time = std::chrono::steady_clock::now();
     const std::string program_path = link_objects_into_program(kernel_build_config, built_kernel_object_files, kernel_flags_path, tune_main_path);
+    const double link_seconds = measure_seconds_since(link_start_time);
     const char* program_text = program_path.c_str();
-    std::printf("program: %s\n", program_text);
+    std::printf("program: %s, linked in %.1f s\n", program_text, link_seconds);
   } catch (const std::exception& error) {
     const char* message = error.what();
     const Error tuner_error(message);
@@ -165,20 +183,79 @@ std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build
     kernel_object_files.push_back(kernel_object_file);
   }
 
-  // One command runs on each core at a time: when a command finishes, its core takes the next one not yet started.
   const std::vector<std::string> commands = KernelObjectFile::get_all_commands(kernel_object_files);
-  const std::vector<int> exit_codes = KernelObjectFile::run_commands_in_parallel(commands);
+  const std::size_t copy_count = kernel_object_files.size();
+  const std::size_t worker_count = KernelObjectFile::cpu_count();
+  print_build_start(kernel_name, copy_count, worker_count);
+  // As each copy's build ends, a line says which copy it was, by the name its object file and log share.
+  const auto on_copy_built = [&kernel_object_files](const KernelCopyBuildResult& kernel_copy_build_result) {
+    const std::size_t copy_index = kernel_copy_build_result.get_copy_index();
+    const KernelObjectFile& kernel_object_file = kernel_object_files[copy_index];
+    const std::vector<int>& compiled_values = kernel_object_file.get_compiled_values();
+    const std::string file_stem = make_file_stem_from_compiled_values(compiled_values);
+    print_kernel_copy_build_result(kernel_copy_build_result, file_stem);
+  };
+  // One command runs on each core at a time: when a command finishes, its core takes the next one not yet started.
+  const std::vector<KernelCopyBuildResult> kernel_copy_build_results = KernelObjectFile::run_commands_in_parallel(commands, on_copy_built, worker_count);
+
   // A copy nvcc could not build is kept, marked compile_failed: the model learns from it which settings cannot be
   // built. A copy that built keeps not_run until it is timed.
   for (std::size_t index = 0; index < kernel_object_files.size(); ++index) {
-    const bool built = exit_codes[index] == 0;
+    const KernelCopyBuildResult& kernel_copy_build_result = kernel_copy_build_results[index];
+    KernelObjectFile& kernel_object_file = kernel_object_files[index];
+    const double build_seconds = kernel_copy_build_result.get_build_seconds();
+    kernel_object_file.set_build_seconds(build_seconds);
+    const bool built = kernel_copy_build_result.has_built();
     if (built) continue;
     KernelRunResult kernel_run_result;
     kernel_run_result.set_status(RunStatus::compile_failed);
-    KernelObjectFile& kernel_object_file = kernel_object_files[index];
     kernel_object_file.set_kernel_run_result(kernel_run_result);
   }
   return kernel_object_files;
+}
+
+/// Prints the line that starts the build: the kernel, how many copies it builds and how many build at once.
+///
+///   kernel_name    the kernel's name
+///   copy_count     how many copies the build has, one for each combination of the compiled knobs
+///   worker_count   how many copies build at once
+void print_build_start(const std::string& kernel_name, std::size_t copy_count, std::size_t worker_count) {
+  const char* kernel_text = kernel_name.c_str();
+  std::printf("building %zu copies of %s, %zu at once\n", copy_count, kernel_text, worker_count);
+}
+
+/// Prints one line for a copy whose build ended: which copy, whether it built and how long it took, then how long the
+/// whole build has run and about how long it has left.
+///
+///   kernel_copy_build_result   how the copy's build ended, as run_commands_in_parallel gives it
+///   file_stem                  the copy's name, the one its object file and log share
+void print_kernel_copy_build_result(const KernelCopyBuildResult& kernel_copy_build_result, const std::string& file_stem) {
+  const std::size_t finished_count = kernel_copy_build_result.get_finished_count();
+  const std::size_t copy_count = kernel_copy_build_result.get_copy_count();
+  const bool built = kernel_copy_build_result.has_built();
+  const char* outcome_text = built ? "built " : "failed";
+  const double build_seconds = kernel_copy_build_result.get_build_seconds();
+  const double elapsed_seconds = kernel_copy_build_result.get_elapsed_seconds();
+  const double seconds_left = kernel_copy_build_result.estimate_seconds_left();
+  const std::string elapsed_text = make_duration_text(elapsed_seconds);
+  const std::string left_text = make_duration_text(seconds_left);
+  const char* file_stem_text = file_stem.c_str();
+  const char* elapsed_chars = elapsed_text.c_str();
+  const char* left_chars = left_text.c_str();
+  std::printf("[%4zu/%zu] %-26s %s in %6.1f s | %s so far, about %s left\n", finished_count, copy_count, file_stem_text, outcome_text, build_seconds, elapsed_chars, left_chars);
+}
+
+/// Returns a duration as hours, minutes and seconds, the way a clock shows it.
+///
+///   seconds   the duration
+std::string make_duration_text(double seconds) {
+  const long long whole_seconds = std::llround(seconds);
+  const long long hours = whole_seconds / seconds_per_hour;
+  const long long minutes = whole_seconds % seconds_per_hour / seconds_per_minute;
+  const long long seconds_past_minute = whole_seconds % seconds_per_minute;
+  char duration_text[32];
+  std::snprintf(duration_text, sizeof(duration_text), "%lld:%02lld:%02lld", hours, minutes, seconds_past_minute);
+  return duration_text;
 }
 
 /// Returns the file name, without its extension, that a copy's object file and log share: its compiled knobs' values
@@ -260,6 +337,30 @@ std::vector<KernelObjectFile> select_built_kernel_object_files(const std::vector
     built_kernel_object_files.push_back(kernel_object_file);
   }
   return built_kernel_object_files;
+}
+
+/// Returns how long a copy took to build on average, over every copy, failed builds included: the time one core spends
+/// on one copy.
+///
+///   kernel_object_files   every copy build_kernel returned
+double compute_mean_build_seconds(const std::vector<KernelObjectFile>& kernel_object_files) {
+  if (kernel_object_files.empty()) return 0.0;
+  double total_build_seconds = 0.0;
+  for (const KernelObjectFile& kernel_object_file : kernel_object_files) {
+    const double build_seconds = kernel_object_file.get_build_seconds();
+    total_build_seconds += build_seconds;
+  }
+  const double copy_count = static_cast<double>(kernel_object_files.size());
+  return total_build_seconds / copy_count;
+}
+
+/// Returns how many seconds have passed since a moment on the steady clock.
+///
+///   start_time   the moment to count from
+double measure_seconds_since(std::chrono::steady_clock::time_point start_time) {
+  const std::chrono::steady_clock::time_point now_time = std::chrono::steady_clock::now();
+  const std::chrono::duration<double> passed_duration = now_time - start_time;
+  return passed_duration.count();
 }
 
 /// Compiles the tuner's main file and links it with every built copy into the program that tunes the kernel, and

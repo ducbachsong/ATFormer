@@ -4,23 +4,28 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cstddef>
 #include <cstdlib>
+#include <functional>
+#include <mutex>
 #include <string>
 #include <thread>
 #include <vector>
 
 #include "../run/KernelRunResult.h"
+#include "KernelCopyBuildResult.h"
 
 namespace tuner {
 
 /// One built copy of a kernel: the compiled knobs' values it is built for, the nvcc command that builds it, where
-/// its object file is, and how its build ended.
+/// its object file is, how long its build took and how it ended.
 class KernelObjectFile {
  private:
   std::vector<int> compiled_values_;  // One value for each compiled knob, in kernels_build_config.json's order.
   std::string command_;  // The nvcc command that builds it.
   std::string path_;  // The object file nvcc wrote.
+  double build_seconds_ = 0.0;  // How long nvcc took to build it, whether the build succeeded or not.
   // How its build ended: compile_failed when nvcc could not build it. A failed build is kept, because the model learns
   // from it which settings cannot be built.
   KernelRunResult kernel_run_result_;
@@ -32,6 +37,8 @@ class KernelObjectFile {
   void set_command(const std::string& command) { command_ = command; }
   const std::string& get_path() const { return path_; }
   void set_path(const std::string& path) { path_ = path; }
+  double get_build_seconds() const { return build_seconds_; }
+  void set_build_seconds(double build_seconds) { build_seconds_ = build_seconds; }
   const KernelRunResult& get_kernel_run_result() const { return kernel_run_result_; }
   void set_kernel_run_result(const KernelRunResult& kernel_run_result) { kernel_run_result_ = kernel_run_result; }
 
@@ -47,22 +54,45 @@ class KernelObjectFile {
     return commands;
   }
 
-  /// Runs every command, as many at once as there are workers, and returns each command's exit code in the commands'
-  /// order: 0 when it succeeded.
+  /// Runs every copy's nvcc command, as many at once as there are workers, and returns how each build ended, in the
+  /// commands' order. As each command ends, on_copy_built is given how it ended, one call at a time.
   ///
-  ///   commands   the shell commands to run
-  ///   workers    how many commands run at once; cpu_count() when not given
-  static std::vector<int> run_commands_in_parallel(const std::vector<std::string>& commands,
-                                                   std::size_t workers = cpu_count()) {
+  ///   commands        the nvcc commands, one for each copy
+  ///   on_copy_built   called as each command ends, with how it ended and how far the whole build has come
+  ///   workers         how many commands run at once; cpu_count() when not given
+  static std::vector<KernelCopyBuildResult> run_commands_in_parallel(const std::vector<std::string>& commands, const std::function<void(const KernelCopyBuildResult&)>& on_copy_built, std::size_t workers = cpu_count()) {
     const std::size_t command_count = commands.size();
-    std::vector<int> exit_codes(command_count, 0);
+    std::vector<KernelCopyBuildResult> kernel_copy_build_results(command_count);
     // The next command no worker has taken yet: each worker takes one, runs it, then takes the next.
     std::atomic<std::size_t> next_index(0);
-    const auto work = [&commands, &exit_codes, &next_index, command_count]() {
+    // The count of finished commands, and on_copy_built, are shared by the workers: one worker at a time holds them,
+    // so the count goes up in order and what on_copy_built prints is never mixed with another worker's lines.
+    std::mutex finished_mutex;
+    std::size_t finished_count = 0;
+    const std::chrono::steady_clock::time_point build_start_time = std::chrono::steady_clock::now();
+    const auto work = [&]() {
       for (std::size_t index = next_index++; index < command_count; index = next_index++) {
         const std::string& command = commands[index];
         const char* command_text = command.c_str();
-        exit_codes[index] = std::system(command_text);
+        const std::chrono::steady_clock::time_point command_start_time = std::chrono::steady_clock::now();
+        const int exit_code = std::system(command_text);
+        const std::chrono::steady_clock::time_point command_end_time = std::chrono::steady_clock::now();
+        const std::chrono::duration<double> build_duration = command_end_time - command_start_time;
+        const std::chrono::duration<double> elapsed_duration = command_end_time - build_start_time;
+        const double build_seconds = build_duration.count();
+        const double elapsed_seconds = elapsed_duration.count();
+
+        const std::lock_guard<std::mutex> finished_lock(finished_mutex);
+        ++finished_count;
+        KernelCopyBuildResult kernel_copy_build_result;
+        kernel_copy_build_result.set_copy_index(index);
+        kernel_copy_build_result.set_exit_code(exit_code);
+        kernel_copy_build_result.set_build_seconds(build_seconds);
+        kernel_copy_build_result.set_finished_count(finished_count);
+        kernel_copy_build_result.set_copy_count(command_count);
+        kernel_copy_build_result.set_elapsed_seconds(elapsed_seconds);
+        kernel_copy_build_results[index] = kernel_copy_build_result;
+        on_copy_built(kernel_copy_build_result);
       }
     };
 
@@ -71,7 +101,7 @@ class KernelObjectFile {
     std::vector<std::thread> threads;
     for (std::size_t thread_index = 0; thread_index < thread_count; ++thread_index) threads.emplace_back(work);
     for (std::thread& thread : threads) thread.join();
-    return exit_codes;
+    return kernel_copy_build_results;
   }
 
   /// Returns how many commands the machine can run at once: its CPU cores, counting each hardware thread.
