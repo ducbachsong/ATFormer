@@ -1,8 +1,9 @@
 # Makefile: builds and runs the tuner's programs, from the repository's root. The kernel is the one built_kernel_name
 # names in tuner/config.h.
 #
-#   make data     write the kernel's data set, data/<kernel>.csv
-#   make build    build every compiled setting of the kernel and link its tuning program, build/<kernel>/<kernel>
+#   make data     write the kernel's data set, data/<kernel>.csv, a new pick each run: build again after it
+#   make build    build one copy for each group of the data set's settings with the same compiled knobs, and link the
+#                 kernel's tuning program, build/<kernel>/<kernel>
 #   make relink   link the tuning program again, after a change to tools/train_cost_model.cu only
 #   make train    time settings and train the cost model, saving models/<kernel>/
 #   make test     check that every knob value has a token id in configs/dictionary.json

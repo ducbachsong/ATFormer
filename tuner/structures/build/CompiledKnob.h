@@ -2,6 +2,7 @@
 #ifndef TUNER_STRUCTURES_BUILD_COMPILED_KNOB_H
 #define TUNER_STRUCTURES_BUILD_COMPILED_KNOB_H
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -48,27 +49,16 @@ class CompiledKnob : public Knob {
     return compiled_knob_names;
   }
 
-  /// Returns every combination of the compiled knobs' values, one value for each knob in their order: one build each.
+  /// Returns how many combinations of the compiled knobs' values there are: the product of their lists' lengths.
   ///
   ///   compiled_knobs   the kernel's compiled knobs, as get_compiled_knobs gives them
-  static std::vector<std::vector<int>> get_compiled_combinations(const std::vector<CompiledKnob>& compiled_knobs) {
-    // Start from one empty combination and add the knobs one at a time: each combination made so far is copied once
-    // for each value of the next knob, with that value added at its end.
-    const std::vector<int> empty_combination;
-    std::vector<std::vector<int>> combinations = {empty_combination};
+  static std::size_t count_compiled_combinations(const std::vector<CompiledKnob>& compiled_knobs) {
+    std::size_t combination_count = 1;
     for (const CompiledKnob& compiled_knob : compiled_knobs) {
-      std::vector<std::vector<int>> longer_combinations;
       const std::vector<int>& knob_values = compiled_knob.get_values();
-      for (const std::vector<int>& combination : combinations) {
-        for (const int knob_value : knob_values) {
-          std::vector<int> longer_combination = combination;
-          longer_combination.push_back(knob_value);
-          longer_combinations.push_back(longer_combination);
-        }
-      }
-      combinations = longer_combinations;
+      combination_count *= knob_values.size();
     }
-    return combinations;
+    return combination_count;
   }
 };
 

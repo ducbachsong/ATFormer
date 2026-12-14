@@ -50,8 +50,9 @@ inline std::string write_kernel_settings(const KernelBuildConfig& kernel_build_c
   const std::size_t combination_count = count_combinations(knobs);
   const std::size_t setting_count = std::min(data_set_settings, combination_count);
   // The settings are picked at random, so the tuner can read them one row after another and still get a fair sample
-  // of every knob. The generator starts from a new seed each run, so each data set is a new pick. Each combination is
-  // known by its number, so one picked twice is left out the second time.
+  // of every knob. The generator starts from a new seed each run, so each data set is a new pick, and the build that
+  // follows makes the copies its settings use. Each combination is known by its number, so one picked twice is left
+  // out the second time.
   std::vector<std::discrete_distribution<std::size_t>> value_index_distributions = make_value_index_distributions(knobs);
   std::unordered_set<std::size_t> written_combinations;
   std::random_device seed_source;

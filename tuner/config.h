@@ -111,7 +111,8 @@ constexpr const char* errors_discarded_redirect = "2>/dev/null";
 // The end of a settings file's name, after the kernel's name.
 constexpr const char* kernel_settings_extension = ".csv";
 // How many settings the data set holds, each a different combination of the knobs' values, each knob's value picked by
-// its probability.
+// its probability. The builder builds one copy for each group of them with the same compiled knobs' values, so this
+// also bounds the build.
 constexpr std::size_t data_set_settings = 3000;
 
 //===----------------------------------------------------------------------===//

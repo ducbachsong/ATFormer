@@ -1,7 +1,8 @@
 // build_kernel.cpp: the program that builds the tuner's program for one kernel, on the CPU, using every core at once.
-// It compiles the kernel once for every combination of its compiled knobs' values, each into its own object file with
-// its log beside it, then links them all with the tuner's main file into one program. It runs from the repository's
-// root.
+// It groups the settings of the kernel's data set by their compiled knobs' values and compiles the kernel once for each
+// group, each into its own object file with its log beside it, then links them all with the tuner's main file into one
+// program. It runs from the repository's root, after the data set is written.
+#include <algorithm>
 #include <cctype>
 #include <chrono>
 #include <cmath>
@@ -11,6 +12,7 @@
 #include <exception>
 #include <filesystem>
 #include <fstream>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -24,6 +26,7 @@
 #include "../tuner/structures/build/KernelObjectFile.h"
 #include "../tuner/structures/build/KernelBuildConfig.h"
 #include "../tuner/structures/run/KernelRunResult.h"
+#include "../tuner/structures/run/KernelSetting.h"
 
 namespace tuner {
 
@@ -47,8 +50,10 @@ void print_build_machine(const BuildMachine& build_machine);
 std::string write_kernel_copy_source(const KernelBuildConfig& kernel_build_config, const std::string& build_folder = default_build_folder);
 std::string write_kernel_flags(const KernelBuildConfig& kernel_build_config, const std::string& build_folder = default_build_folder);
 std::string make_run_path(const std::string& kernel_name);
-std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build_config, const std::string& source_path, const std::string& kernel_flags_path, const std::string& build_folder = default_build_folder);
-void print_build_start(const std::string& kernel_name, std::size_t copy_count, std::size_t worker_count);
+std::vector<std::vector<int>> group_compiled_combinations(const KernelBuildConfig& kernel_build_config, const std::string& settings_path);
+std::vector<std::size_t> find_compiled_knob_places(const KernelBuildConfig& kernel_build_config, const std::string& settings_path);
+std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build_config, const std::vector<std::vector<int>>& compiled_combinations, const std::string& source_path, const std::string& kernel_flags_path, const std::string& build_folder = default_build_folder);
+void print_build_start(const std::string& kernel_name, std::size_t copy_count, std::size_t combination_count, std::size_t worker_count);
 void print_kernel_copy_build_result(const KernelCopyBuildResult& kernel_copy_build_result, const std::string& file_stem);
 std::string make_duration_text(double seconds);
 std::string make_file_stem_from_compiled_values(const std::vector<int>& compiled_values);
@@ -77,7 +82,9 @@ int main() {
     const KernelBuildConfig kernel_build_config = KernelBuildConfig::read_kernel_build_config(built_kernel_name);
     const std::string source_path = write_kernel_copy_source(kernel_build_config);
     const std::string kernel_flags_path = write_kernel_flags(kernel_build_config);
-    const std::vector<KernelObjectFile> kernel_object_files = build_kernel(kernel_build_config, source_path, kernel_flags_path);
+    const std::string settings_path = KernelSetting::make_settings_path(built_kernel_name);
+    const std::vector<std::vector<int>> compiled_combinations = group_compiled_combinations(kernel_build_config, settings_path);
+    const std::vector<KernelObjectFile> kernel_object_files = build_kernel(kernel_build_config, compiled_combinations, source_path, kernel_flags_path);
     const std::vector<KernelObjectFile> built_kernel_object_files = select_built_kernel_object_files(kernel_object_files);
     const std::size_t copy_count = kernel_object_files.size();
     const std::size_t built_count = built_kernel_object_files.size();
@@ -184,20 +191,65 @@ std::string make_run_path(const std::string& kernel_name) {
   return folder_path + "/" + kernel_name + run_file_suffix;
 }
 
-/// Compiles the source once for every combination of the kernel's compiled knobs, all at once, each into its own object
-/// file with its log beside it, and returns every copy with how its build ended.
+/// Returns the combinations of the compiled knobs' values the data set's settings use, each once: the settings grouped
+/// by their compiled knobs' values, one combination for each group. Each is one copy to build, and every setting in its
+/// group runs on that copy.
 ///
-///   kernel_build_config   the kernel, for its name and its knobs
-///   source_path           the kernel's copy file, which nvcc compiles
-///   kernel_flags_path     the kernel's flags, as write_kernel_flags writes them
-///   build_folder          where the kernel's folder of object files goes; default_build_folder when not given
-std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build_config, const std::string& source_path, const std::string& kernel_flags_path, const std::string& build_folder) {
+///   kernel_build_config   the kernel, for its compiled knobs
+///   settings_path         the kernel's data set, as write_data_set writes it
+std::vector<std::vector<int>> group_compiled_combinations(const KernelBuildConfig& kernel_build_config, const std::string& settings_path) {
+  const std::vector<std::size_t> compiled_knob_places = find_compiled_knob_places(kernel_build_config, settings_path);
+  // A set keeps each combination once, however many settings use it.
+  std::set<std::vector<int>> compiled_combinations;
+  std::ifstream settings_file = KernelSetting::open_settings_file(settings_path);
+  std::string line;
+  while (std::getline(settings_file, line)) {
+    const KernelSetting kernel_setting = KernelSetting::read_kernel_setting(line);
+    const std::vector<int>& knob_values = kernel_setting.get_knob_values();
+    std::vector<int> compiled_values;
+    for (const std::size_t compiled_knob_place : compiled_knob_places) {
+      const int compiled_value = knob_values[compiled_knob_place];
+      compiled_values.push_back(compiled_value);
+    }
+    compiled_combinations.insert(compiled_values);
+  }
+  const std::vector<std::vector<int>> grouped_compiled_combinations(compiled_combinations.begin(), compiled_combinations.end());
+  return grouped_compiled_combinations;
+}
+
+/// Returns where each compiled knob's value sits in a line of the data set, in kernels_build_config.json's order of the
+/// compiled knobs.
+///
+///   kernel_build_config   the kernel, for its compiled knobs' names
+///   settings_path         the kernel's data set, whose first line names its knobs
+std::vector<std::size_t> find_compiled_knob_places(const KernelBuildConfig& kernel_build_config, const std::string& settings_path) {
+  const std::vector<std::string> knob_names = KernelSetting::get_all_knob_names(settings_path);
+  const std::vector<std::string> compiled_knob_names = CompiledKnob::get_compiled_knob_names(kernel_build_config);
+  std::vector<std::size_t> compiled_knob_places;
+  for (const std::string& compiled_knob_name : compiled_knob_names) {
+    const auto name_place = std::find(knob_names.begin(), knob_names.end(), compiled_knob_name);
+    if (name_place == knob_names.end()) throw Error(error_message::not_found, compiled_knob_name, settings_path);
+    const std::size_t compiled_knob_place = static_cast<std::size_t>(name_place - knob_names.begin());
+    compiled_knob_places.push_back(compiled_knob_place);
+  }
+  return compiled_knob_places;
+}
+
+/// Compiles the source once for each combination of the compiled knobs' values the data set uses, all at once, each
+/// into its own object file with its log beside it, and returns every copy with how its build ended.
+///
+///   kernel_build_config     the kernel, for its name and its knobs
+///   compiled_combinations   the combinations to build, as group_compiled_combinations gives them
+///   source_path             the kernel's copy file, which nvcc compiles
+///   kernel_flags_path       the kernel's flags, as write_kernel_flags writes them
+///   build_folder            where the kernel's folder of object files goes; default_build_folder when not given
+std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build_config, const std::vector<std::vector<int>>& compiled_combinations, const std::string& source_path, const std::string& kernel_flags_path, const std::string& build_folder) {
   const std::string& kernel_name = kernel_build_config.get_name();
   const std::string kernel_folder = build_folder + "/" + kernel_name;
   std::filesystem::create_directories(kernel_folder);
 
   const std::vector<CompiledKnob> compiled_knobs = CompiledKnob::get_compiled_knobs(kernel_build_config);
-  const std::vector<std::vector<int>> compiled_combinations = CompiledKnob::get_compiled_combinations(compiled_knobs);
+  const std::size_t combination_count = CompiledKnob::count_compiled_combinations(compiled_knobs);
   std::vector<KernelObjectFile> kernel_object_files;
   for (const std::vector<int>& compiled_values : compiled_combinations) {
     const std::string file_stem = make_file_stem_from_compiled_values(compiled_values);
@@ -214,7 +266,7 @@ std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build
   const std::vector<std::string> commands = KernelObjectFile::get_all_commands(kernel_object_files);
   const std::size_t copy_count = kernel_object_files.size();
   const std::size_t worker_count = KernelObjectFile::cpu_count();
-  print_build_start(kernel_name, copy_count, worker_count);
+  print_build_start(kernel_name, copy_count, combination_count, worker_count);
   // As each copy's build ends, a line says which copy it was, by the name its object file and log share.
   const auto on_copy_built = [&kernel_object_files](const KernelCopyBuildResult& kernel_copy_build_result) {
     const std::size_t copy_index = kernel_copy_build_result.get_copy_index();
@@ -242,14 +294,16 @@ std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build
   return kernel_object_files;
 }
 
-/// Prints the line that starts the build: the kernel, how many copies it builds and how many build at once.
+/// Prints the line that starts the build: the kernel, how many copies the data set's settings use of how many there
+/// are, and how many build at once.
 ///
-///   kernel_name    the kernel's name
-///   copy_count     how many copies the build has, one for each combination of the compiled knobs
-///   worker_count   how many copies build at once
-void print_build_start(const std::string& kernel_name, std::size_t copy_count, std::size_t worker_count) {
+///   kernel_name         the kernel's name
+///   copy_count          how many copies the build has, one for each group of the data set's settings
+///   combination_count   how many combinations of the compiled knobs' values there are
+///   worker_count        how many copies build at once
+void print_build_start(const std::string& kernel_name, std::size_t copy_count, std::size_t combination_count, std::size_t worker_count) {
   const char* kernel_text = kernel_name.c_str();
-  std::printf("building %zu copies of %s, %zu at once\n", copy_count, kernel_text, worker_count);
+  std::printf("the data set uses %zu of the %zu copies of %s: building them, %zu at once\n", copy_count, combination_count, kernel_text, worker_count);
 }
 
 /// Prints one line for a copy whose build ended: which copy, whether it built and how long it took, then how long the
