@@ -275,7 +275,20 @@ Each size knob lists 10 sizes, spread evenly in log2 between its smallest and it
 
 ### Building every compiled setting
 
-`build_kernel` reads the kernel's compiled knobs and their values, and:
+`build_kernel` first prints the machine it builds on, since that decides how long the build takes: the CPU, its
+physical cores and its threads (as many copies build at once as it has threads), its memory, the free space on its
+disk, and nvcc's release, or `not found`, in which case every copy fails:
+
+```text
+build machine
+  cpu:    13th Gen Intel(R) Core(TM) i7-13620H
+  cores:  8 physical, 16 threads
+  memory: 8.2 GB, 7.6 GB free
+  disk:   215.9 GB free
+  nvcc:   release 12.5, V12.5.82
+```
+
+Then it reads the kernel's compiled knobs and their values, and:
 
 1. writes the kernel's copy file, `build/<kernel>/kernel_copy.cu`, which lists the kernel's compiled knobs' macros in
    `kernels_build_config.json`'s order:
@@ -656,7 +669,7 @@ ATFormer/
 │   ├── kernel_runs/               one run file for each kernel (attention_output_8bit_baseline_run.cuh)
 │   └── structures/                the tuner's structures, one file each; Error.h and Enums.h at the top
 │       ├── build/                 what the builder reads and makes (Knob, KernelBuildConfig, KernelObjectFile,
-│       │                          KernelCopyBuildResult)
+│       │                          KernelCopyBuildResult, BuildMachine)
 │       ├── run/                   a setting, its inputs, how its run ended (KernelSetting, *KernelInput)
 │       ├── cost_model/            the model and its tokens (CostModelParameters, ...Activations, Tokenizer)
 │       └── train/                 what training keeps and reports (CostModelTrainState, TrainBatch, results)

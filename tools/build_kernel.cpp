@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "../tuner/config.h"
+#include "../tuner/structures/build/BuildMachine.h"
 #include "../tuner/structures/build/CompiledKnob.h"
 #include "../tuner/structures/Enums.h"
 #include "../tuner/structures/Error.h"
@@ -42,6 +43,7 @@ constexpr const char* kernel_copy_source_end = R"(>();
 constexpr long long seconds_per_hour = 3600;
 constexpr long long seconds_per_minute = 60;
 
+void print_build_machine(const BuildMachine& build_machine);
 std::string write_kernel_copy_source(const KernelBuildConfig& kernel_build_config, const std::string& build_folder = default_build_folder);
 std::string write_kernel_flags(const KernelBuildConfig& kernel_build_config, const std::string& build_folder = default_build_folder);
 std::string make_run_path(const std::string& kernel_name);
@@ -68,6 +70,10 @@ int main() {
   // while it runs.
   std::setvbuf(stdout, nullptr, _IOLBF, 0);
   try {
+    // What the machine has decides how long the build takes, so it is printed before anything is built.
+    const BuildMachine build_machine = BuildMachine::read_build_machine();
+    print_build_machine(build_machine);
+
     const KernelBuildConfig kernel_build_config = KernelBuildConfig::read_kernel_build_config(built_kernel_name);
     const std::string source_path = write_kernel_copy_source(kernel_build_config);
     const std::string kernel_flags_path = write_kernel_flags(kernel_build_config);
@@ -95,6 +101,28 @@ int main() {
 }
 
 namespace tuner {
+
+/// Prints the machine the build runs on: its CPU, its memory, the free space on its disk and its nvcc.
+///
+///   build_machine   the machine, as BuildMachine::read_build_machine reads it
+void print_build_machine(const BuildMachine& build_machine) {
+  const std::string& cpu_model = build_machine.get_cpu_model();
+  const char* cpu_model_text = cpu_model.empty() ? "unknown" : cpu_model.c_str();
+  const std::size_t cpu_core_count = build_machine.get_cpu_core_count();
+  const std::size_t cpu_thread_count = build_machine.get_cpu_thread_count();
+  const double memory_gigabytes = build_machine.get_memory_gigabytes();
+  const double available_memory_gigabytes = build_machine.get_available_memory_gigabytes();
+  const double free_disk_gigabytes = build_machine.get_free_disk_gigabytes();
+  const std::string& nvcc_version = build_machine.get_nvcc_version();
+  // Without nvcc every copy fails, so its absence is said plainly here, before the build starts.
+  const char* nvcc_version_text = nvcc_version.empty() ? "not found" : nvcc_version.c_str();
+  std::printf("build machine\n");
+  std::printf("  cpu:    %s\n", cpu_model_text);
+  std::printf("  cores:  %zu physical, %zu threads\n", cpu_core_count, cpu_thread_count);
+  std::printf("  memory: %.1f GB, %.1f GB free\n", memory_gigabytes, available_memory_gigabytes);
+  std::printf("  disk:   %.1f GB free\n", free_disk_gigabytes);
+  std::printf("  nvcc:   %s\n", nvcc_version_text);
+}
 
 /// Writes the kernel's copy file into its folder, with its compiled knobs' macros in kernels_build_config.json's order,
 /// and returns its path.

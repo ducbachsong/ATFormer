@@ -83,6 +83,28 @@ constexpr const char* object_list_file_name = "objects.txt";
 constexpr const char* kernel_flags_file_name = "kernel_flags.txt";
 
 //===----------------------------------------------------------------------===//
+// The build machine
+//===----------------------------------------------------------------------===//
+
+// Where Linux tells what the CPU is and how much memory the machine has, and the keys of the lines the builder reads
+// there.
+constexpr const char* cpu_info_path = "/proc/cpuinfo";
+constexpr const char* memory_info_path = "/proc/meminfo";
+constexpr const char* cpu_model_key = "model name";
+constexpr const char* cpu_package_key = "physical id";
+constexpr const char* cpu_core_key = "core id";
+constexpr const char* memory_total_key = "MemTotal";
+constexpr const char* memory_available_key = "MemAvailable";
+// The bytes in one of /proc/meminfo's kilobytes, which are 1,024 bytes, and in a gigabyte.
+constexpr double bytes_per_memory_info_kilobyte = 1024.0;
+constexpr double bytes_per_gigabyte = 1e9;
+// nvcc's flag that prints its version, the word in front of the version in what it prints, and the shell's
+// spelling for leaving out a command's errors.
+constexpr const char* version_flag = "--version";
+constexpr const char* nvcc_release_word = "release ";
+constexpr const char* errors_discarded_redirect = "2>/dev/null";
+
+//===----------------------------------------------------------------------===//
 // The data set
 //===----------------------------------------------------------------------===//
 
