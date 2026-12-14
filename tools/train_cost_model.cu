@@ -183,8 +183,7 @@ void print_saved_model(const std::string& model_folder, int step_number);
 int main() {
   using namespace tuner;
   try {
-    const std::string data_set_folder = default_data_set_folder;
-    const std::string settings_path = data_set_folder + "/" + built_kernel_name + kernel_settings_extension;
+    const std::string settings_path = KernelSetting::make_settings_path(built_kernel_name);
 
     const Tokenizer tokenizer;
     const std::vector<std::string> knob_names = KernelSetting::get_all_knob_names(settings_path);

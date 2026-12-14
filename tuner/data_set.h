@@ -19,6 +19,7 @@
 #include "structures/Error.h"
 #include "structures/build/KernelBuildConfig.h"
 #include "structures/build/Knob.h"
+#include "structures/run/KernelSetting.h"
 
 namespace tuner {
 
@@ -38,7 +39,7 @@ inline void write_setting(std::ofstream& file, const std::vector<Knob>& knobs, c
 inline std::string write_kernel_settings(const KernelBuildConfig& kernel_build_config, const std::string& folder) {
   std::filesystem::create_directories(folder);
   const std::string& kernel_name = kernel_build_config.get_name();
-  const std::string path = folder + "/" + kernel_name + kernel_settings_extension;
+  const std::string path = KernelSetting::make_settings_path(kernel_name, folder);
   std::ofstream file(path);
   if (!file) throw Error(error_message::cannot_open, path);
 

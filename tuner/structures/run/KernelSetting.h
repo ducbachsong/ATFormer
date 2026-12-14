@@ -46,6 +46,14 @@ class KernelSetting {
     return knob_name == m_knob_name || knob_name == n_knob_name || knob_name == k_knob_name;
   }
 
+  /// Returns the path of a kernel's settings file, its data set: the kernel's name in the data set's folder.
+  ///
+  ///   kernel_name   the kernel's name in kernels_build_config.json
+  ///   folder        the data set's folder; default_data_set_folder when not given
+  static std::string make_settings_path(const std::string& kernel_name, const std::string& folder = default_data_set_folder) {
+    return folder + "/" + kernel_name + kernel_settings_extension;
+  }
+
   /// Returns the knobs' names from a settings file's first line, in the order its settings give their values.
   ///
   ///   settings_path   the settings file to read
