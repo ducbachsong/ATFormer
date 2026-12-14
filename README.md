@@ -89,7 +89,7 @@ export PATH=/usr/local/cuda/bin:$PATH
 # 0. Check that every knob value has a token id (a second).
 make test
 
-# 1. Write the data set: 2,000,000 settings of the kernel's knobs (a few seconds).
+# 1. Write the data set: 3,000 settings of the kernel, each knob's value picked by its probability (a second).
 make data
 
 # 2. Build every compiled setting of the kernel and link the tuning program (about 7 minutes on 28 cores).
@@ -135,7 +135,7 @@ The tuning program's log is described in [Reading the log](#reading-the-log).
         ├──────────────┬───────────────┤                            │
         ▼              ▼               ▼                            │
   build_kernel   (compiled knobs)  write_data_set                   │
-  one object file per                2,000,000 random settings      │
+  one object file per                3,000 settings, by probability │
   compiled combination               data/<kernel>.csv              │
         │                                   │                       │
         ▼                                   ▼                       ▼
@@ -256,9 +256,21 @@ and took most of the timing in an early run. For the same reason `block_rows_per
 
 ### The data set
 
-`write_data_set` writes `data/<kernel>.csv`: 2,000,000 different settings, each a combination of one
-value of every knob, picked at random (seed 4, so the same config always writes the same file). A header row names
-the knobs, and each row is one setting:
+`write_data_set` writes `data/<kernel>.csv`: `data_set_settings`, 3,000, of the kernel's settings, each a different
+combination of one value of every knob. Each knob's value is picked at random by its probability: a Gaussian over the
+values' places in the knob's list, centered on the list's middle, with the places' own spread, so the middle values
+come up more often than the ends. Each run starts from a new random seed, so each data set is a new pick. For
+`attention_output_8bit_baseline` that is 3,000 of its 8,960,000 settings, and the knobs' values have these chances:
+
+```text
+n                      0.04 0.07 0.10 0.13 0.15 0.15 0.13 0.10 0.07 0.04
+block_rows_per_group   0.11 0.24 0.30 0.24 0.11
+stages                 0.16 0.34 0.34 0.16
+row_groups             0.50 0.50
+m                      1.00
+```
+
+A header row names the knobs, and each row is one setting:
 
 ```text
 m,n,k,block_rows_per_group,blocks,row_groups,columns,stages,cluster,producer_registers,in_flight,promotion_steps
@@ -267,8 +279,8 @@ m,n,k,block_rows_per_group,blocks,row_groups,columns,stages,cluster,producer_reg
 ```
 
 The rows are in random order, so any run of rows is a fair sample of every knob and every shape. The tuning program
-reads them in order, from the top, and each row is used once. The training reads about 1 million of them; the rest
-leave room for settings that fail or are skipped.
+reads them in order, from the top, and each row is used once. When the rows run out, the training stops and saves
+the model: 3,000 settings fill about 11 steps of 256.
 
 Each size knob lists 10 sizes, spread evenly in log2 between its smallest and its largest, all multiples of 64, so
 `qkv` has 100 shapes.
@@ -620,8 +632,7 @@ The constants of `config.h` most often changed:
 | Constant | Value | What it sets |
 | --- | --- | --- |
 | `built_kernel_name` | `"qkv_8bit_baseline"` | The kernel `write_data_set` and `build_kernel` work on. |
-| `data_set_settings` | 2,000,000 | Settings in the data set. |
-| `data_set_seed` | 4 | The data set's random order. |
+| `data_set_settings` | 3,000 | Settings in the data set. |
 | `embedding_dim` | 128 | Numbers in each token's row; a whole number of 128-wide attention heads. |
 | `block_count` | 3 | Transformer blocks. |
 | `batch_settings` | 256 | Settings a training step; a multiple of 16. |

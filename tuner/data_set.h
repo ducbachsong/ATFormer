@@ -1,5 +1,6 @@
 // data_set.h: writes a kernel's data set of settings from data_set_config.json to a CSV file named for the kernel:
-// data_set_settings different combinations of its knobs' values, picked at random.
+// data_set_settings different combinations of its knobs' values, each knob's value picked at random by its
+// probability.
 //
 // A setting is everything a run of the kernel is given except its matrices, which can be made from it: one value for
 // each knob, its sizes m, n and k among them, in kernels_build_config.json's order.
@@ -26,7 +27,8 @@ namespace tuner {
 inline std::string write_kernel_settings(const KernelBuildConfig& kernel_build_config, const std::string& folder = default_data_set_folder);
 inline void write_knob_names(std::ofstream& file, const std::vector<Knob>& knobs);
 inline std::size_t count_combinations(const std::vector<Knob>& knobs);
-inline std::vector<std::size_t> pick_value_indexes(const std::vector<Knob>& knobs, std::mt19937_64& setting_generator);
+inline std::vector<std::discrete_distribution<std::size_t>> make_value_index_distributions(const std::vector<Knob>& knobs);
+inline std::vector<std::size_t> pick_value_indexes(std::vector<std::discrete_distribution<std::size_t>>& value_index_distributions, std::mt19937_64& setting_generator);
 inline std::size_t make_combination_number(const std::vector<Knob>& knobs, const std::vector<std::size_t>& value_indexes);
 inline void write_setting(std::ofstream& file, const std::vector<Knob>& knobs, const std::vector<std::size_t>& value_indexes);
 
@@ -48,12 +50,15 @@ inline std::string write_kernel_settings(const KernelBuildConfig& kernel_build_c
   const std::size_t combination_count = count_combinations(knobs);
   const std::size_t setting_count = std::min(data_set_settings, combination_count);
   // The settings are picked at random, so the tuner can read them one row after another and still get a fair sample
-  // of every knob; the same knobs always give the same file. Each combination is known by its number, so one picked
-  // twice is left out the second time.
+  // of every knob. The generator starts from a new seed each run, so each data set is a new pick. Each combination is
+  // known by its number, so one picked twice is left out the second time.
+  std::vector<std::discrete_distribution<std::size_t>> value_index_distributions = make_value_index_distributions(knobs);
   std::unordered_set<std::size_t> written_combinations;
-  std::mt19937_64 setting_generator(data_set_seed);
+  std::random_device seed_source;
+  const unsigned setting_seed = seed_source();
+  std::mt19937_64 setting_generator(setting_seed);
   while (written_combinations.size() < setting_count) {
-    const std::vector<std::size_t> value_indexes = pick_value_indexes(knobs, setting_generator);
+    const std::vector<std::size_t> value_indexes = pick_value_indexes(value_index_distributions, setting_generator);
     const std::size_t combination_number = make_combination_number(knobs, value_indexes);
     const bool is_written = written_combinations.count(combination_number) > 0;
     if (is_written) continue;
@@ -89,16 +94,26 @@ inline std::size_t count_combinations(const std::vector<Knob>& knobs) {
   return combination_count;
 }
 
-/// Returns a random setting as each knob's place in its list of values. Each knob's place is picked on its own and
-/// evenly, so every combination is as likely as any other.
+/// Returns, for each knob, the distribution that picks a place in its list of values by the values' probabilities.
 ///
-///   knobs               the kernel's knobs
-///   setting_generator   the random generator; it moves on
-inline std::vector<std::size_t> pick_value_indexes(const std::vector<Knob>& knobs, std::mt19937_64& setting_generator) {
-  std::vector<std::size_t> value_indexes;
+///   knobs   the kernel's knobs
+inline std::vector<std::discrete_distribution<std::size_t>> make_value_index_distributions(const std::vector<Knob>& knobs) {
+  std::vector<std::discrete_distribution<std::size_t>> value_index_distributions;
   for (const Knob& knob : knobs) {
-    const std::vector<int>& knob_values = knob.get_values();
-    std::uniform_int_distribution<std::size_t> value_index_distribution(0, knob_values.size() - 1);
+    const std::discrete_distribution<std::size_t> value_index_distribution = knob.make_value_index_distribution();
+    value_index_distributions.push_back(value_index_distribution);
+  }
+  return value_index_distributions;
+}
+
+/// Returns a random setting as each knob's place in its list of values. Each knob's place is picked on its own, by its
+/// values' probabilities.
+///
+///   value_index_distributions   each knob's distribution, as make_value_index_distributions makes them; they move on
+///   setting_generator           the random generator; it moves on
+inline std::vector<std::size_t> pick_value_indexes(std::vector<std::discrete_distribution<std::size_t>>& value_index_distributions, std::mt19937_64& setting_generator) {
+  std::vector<std::size_t> value_indexes;
+  for (std::discrete_distribution<std::size_t>& value_index_distribution : value_index_distributions) {
     const std::size_t value_index = value_index_distribution(setting_generator);
     value_indexes.push_back(value_index);
   }

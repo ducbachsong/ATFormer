@@ -110,12 +110,9 @@ constexpr const char* errors_discarded_redirect = "2>/dev/null";
 
 // The end of a settings file's name, after the kernel's name.
 constexpr const char* kernel_settings_extension = ".csv";
-// How many settings the data set holds, each a different combination of the knobs' values, picked at random. Every
-// combination would be far more than the training reads, which is about a million; this leaves room for settings
-// that fail to run.
-constexpr std::size_t data_set_settings = 2000000;
-// The random generator's start for picking the data set's settings, so the same knobs always give the same file.
-constexpr unsigned data_set_seed = 4;
+// How many settings the data set holds, each a different combination of the knobs' values, each knob's value picked by
+// its probability.
+constexpr std::size_t data_set_settings = 3000;
 
 //===----------------------------------------------------------------------===//
 // The model

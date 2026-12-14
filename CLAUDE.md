@@ -61,9 +61,9 @@ when they are next rewritten.
 - Facts about the kernels live in data, not in code, and in two files. `configs/kernels_build_config.json` holds what
   each kernel runs and its knobs: its `file`, its entry `function`, which the tuner times, its `entry` structure, and
   each knob's `run_type` (`compiled` or `launched`). `configs/data_set_config.json` holds each knob's `values`: the
-  builder builds every combination of the compiled knobs' values from it, and `data_set.h` writes the data set from
-  it. Code reads them from there and never writes the same fact again: no code names a kernel, its functions or its
-  knobs.
+  builder builds every combination of the compiled knobs' values from it, and `data_set.h` writes the data set from it,
+  each knob's value picked by its probability, a Gaussian over its values' places in its list. Code reads them from
+  there and never writes the same fact again: no code names a kernel, its functions or its knobs.
 - Each kernel has a run file of its own, because each kernel's inputs differ: `tuner/kernel_runs/<kernel>_run.cuh`,
   named for the kernel (`attention_output_8bit_baseline_run.cuh`), which the builder finds by the kernel's name, so
   `kernels_build_config.json` needs no field for it. A kernel can be built only once its run file is written. A run
@@ -82,13 +82,14 @@ when they are next rewritten.
   for each combination of the compiled knobs, each into an object file (`nvcc -c`) that adds its copy to the run
   file's table. The tuning program, `train_cost_model.cu`, is linked with the same flags, so it names no kernel
   itself.
-- No warmup data set, no rounds and no training set: `data_set.h` writes `data_set_settings` different
-  combinations of the knobs' values, picked at random, and each training step times the data set's next rows until
-  `batch_settings` of them have run, then trains the model one step on them, on a warmup and cosine learning-rate
-  schedule. The steps' number follows Chinchilla's rule: the model's parameters x `tokens_per_parameter`, a setting
-  `knob_count + 1` tokens. Every setting is used for one step only. The model picks no settings while it trains: the
-  tuning trains the model and logs its losses, and on the validation batch it logs how close to the FP8 peak the setting
-  the model ranks first comes, beside the batch's best and median.
+- No warmup data set, no rounds and no training set: `data_set.h` writes `data_set_settings` different combinations of
+  the knobs' values, each knob's value picked at random by a Gaussian over its values' places in its list, centered on
+  the list's middle with the places' own spread, from a new seed each run, and each training step times the data set's
+  next rows until `batch_settings` of them have run, then trains the model one step on them, on a warmup and cosine
+  learning-rate schedule. The steps' number follows Chinchilla's rule: the model's parameters x `tokens_per_parameter`,
+  a setting `knob_count + 1` tokens. Every setting is used for one step only. The model picks no settings while it
+  trains: the tuning trains the model and logs its losses, and on the validation batch it logs how close to the FP8 peak
+  the setting the model ranks first comes, beside the batch's best and median.
 - The validation batch is timed once, before the training, at a shape the model never trains on, and the model's loss on
   it is measured every `validation_every` steps and once more at the end. The data set holds only the sizes
   `data_set_config.json` lists, so the tuner picks each of m, n and k at random from outside its list: a multiple of
