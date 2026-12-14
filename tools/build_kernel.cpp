@@ -1,19 +1,7 @@
 // build_kernel.cpp: the program that builds the tuner's program for one kernel, on the CPU, using every core at once.
-//
-// It writes the kernel's copy file and its flags into its folder, compiles the copy file once
-// for every combination of the kernel's compiled knobs' values in data_set_config.json, each into its own object file
-// with its log beside it, then links them all with the tuner's main file into one program. It runs from the repository's
+// It compiles the kernel once for every combination of its compiled knobs' values, each into its own object file with
+// its log beside it, then links them all with the tuner's main file into one program. It runs from the repository's
 // root.
-//
-// The kernel's flags say which kernel it is, all from kernels_build_config.json: the kernel's file and its run file,
-// put in front of the source (nvcc -include), and the names of its entry function and its entry structure, as macros
-// (-DKERNEL_FUNCTION=attention_output_8bit_entry). Every build and the link read them from the same file
-// (nvcc --options-file).
-//
-// A compiled knob is a template parameter of the kernel, so each value needs its own build: each nvcc command passes
-// each compiled knob as a macro of its own, KNOB_ and the knob's name in capitals (-DKNOB_ROW_GROUPS=2). Launched
-// knobs are not in it. KernelObjectFile's run_commands_in_parallel runs the commands with one on each core at a
-// time: when a command finishes, its core takes the next one not yet started.
 #include <cctype>
 #include <cstddef>
 #include <cstdio>
@@ -95,9 +83,6 @@ namespace tuner {
 ///
 ///   kernel_build_config   the kernel, for its name and its compiled knobs
 ///   build_folder          where the kernel's folder goes; default_build_folder when not given
-///
-///   example line -> const bool is_added = add_kernel_copy<KNOB_ROW_GROUPS, KNOB_COLUMNS, KNOB_STAGES, KNOB_CLUSTER,
-///       KNOB_PRODUCER_REGISTERS, KNOB_IN_FLIGHT, KNOB_PROMOTION_STEPS>();
 std::string write_kernel_copy_source(const KernelBuildConfig& kernel_build_config, const std::string& build_folder) {
   const std::string& kernel_name = kernel_build_config.get_name();
   const std::string kernel_folder = build_folder + "/" + kernel_name;
@@ -123,10 +108,6 @@ std::string write_kernel_copy_source(const KernelBuildConfig& kernel_build_confi
 ///
 ///   kernel_build_config   the kernel, for its name, its file, its run file and its entry's names
 ///   build_folder          where the kernel's folder goes; default_build_folder when not given
-///
-///   example file -> -DKERNEL_FUNCTION=attention_output_8bit_entry -DKERNEL_ENTRY=AttentionOutput8bitEntry
-///       -include target/attention_output_8bit_baseline.cuh
-///       -include tuner/kernel_runs/attention_output_8bit_baseline_run.cuh
 std::string write_kernel_flags(const KernelBuildConfig& kernel_build_config, const std::string& build_folder) {
   const std::string& kernel_name = kernel_build_config.get_name();
   const std::string kernel_folder = build_folder + "/" + kernel_name;
@@ -139,6 +120,9 @@ std::string write_kernel_flags(const KernelBuildConfig& kernel_build_config, con
   const std::string& entry = kernel_build_config.get_entry();
   const std::string& file = kernel_build_config.get_file();
   const std::string run_path = make_run_path(kernel_name);
+  // The flags say which kernel it is, all from kernels_build_config.json: the kernel's file and its run file, put in
+  // front of the source, and the names of its entry function and its entry structure, as macros. Every build and the
+  // link read them from this one file.
   kernel_flags_file << define_flag << kernel_function_macro << '=' << function << ' ';
   kernel_flags_file << define_flag << kernel_entry_macro << '=' << entry << ' ';
   // The kernel's file goes in first: the run file uses the entry it holds.
@@ -149,8 +133,6 @@ std::string write_kernel_flags(const KernelBuildConfig& kernel_build_config, con
 /// Returns the path of the kernel's run file, made from its name.
 ///
 ///   kernel_name   the kernel's name in kernels_build_config.json
-///
-///   example output -> tuner/kernel_runs/attention_output_8bit_baseline_run.cuh
 std::string make_run_path(const std::string& kernel_name) {
   const std::string folder_path = kernel_runs_folder;
   return folder_path + "/" + kernel_name + run_file_suffix;
@@ -183,6 +165,7 @@ std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build
     kernel_object_files.push_back(kernel_object_file);
   }
 
+  // One command runs on each core at a time: when a command finishes, its core takes the next one not yet started.
   const std::vector<std::string> commands = KernelObjectFile::get_all_commands(kernel_object_files);
   const std::vector<int> exit_codes = KernelObjectFile::run_commands_in_parallel(commands);
   // A copy nvcc could not build is kept, marked compile_failed: the model learns from it which settings cannot be
@@ -202,8 +185,6 @@ std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build
 /// joined by "_".
 ///
 ///   compiled_values   one value for each compiled knob
-///
-///   example output -> 2_128_4_2_168_3_8
 std::string make_file_stem_from_compiled_values(const std::vector<int>& compiled_values) {
   std::string file_stem;
   for (std::size_t index = 0; index < compiled_values.size(); ++index) {
@@ -224,16 +205,12 @@ std::string make_file_stem_from_compiled_values(const std::vector<int>& compiled
 ///   kernel_flags_path   the kernel's flags, as write_kernel_flags writes them
 ///   object_path         where nvcc writes the object file
 ///   log_path            where what nvcc prints goes
-///
-///   example output -> nvcc -O3 -std=c++17 -gencode arch=compute_90a,code=sm_90a -c -DKNOB_ROW_GROUPS=2
-///       -DKNOB_COLUMNS=128 -DKNOB_STAGES=4 -DKNOB_CLUSTER=2 -DKNOB_PRODUCER_REGISTERS=168 -DKNOB_IN_FLIGHT=3
-///       -DKNOB_PROMOTION_STEPS=8 --options-file build/attention_output_8bit_baseline/kernel_flags.txt
-///       build/attention_output_8bit_baseline/kernel_copy.cu -o build/attention_output_8bit_baseline/2_128_4_2_168_3_8.o
-///       > build/attention_output_8bit_baseline/2_128_4_2_168_3_8.log 2>&1
 std::string build_command(const std::vector<CompiledKnob>& compiled_knobs, const std::vector<int>& compiled_values, const std::string& source_path, const std::string& kernel_flags_path, const std::string& object_path, const std::string& log_path) {
   const std::string flags = make_nvcc_flags();
   std::ostringstream command;
   command << nvcc_path << ' ' << flags << ' ' << compile_only_flag;
+  // A compiled knob is a template parameter of the kernel, so each value needs its own build: each compiled knob goes
+  // in as a macro of its own. Launched knobs are given when the kernel runs, so they are not in the command.
   for (std::size_t knob_index = 0; knob_index < compiled_knobs.size(); ++knob_index) {
     const CompiledKnob& compiled_knob = compiled_knobs[knob_index];
     const std::string& knob_name = compiled_knob.get_name();
@@ -246,8 +223,8 @@ std::string build_command(const std::vector<CompiledKnob>& compiled_knobs, const
   return command.str();
 }
 
-/// Returns the flags every build uses, made from config.h's build settings: -O3 -std=c++17 -gencode
-/// arch=compute_90a,code=sm_90a.
+/// Returns the flags every build uses, made from config.h's build settings: the optimization level, the C++ standard
+/// and the GPU architecture.
 std::string make_nvcc_flags() {
   std::ostringstream flags;
   flags << optimization_flag << optimization_level << ' ' << standard_flag << cpp_standard << ' ' << gencode_flag
@@ -256,7 +233,7 @@ std::string make_nvcc_flags() {
   return flags.str();
 }
 
-/// Returns the macro a compiled knob is passed as: "row_groups" gives "KNOB_ROW_GROUPS".
+/// Returns the macro a compiled knob is passed as: knob_macro_prefix, then the knob's name in capitals.
 ///
 ///   knob_name   the knob's name as kernels_build_config.json writes it
 std::string make_knob_macro_name(const std::string& knob_name) {
@@ -328,10 +305,6 @@ void write_object_list(const std::vector<KernelObjectFile>& built_kernel_object_
 ///   main_path           the file with the program's main
 ///   object_list_path    the file that lists the object files, as write_object_list writes it
 ///   program_path        where nvcc writes the program
-///
-///   example output -> nvcc -O3 -std=c++17 -gencode arch=compute_90a,code=sm_90a --options-file
-///       build/attention_output_8bit_baseline/kernel_flags.txt tools/train_cost_model.cu --options-file
-///       build/attention_output_8bit_baseline/objects.txt -o build/attention_output_8bit_baseline/attention_output_8bit_baseline
 std::string make_link_command(const std::string& kernel_flags_path, const std::string& main_path, const std::string& object_list_path, const std::string& program_path) {
   const std::string flags = make_nvcc_flags();
   std::ostringstream command;

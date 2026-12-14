@@ -2,12 +2,6 @@
 // and the reading of those files. kernels_build_config.json says what the kernel runs (its file, the function the
 // tuner times, and the entry structure it runs on), which knobs it has and whether each is compiled or launched;
 // data_set_config.json gives each knob's values.
-//
-// A kernel multiplies an m x k matrix by a k x n one. Its sizes m, n and k are knobs too, launched ones, each with the
-// real sizes to try.
-//
-// A compiled knob is a template parameter of the kernel, so trying a new value needs a new nvcc build. A launched
-// knob is an argument of the launch, so a new value runs without building again.
 #ifndef TUNER_STRUCTURES_BUILD_KERNEL_BUILD_CONFIG_H
 #define TUNER_STRUCTURES_BUILD_KERNEL_BUILD_CONFIG_H
 

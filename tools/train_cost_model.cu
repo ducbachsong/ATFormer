@@ -35,7 +35,7 @@
 // The model is built like main's model_8bit.cuh: every matrix product runs in 8 bits (FP8 E4M3) on the H100's tensor
 // cores, while the parameters, their gradients and the activations stay in bfloat16. A setting goes in as one token for
 // each knob, with no order between them: a knob read by its value has a token id for each value, and a knob that is a
-// number, such as a size, has one token id, with its normalized value times a learned row added to its row
+// number has one token id, with its normalized value times a learned row added to its row
 // (token_embedding.cuh). A summary token is added after them, and the transformer's blocks let every token look at
 // every other one, so the model can learn how the knobs work together. The summary token's row comes out of the
 // blocks, and the score head turns it into the setting's predicted score.
@@ -754,7 +754,7 @@ int pick_unlisted_size(const std::vector<int>& listed_sizes, std::mt19937& valid
 
 /// Times settings at the validation shape until batch_settings of them have run, and returns them as one batch: their
 /// token ids, token values and real scores. Each is a data set setting in the file's order moved to the validation
-/// shape, its other knobs kept, and none is timed twice. The file is read batch_settings rows at a time.
+/// shape, its other knobs kept, and none is timed twice.
 ///
 ///   kernel_input       what the kernel runs on; it changes
 ///   tokenizer          dictionary.json's tokenizer
@@ -768,6 +768,7 @@ TrainBatch time_validation_settings(KernelInput& kernel_input, const Tokenizer& 
   std::vector<int> token_ids;
   std::vector<float> token_values;
   std::vector<float> real_scores;
+  // The file is read batch_settings rows at a time, until enough settings have run.
   std::ifstream settings_file = KernelSetting::open_settings_file(settings_path);
   std::vector<KernelSetting> next_kernel_settings = KernelSetting::take_next_settings(settings_file, batch_settings);
   while (!next_kernel_settings.empty() && real_scores.size() < batch_settings) {

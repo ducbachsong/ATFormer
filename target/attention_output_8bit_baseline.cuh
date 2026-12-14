@@ -25,7 +25,9 @@
 #include "../common/tensor.cuh"
 #include "../common/round_8bit.cuh"         // the 8-bit copies: round_8bit_per_tensor, ROUND_8BIT_ROW_LENGTH_MULTIPLE
 
-// ── the entry: what a program that tunes this kernel calls ───────────────────────────────────────────────────────────
+//===----------------------------------------------------------------------===//
+// The entry: what a program that tunes this kernel calls
+//===----------------------------------------------------------------------===//
 /// The 8-bit copies of the product's two sides, each E4M3 with one float scale for the whole side.
 struct AttentionOutput8bitCopies {
     // The 8-bit copies of the product's two sides: left {rows, k} and right {columns, k}, each E4M3
@@ -480,7 +482,9 @@ __global__ void attention_output_8bit_kernel(const __grid_constant__ CUtensorMap
 
 // ══ the code, in the order of the list above ══════════════════════════════════
 
-// ── the entry: what a program that tunes this kernel calls ───────────────────────────────────────────────────────────
+//===----------------------------------------------------------------------===//
+// The entry: what a program that tunes this kernel calls
+//===----------------------------------------------------------------------===//
 
 /// Makes random input, weight and bias for an output {rows, out_features} with sums of in_features, and an empty
 /// output, and rounds the input and the weight into the copies, once.

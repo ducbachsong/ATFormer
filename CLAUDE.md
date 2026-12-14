@@ -227,6 +227,15 @@ when they are next rewritten.
   kernels unless the code itself is tied to them.
 - Each file starts with a short paragraph: what the file is for and what it holds. Files that move tensors add a table
   of each tensor's type and shape.
+- A file cut into parts marks each part with a heading in the LLVM style: the title, in sentence case, between two
+  lines of `//===---...---===//`, each 80 characters long, as the run files and the entries do. No other kind of
+  heading or separator, such as lines of `─`, `═` or `/`.
+
+  ```cpp
+  //===----------------------------------------------------------------------===//
+  // Particular to this kernel
+  //===----------------------------------------------------------------------===//
+  ```
 - Above a function, `///` says what it does in one or two sentences, then lists its parameters:
 
   ```cpp

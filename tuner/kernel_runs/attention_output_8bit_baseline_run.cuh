@@ -1,17 +1,6 @@
-// attention_output_8bit_baseline_run.cuh: how to time attention_output_8bit_baseline through its entry: make the
-// entry once at the largest sizes, then for each setting view it at the setting's sizes and time the entry function.
-// Each kernel has a run file of its own, named for it, because each kernel's inputs differ; the builder finds it by the
-// kernel's name and puts the kernel's file in front of it, with its entry function (KERNEL_FUNCTION) and its entry
-// structure (KERNEL_ENTRY) as macros, as kernels_build_config.json names them.
-//
-// The file has two parts. The first says what is particular to this kernel: what its input holds, how its entry is
-// made, which knobs are its sizes and how its entry is viewed at a setting's sizes. The second is the same in every run
-// file: it loads a setting's knobs, finds the copy built for the compiled knobs and times it. A new kernel's run file
-// starts as a copy of this one, with only the first part changed.
-//
-// The compiled knobs are a list, in kernels_build_config.json's order, and the entry sets its own launched knobs. The
-// kernel's kernel_copy.cu, which the build writes, is built with this file once for each combination of the compiled
-// knobs, which the build gives as KNOB_ macros.
+// attention_output_8bit_baseline_run.cuh: how the tuner times attention_output_8bit_baseline through its entry. It
+// makes the entry once at the largest sizes, then for each setting views it at the setting's sizes and times the
+// entry function.
 #ifndef TUNER_KERNEL_RUNS_ATTENTION_OUTPUT_8BIT_BASELINE_RUN_CUH
 #define TUNER_KERNEL_RUNS_ATTENTION_OUTPUT_8BIT_BASELINE_RUN_CUH
 
@@ -29,7 +18,9 @@
 
 namespace tuner {
 
-// ── particular to this kernel ────────────────────────────────────────────────────────────────────────────────────────
+//===----------------------------------------------------------------------===//
+// Particular to this kernel
+//===----------------------------------------------------------------------===//
 
 /// The kernel's entry structure, as kernels_build_config.json names it.
 using KernelEntry = KERNEL_ENTRY;
@@ -41,7 +32,9 @@ inline KernelInput init_kernel_input(std::size_t m, std::size_t n, std::size_t k
 inline bool set_kernel_size(KernelInput& kernel_input, const std::string& knob_name, int knob_value);
 inline KernelEntry make_kernel_entry_view(const KernelInput& kernel_input);
 
-// ── the same in every run file ───────────────────────────────────────────────────────────────────────────────────────
+//===----------------------------------------------------------------------===//
+// The same in every run file
+//===----------------------------------------------------------------------===//
 
 /// One compiled copy of the kernel: its entry function, built for one set of compiled knobs.
 using KernelCopy = void (*)(const KernelEntry& entry);
@@ -55,7 +48,9 @@ inline std::map<std::vector<int>, KernelCopy>& kernel_copies();
 template <int... COMPILED_VALUES>
 bool add_kernel_copy();
 
-// ── particular to this kernel ────────────────────────────────────────────────────────────────────────────────────────
+//===----------------------------------------------------------------------===//
+// Particular to this kernel
+//===----------------------------------------------------------------------===//
 
 /// The init phase: makes the kernel's entry on the GPU once, at the largest sizes any run takes; the entry makes the
 /// kernel's tensors and does what must come before the timed call. The knobs are left for each run to set.
@@ -113,7 +108,9 @@ inline KernelEntry make_kernel_entry_view(const KernelInput& kernel_input) {
   return largest_entry.make_view(m, n, k);
 }
 
-// ── the same in every run file ───────────────────────────────────────────────────────────────────────────────────────
+//===----------------------------------------------------------------------===//
+// The same in every run file
+//===----------------------------------------------------------------------===//
 
 /// Puts one setting into the kernel's input: its sizes and every knob. The entry stays as init_kernel_input made it,
 /// at the largest sizes: each run reads only the part its sizes need, so a new shape makes nothing.

@@ -1,5 +1,5 @@
-// data_set.h: writes a kernel's data set of settings from data_set_config.json to a CSV file, such as
-// data/qkv_8bit_baseline.csv: data_set_settings different combinations of its knobs' values, picked at random.
+// data_set.h: writes a kernel's data set of settings from data_set_config.json to a CSV file named for the kernel:
+// data_set_settings different combinations of its knobs' values, picked at random.
 //
 // A setting is everything a run of the kernel is given except its matrices, which can be made from it: one value for
 // each knob, its sizes m, n and k among them, in kernels_build_config.json's order.
@@ -31,8 +31,7 @@ inline void write_setting(std::ofstream& file, const std::vector<Knob>& knobs, c
 
 /// Writes data_set_settings settings of the kernel, or all of them when it has fewer, to a CSV file named for it, and
 /// returns the file's path. The file holds a first line of the knobs' names, then one setting a line, its values apart
-/// by commas. The settings are picked at random, so the tuner can read them one row after another and still get a
-/// fair sample of every knob; the same knobs always give the same file.
+/// by commas.
 ///
 ///   kernel_build_config   the kernel, for its name, its knobs and their lists of values
 ///   folder                where to save the file; default_data_set_folder when not given
@@ -47,7 +46,9 @@ inline std::string write_kernel_settings(const KernelBuildConfig& kernel_build_c
   write_knob_names(file, knobs);
   const std::size_t combination_count = count_combinations(knobs);
   const std::size_t setting_count = std::min(data_set_settings, combination_count);
-  // Each combination is known by its number, so one picked twice is left out the second time.
+  // The settings are picked at random, so the tuner can read them one row after another and still get a fair sample
+  // of every knob; the same knobs always give the same file. Each combination is known by its number, so one picked
+  // twice is left out the second time.
   std::unordered_set<std::size_t> written_combinations;
   std::mt19937_64 setting_generator(data_set_seed);
   while (written_combinations.size() < setting_count) {

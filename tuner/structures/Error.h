@@ -1,8 +1,7 @@
 // Error.h: the tuner's error, and every message it can carry.
 //
-// A file reports a problem by throwing tuner::Error with one of the messages below, then any details of this case,
-// such as a path or a name: Error(error_message::cannot_open, path) reads "cannot open the file: tuner/x.json".
-// main catches it and prints it with print().
+// A file reports a problem by throwing tuner::Error with one of the general messages below, followed by what is
+// particular to this case; main catches it and prints it with print().
 #ifndef TUNER_STRUCTURES_ERROR_H
 #define TUNER_STRUCTURES_ERROR_H
 

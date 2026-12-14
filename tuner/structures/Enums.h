@@ -4,7 +4,8 @@
 
 namespace tuner {
 
-/// Whether a knob is built into the kernel or given to it when it is launched.
+/// Whether a knob is built into the kernel, so each new value needs its own nvcc build, or given to it when it is
+/// launched, so a new value runs without building again.
 enum class RunType { compiled, launched };
 
 /// How a setting's run ended, as the dictionary's status names it.

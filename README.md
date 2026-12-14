@@ -167,7 +167,9 @@ main's style, with each knob's default a `#define` at the top of the file. The o
 at the top of the file: what the tuner calls.
 
 ```cpp
-// ── the entry: what a program that tunes this kernel calls ──
+//===----------------------------------------------------------------------===//
+// The entry: what a program that tunes this kernel calls
+//===----------------------------------------------------------------------===//
 struct AttentionOutput8bitEntry {          // everything the entry function runs on
     Tensor output_tensor;                  // {rows, out_features} bfloat16: written
     Tensor bias_tensor;                    // {out_features} bfloat16

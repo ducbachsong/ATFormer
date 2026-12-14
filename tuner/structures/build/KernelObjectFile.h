@@ -50,7 +50,7 @@ class KernelObjectFile {
   /// Runs every command, as many at once as there are workers, and returns each command's exit code in the commands'
   /// order: 0 when it succeeded.
   ///
-  ///   commands   the shell commands to run, such as nvcc commands
+  ///   commands   the shell commands to run
   ///   workers    how many commands run at once; cpu_count() when not given
   static std::vector<int> run_commands_in_parallel(const std::vector<std::string>& commands,
                                                    std::size_t workers = cpu_count()) {

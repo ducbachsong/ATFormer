@@ -10,7 +10,9 @@
 
 namespace tuner {
 
-// ---- Paths ----
+//===----------------------------------------------------------------------===//
+// Paths
+//===----------------------------------------------------------------------===//
 
 // The kernels the tuner knows: each one's knobs, and whether each knob is compiled or launched.
 constexpr const char* default_kernels_build_config_path = "configs/kernels_build_config.json";
@@ -26,18 +28,21 @@ constexpr const char* default_build_folder = "build";
 constexpr const char* copy_source_file_name = "kernel_copy.cu";
 // The file with the main of the program that tunes the kernel.
 constexpr const char* tune_main_path = "tools/train_cost_model.cu";
-// Where the run files are, and the end of a run file's name after the kernel's name:
-// attention_output_8bit_baseline_run.cuh. The build puts the kernel's run file in front of the copy file and of the
-// tuning program.
+// Where the run files are, and the end of a run file's name, which follows the kernel's name. The build puts the
+// kernel's run file in front of the copy file and of the tuning program.
 constexpr const char* kernel_runs_folder = "tuner/kernel_runs";
 constexpr const char* run_file_suffix = "_run.cuh";
 
-// ---- The kernel to build ----
+//===----------------------------------------------------------------------===//
+// The kernel to build
+//===----------------------------------------------------------------------===//
 
 // The kernel to build, as kernels_build_config.json names it.
 constexpr const char* built_kernel_name = "attention_output_8bit_baseline";
 
-// ---- The build ----
+//===----------------------------------------------------------------------===//
+// The build
+//===----------------------------------------------------------------------===//
 
 // The compiler, and the values its flags carry: optimized, C++17, for the H100 (sm_90a, which WGMMA and TMA need).
 constexpr const char* nvcc_path = "nvcc";
@@ -66,7 +71,8 @@ constexpr const char* knob_macro_prefix = "KNOB_";
 constexpr const char* kernel_function_macro = "KERNEL_FUNCTION";
 constexpr const char* kernel_entry_macro = "KERNEL_ENTRY";
 constexpr const char* object_extension = ".o";
-// Each copy's log beside its object file: everything nvcc prints while building it, such as why a build failed.
+// Each copy's log beside its object file: everything nvcc prints while building it, kept so a failed build can be
+// looked into.
 constexpr const char* log_extension = ".log";
 // The shell's own spellings: send what a command prints to a file, and its errors to the same place.
 constexpr const char* output_redirect = ">";
@@ -76,7 +82,9 @@ constexpr const char* object_list_file_name = "objects.txt";
 // The file in the kernel's folder that holds the flags that say which kernel it is, for every build and the link.
 constexpr const char* kernel_flags_file_name = "kernel_flags.txt";
 
-// ---- The data set ----
+//===----------------------------------------------------------------------===//
+// The data set
+//===----------------------------------------------------------------------===//
 
 // The end of a settings file's name, after the kernel's name.
 constexpr const char* kernel_settings_extension = ".csv";
@@ -87,7 +95,9 @@ constexpr std::size_t data_set_settings = 2000000;
 // The random generator's start for picking the data set's settings, so the same knobs always give the same file.
 constexpr unsigned data_set_seed = 4;
 
-// ---- The model ----
+//===----------------------------------------------------------------------===//
+// The model
+//===----------------------------------------------------------------------===//
 
 // How many numbers each token's row holds. The 8-bit attention takes heads of exactly 128 numbers, and a row is its
 // heads side by side, so this is a whole number of 128s: 128 is one head.
@@ -104,7 +114,9 @@ constexpr float init_std = 0.02f;
 // The random generator's start for the cost model's first parameters, so the same model is made every time.
 constexpr unsigned cost_model_seed = 2;
 
-// ---- The cost model's training ----
+//===----------------------------------------------------------------------===//
+// The cost model's training
+//===----------------------------------------------------------------------===//
 
 // AdamW's settings. The learning rate is how far a step moves the parameters, here its peak, which the schedule below
 // rises to; beta1 and beta2 are how much of the old first and second moments each step keeps; eps keeps its division
@@ -136,7 +148,9 @@ constexpr std::size_t tokens_per_parameter = 20;
 constexpr int warmup_steps = 200;
 constexpr float min_learning_rate = 0.0f;
 
-// ---- Timing a setting ----
+//===----------------------------------------------------------------------===//
+// Timing a setting
+//===----------------------------------------------------------------------===//
 
 // The seed of a kernel's random inputs, so every run times the kernel on the same values.
 constexpr std::uint64_t input_seed = 0;
@@ -149,7 +163,9 @@ constexpr int timed_run_count = 10;
 // take most of the training's time, and they are never the fastest.
 constexpr double max_run_milliseconds = 20.0;
 
-// ---- The tuning ----
+//===----------------------------------------------------------------------===//
+// The tuning
+//===----------------------------------------------------------------------===//
 
 // Training steps between two lines of the training log.
 constexpr int print_loss_every = 10;
@@ -166,7 +182,9 @@ constexpr const char* unfinished_extension = ".unfinished";
 // Spaces each level of config.json is indented by.
 constexpr int model_config_indent = 2;
 
-// ---- The safetensors format ----
+//===----------------------------------------------------------------------===//
+// The safetensors format
+//===----------------------------------------------------------------------===//
 
 // A safetensors file is an 8-byte little-endian header length, a JSON header naming each tensor's dtype, shape and
 // byte range, then the tensors' raw bytes. The header is padded with spaces to a multiple of this, so the bytes after
@@ -186,7 +204,9 @@ constexpr const char* safetensors_bfloat16_text = "BF16";
 constexpr const char* safetensors_int32_text = "I32";
 constexpr const char* safetensors_e4m3_text = "F8_E4M3";
 
-// ---- The saved model's config.json ----
+//===----------------------------------------------------------------------===//
+// The saved model's config.json
+//===----------------------------------------------------------------------===//
 
 // Its keys: what a program that loads the model needs to make the same model and feed it the same tokens.
 constexpr const char* model_kernel_key = "kernel";
@@ -204,14 +224,18 @@ constexpr const char* model_peak_fp8_tflops_key = "peak_fp8_tflops";
 // What the model's score is, in words, for whoever reads config.json.
 constexpr const char* score_formula_text = "ln(tflops / peak_fp8_tflops)";
 
-// ---- The GPU ----
+//===----------------------------------------------------------------------===//
+// The GPU
+//===----------------------------------------------------------------------===//
 
 // What an H100 SM's tensor cores do in one clock in FP8 (E4M3), without sparsity: 4 tensor cores, each 1,024
 // multiply-adds, each 2 operations. The peak every timed setting is compared with is this x the SMs x the GPU's top
 // SM clock.
 constexpr double fp8_operations_per_sm_per_clock = 8192.0;
 
-// ---- The JSON files' keys and words, and the knobs' names ----
+//===----------------------------------------------------------------------===//
+// The JSON files' keys and words, and the knobs' names
+//===----------------------------------------------------------------------===//
 
 // The keys kernels_build_config.json and data_set_config.json use for a kernel's knobs, and a knob's run type and
 // values.
