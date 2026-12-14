@@ -29,8 +29,8 @@ when they are next rewritten.
 - A name is spelled one way everywhere: `data_set`, never `dataset` or `data-set`.
 - On this branch the kernels serve the tuner's model: when the model needs a kernel to work differently, change the
   kernel's own code, rather than adding a copy, a wrapper or a workaround beside it.
-- A structure a kernel uses lives in `structures/`, one file each, named for it, not inside the kernel's file:
-  the kernels in `kernels/` and in `kernels/gemm/` alike.
+- A structure a kernel uses lives in `structures/`, one file each, named for it, not inside the kernel's file: the
+  kernels in `kernels/` and in `target/` alike.
 - The kernels in `target/` and the tuner's own kernels never share a name. A kernel copied from nanochat's main branch
   ends in `_baseline` (`qkv_8bit_baseline.cuh`), and the configs, `dictionary.json`, `built_kernel_name`, the data set
   and the saved model all call it by that file's name.

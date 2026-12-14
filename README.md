@@ -623,12 +623,7 @@ write at the root, outside the code, where git ignores it.
 
 ```text
 ATFormer/
-├── kernels/                       the cost model's layers, each in 8 bits where it multiplies
-│   ├── gemm/                      the products the tuner tunes
-│   │   ├── product_8bit.cuh
-│   │   ├── product_gelu_8bit.cuh
-│   │   ├── product_gelu_slope_8bit.cuh
-│   │   └── weight_grad_8bit.cuh
+├── kernels/                       the cost model's layers, which its training runs, in 8 bits where they multiply
 │   ├── token_embedding.cuh        tokens from token ids and sizes
 │   ├── bidirectional_attention_8bit.cuh
 │   ├── layer_norm.cuh, gelu_8bit.cuh, residual.cuh
