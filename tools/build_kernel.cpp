@@ -1,7 +1,8 @@
 // build_kernel.cpp: the program that builds the tuner's program for one kernel, on the CPU, using every core at once.
-// It groups the settings of the kernel's data set by their compiled knobs' values and compiles the kernel once for each
-// group, each into its own object file with its log beside it, then links them all with the tuner's main file into one
-// program. It runs from the repository's root, after the data set is written.
+// It compiles the kernel once for each combination of its compiled knobs' values that build_mode asks for (every
+// combination, or those the data set's settings use), each into its own object file with its log beside it, then links
+// them all with the tuner's main file into one program. It runs from the repository's root; with build_mode data_set,
+// after the data set is written.
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -50,6 +51,7 @@ void print_build_machine(const BuildMachine& build_machine);
 std::string write_kernel_copy_source(const KernelBuildConfig& kernel_build_config, const std::string& build_folder = default_build_folder);
 std::string write_kernel_flags(const KernelBuildConfig& kernel_build_config, const std::string& build_folder = default_build_folder);
 std::string make_run_path(const std::string& kernel_name);
+std::vector<std::vector<int>> make_compiled_combinations(const KernelBuildConfig& kernel_build_config, const std::string& settings_path);
 std::vector<std::vector<int>> group_compiled_combinations(const KernelBuildConfig& kernel_build_config, const std::string& settings_path);
 std::vector<std::size_t> find_compiled_knob_places(const KernelBuildConfig& kernel_build_config, const std::string& settings_path);
 std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build_config, const std::vector<std::vector<int>>& compiled_combinations, const std::string& source_path, const std::string& kernel_flags_path, const std::string& build_folder = default_build_folder);
@@ -83,7 +85,7 @@ int main() {
     const std::string source_path = write_kernel_copy_source(kernel_build_config);
     const std::string kernel_flags_path = write_kernel_flags(kernel_build_config);
     const std::string settings_path = KernelSetting::make_settings_path(built_kernel_name);
-    const std::vector<std::vector<int>> compiled_combinations = group_compiled_combinations(kernel_build_config, settings_path);
+    const std::vector<std::vector<int>> compiled_combinations = make_compiled_combinations(kernel_build_config, settings_path);
     const std::vector<KernelObjectFile> kernel_object_files = build_kernel(kernel_build_config, compiled_combinations, source_path, kernel_flags_path);
     const std::vector<KernelObjectFile> built_kernel_object_files = select_built_kernel_object_files(kernel_object_files);
     const std::size_t copy_count = kernel_object_files.size();
@@ -191,6 +193,20 @@ std::string make_run_path(const std::string& kernel_name) {
   return folder_path + "/" + kernel_name + run_file_suffix;
 }
 
+/// Returns the combinations of the compiled knobs' values to build, one copy each, as build_mode asks: every
+/// combination, or only those the data set's settings use.
+///
+///   kernel_build_config   the kernel, for its compiled knobs
+///   settings_path         the kernel's data set, as write_data_set writes it; read only with build_mode data_set
+std::vector<std::vector<int>> make_compiled_combinations(const KernelBuildConfig& kernel_build_config, const std::string& settings_path) {
+  // Every combination makes a program that runs any data set, so a new data set needs no new build.
+  if (build_mode == BuildMode::all) {
+    const std::vector<CompiledKnob> compiled_knobs = CompiledKnob::get_compiled_knobs(kernel_build_config);
+    return CompiledKnob::get_compiled_combinations(compiled_knobs);
+  }
+  return group_compiled_combinations(kernel_build_config, settings_path);
+}
+
 /// Returns the combinations of the compiled knobs' values the data set's settings use, each once: the settings grouped
 /// by their compiled knobs' values, one combination for each group. Each is one copy to build, and every setting in its
 /// group runs on that copy.
@@ -235,11 +251,11 @@ std::vector<std::size_t> find_compiled_knob_places(const KernelBuildConfig& kern
   return compiled_knob_places;
 }
 
-/// Compiles the source once for each combination of the compiled knobs' values the data set uses, all at once, each
-/// into its own object file with its log beside it, and returns every copy with how its build ended.
+/// Compiles the source once for each combination of the compiled knobs' values it is given, all at once, each into its
+/// own object file with its log beside it, and returns every copy with how its build ended.
 ///
 ///   kernel_build_config     the kernel, for its name and its knobs
-///   compiled_combinations   the combinations to build, as group_compiled_combinations gives them
+///   compiled_combinations   the combinations to build, as make_compiled_combinations gives them
 ///   source_path             the kernel's copy file, which nvcc compiles
 ///   kernel_flags_path       the kernel's flags, as write_kernel_flags writes them
 ///   build_folder            where the kernel's folder of object files goes; default_build_folder when not given
@@ -294,15 +310,19 @@ std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build
   return kernel_object_files;
 }
 
-/// Prints the line that starts the build: the kernel, how many copies the data set's settings use of how many there
-/// are, and how many build at once.
+/// Prints the line that starts the build: the kernel, how many copies it builds (with build_mode data_set, how many
+/// the data set's settings use of how many there are) and how many build at once.
 ///
 ///   kernel_name         the kernel's name
-///   copy_count          how many copies the build has, one for each group of the data set's settings
+///   copy_count          how many copies the build has
 ///   combination_count   how many combinations of the compiled knobs' values there are
 ///   worker_count        how many copies build at once
 void print_build_start(const std::string& kernel_name, std::size_t copy_count, std::size_t combination_count, std::size_t worker_count) {
   const char* kernel_text = kernel_name.c_str();
+  if (build_mode == BuildMode::all) {
+    std::printf("building all %zu copies of %s, %zu at once\n", copy_count, kernel_text, worker_count);
+    return;
+  }
   std::printf("the data set uses %zu of the %zu copies of %s: building them, %zu at once\n", copy_count, combination_count, kernel_text, worker_count);
 }
 

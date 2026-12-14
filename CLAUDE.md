@@ -62,9 +62,10 @@ when they are next rewritten.
   each kernel runs and its knobs: its `file`, its entry `function`, which the tuner times, its `entry` structure, and
   each knob's `run_type` (`compiled` or `launched`). `configs/data_set_config.json` holds each knob's `values`:
   `data_set.h` writes the data set from it, each knob's value picked by its probability, a Gaussian over its values'
-  places in its list. The settings are picked first, and the builder then groups the data set's settings by their
-  compiled knobs' values and builds one copy for each group, which every setting in the group runs on. Code reads them
-  from there and never writes the same fact again: no code names a kernel, its functions or its knobs.
+  places in its list. The builder builds one copy for every combination of the compiled knobs' values, or, with
+  `build_mode` `data_set` in `config.h`, groups the data set's settings by their compiled knobs' values and builds one
+  copy for each group, which every setting in the group runs on. Code reads them from there and never writes the same
+  fact again: no code names a kernel, its functions or its knobs.
 - Each kernel has a run file of its own, because each kernel's inputs differ: `tuner/kernel_runs/<kernel>_run.cuh`,
   named for the kernel (`attention_output_8bit_baseline_run.cuh`), which the builder finds by the kernel's name, so
   `kernels_build_config.json` needs no field for it. A kernel can be built only once its run file is written. A run
@@ -80,7 +81,7 @@ when they are next rewritten.
   (`-DKERNEL_FUNCTION=attention_output_8bit_entry`, `-DKERNEL_ENTRY=AttentionOutput8bitEntry`). It writes the kernel's
   copy file, `build/<kernel>/kernel_copy.cu`, which lists the kernel's compiled knobs' macros in that order
   (`add_kernel_copy<KNOB_ROW_GROUPS, ...>`); each build reads the kernel's flags (`--options-file`) and builds it once
-  for each combination of the compiled knobs the data set's settings use, each into an object file (`nvcc -c`) that adds
+  for each combination of the compiled knobs `build_mode` asks for, each into an object file (`nvcc -c`) that adds
   its copy to the run file's table. The tuning program, `train_cost_model.cu`, is linked with the same flags, so it
   names no kernel itself.
 - No warmup data set, no rounds and no training set: `data_set.h` writes `data_set_settings` different combinations of

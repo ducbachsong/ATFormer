@@ -8,6 +8,10 @@ namespace tuner {
 /// launched, so a new value runs without building again.
 enum class RunType { compiled, launched };
 
+/// Which copies of the kernel the builder builds: one for every combination of the compiled knobs' values, or one for
+/// each combination the data set's settings use.
+enum class BuildMode { all, data_set };
+
 /// How a setting's run ended, as the dictionary's status names it.
 enum class RunStatus { not_run, ran, compile_failed, launch_failed, too_slow };
 

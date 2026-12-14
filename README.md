@@ -90,10 +90,10 @@ export PATH=/usr/local/cuda/bin:$PATH
 make test
 
 # 1. Write the data set: 3,000 settings of the kernel, each knob's value picked by its probability (a second).
-#    Each run picks anew, so build again after it.
+#    Each run picks anew: with build_mode data_set, build again after it.
 make data
 
-# 2. Build one copy for each group of the data set's settings with the same compiled knobs, and link the program.
+# 2. Build the kernel's copies, all 2,560 by default (build_mode in tuner/config.h), and link the program.
 make build
 
 # 3. Time settings and train the cost model (about 6½ hours), in a session that outlasts the connection.
@@ -154,7 +154,7 @@ Three programs do the work, each a single source file:
 | Program | Source | Runs on | Does |
 | --- | --- | --- | --- |
 | `write_data_set` | `tools/write_data_set.cpp` | CPU | Writes the kernel's data set of settings. |
-| `build_kernel` | `build_kernel.cpp` | CPU, every core | Builds one copy of the kernel for each combination of its compiled knobs, and links them with the tuning program. |
+| `build_kernel` | `tools/build_kernel.cpp` | CPU, every core | Builds the kernel's copies, one for each combination of its compiled knobs `build_mode` asks for, and links them with the tuning program. |
 | `<kernel>` (the tuning program) | `tools/train_cost_model.cu` | GPU | Times settings, trains the cost model on them, validates and saves it. |
 
 ### Kernels
@@ -301,10 +301,17 @@ build machine
   nvcc:   release 12.5, V12.5.82
 ```
 
-Then it reads the data set and groups its settings by their compiled knobs' values. Settings with the same compiled
-values run on the same copy, whatever their launched knobs, so each group is one copy to build. The data set is
-written first, and a new data set needs a new build. `attention_output_8bit_baseline`'s 3,000 settings form
-about 1,480 groups, most picks between 1,440 and 1,530, so a little over half of its 2,560 copies are built. Then it:
+Then it works out which copies to build, as `build_mode` in `tuner/config.h` says:
+
+- `all`, the default: one copy for every combination of the compiled knobs' values, 2,560 for
+  `attention_output_8bit_baseline`. The program then runs any data set, so a new data set needs no new build.
+- `data_set`: only the copies the data set's settings use. It reads the data set and groups its settings by their
+  compiled knobs' values. Settings with the same compiled values run on the same copy, whatever their launched knobs,
+  so each group is one copy to build. The data set is written first, and a new data set needs a new build.
+  `attention_output_8bit_baseline`'s 3,000 settings form about 1,480 groups, most picks between 1,440 and 1,530, so a
+  little over half of its 2,560 copies are built, in a little over half the time.
+
+Then it:
 
 1. writes the kernel's copy file, `build/<kernel>/kernel_copy.cu`, which lists the kernel's compiled knobs' macros in
    `kernels_build_config.json`'s order:
@@ -321,7 +328,7 @@ about 1,480 groups, most picks between 1,440 and 1,530, so a little over half of
    -include target/attention_output_8bit_baseline.cuh -include tuner/kernel_runs/attention_output_8bit_baseline_run.cuh
    ```
 
-3. runs one nvcc for each group's combination of compiled values, as many at once as the CPU has cores. Each reads the
+3. runs one nvcc for each combination of compiled values it builds, as many at once as the CPU has cores. Each reads the
    kernel's flags (`--options-file build/attention_output_8bit_baseline/kernel_flags.txt`), passes each compiled knob as a macro
    (`-DKNOB_ROW_GROUPS=2`), and compiles the copy file into its own object file (`-c`), with nvcc's output in a log
    beside it. Each object file adds its copy of the kernel to a table the tuning program looks settings up in. As
@@ -329,10 +336,13 @@ about 1,480 groups, most picks between 1,440 and 1,530, so a little over half of
    run and has left:
 
    ```text
-   the data set uses 1484 of the 2560 copies of attention_output_8bit_baseline: building them, 2 at once
-   [  12/1484] 1_64_1_1_24_2_4            built  in   41.3 s | 0:04:12 so far, about 8:35:12 left
-   [  13/1484] 1_64_1_1_24_2_8            failed in    3.2 s | 0:04:15 so far, about 8:00:54 left
+   building all 2560 copies of attention_output_8bit_baseline, 2 at once
+   [  12/2560] 1_64_1_1_24_2_4            built  in   41.3 s | 0:04:12 so far, about 14:51:48 left
+   [  13/2560] 1_64_1_1_24_2_8            failed in    3.2 s | 0:04:15 so far, about 13:52:40 left
    ```
+
+   With `build_mode` `data_set`, the first line says how many of the copies the data set uses instead:
+   `the data set uses 1484 of the 2560 copies of attention_output_8bit_baseline: building them, 2 at once`.
 
    At the end it prints how many copies built and how long a copy took on average, then how long the link took.
 4. lists the object files that built in `objects.txt` and links them with `train_cost_model.cu`, with the same
@@ -628,7 +638,7 @@ Every setting lives in `tuner/config.h` or in one of the three JSON files in `co
 | --- | --- |
 | `tuner/config.h` | Every constant the programs use: paths, the kernel to build, nvcc's flags, the data set's size, the model's size, the training's settings, the timing. |
 | `kernels_build_config.json` | Each kernel's knobs, and whether each is `compiled` or `launched`. |
-| `data_set_config.json` | Each knob's values, for each kernel. The data set is picked from them by probability, and the builder builds the compiled combinations its settings use. |
+| `data_set_config.json` | Each knob's values, for each kernel. The data set is picked from them by probability, and the builder builds every compiled combination, or only those the data set's settings use. |
 | `dictionary.json` | The token id of each kernel, each knob value, each size knob and each run status. |
 
 The constants of `config.h` most often changed:
@@ -636,7 +646,8 @@ The constants of `config.h` most often changed:
 | Constant | Value | What it sets |
 | --- | --- | --- |
 | `built_kernel_name` | `"qkv_8bit_baseline"` | The kernel `write_data_set` and `build_kernel` work on. |
-| `data_set_settings` | 3,000 | Settings in the data set; the build makes one copy for each group of them with the same compiled knobs. |
+| `build_mode` | `BuildMode::all` | Which copies `build_kernel` builds: `all`, every combination of the compiled knobs; `data_set`, one for each group of the data set's settings with the same compiled knobs. |
+| `data_set_settings` | 3,000 | Settings in the data set. |
 | `embedding_dim` | 128 | Numbers in each token's row; a whole number of 128-wide attention heads. |
 | `block_count` | 3 | Transformer blocks. |
 | `batch_settings` | 256 | Settings a training step; a multiple of 16. |
@@ -734,7 +745,7 @@ ATFormer/
 | Each step takes far longer than 6 s | Too many slow settings: check that `blocks` and `block_rows_per_group` start at 64 and 16, and that `max_run_milliseconds` is set. |
 | The loss jumps from check to check | Expected while the learning rate is at its peak; watch the trend across several checks. |
 | `make build` reports some copies failed, their logs ending in a `ptxas` crash | CUDA 12.5's `ptxas` crashes on some copies. Build with CUDA 12.8, which builds them all; or train as it is, since a setting whose copy did not build is skipped as `compile_failed`. |
-| The run stops before the last step | The data set ran out of rows that ran; write it with a larger `data_set_settings`. |
+| The run stops before the last step | The data set ran out of rows that ran. Settings that are too slow are skipped, and so is a setting whose copy was not built: with `build_mode` `data_set`, after a new `make data`, run `make build` again. Otherwise write the data set with a larger `data_set_settings`. |
 
 ## Limitations
 

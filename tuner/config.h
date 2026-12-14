@@ -8,6 +8,8 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "structures/Enums.h"
+
 namespace tuner {
 
 //===----------------------------------------------------------------------===//
@@ -44,6 +46,10 @@ constexpr const char* built_kernel_name = "attention_output_8bit_baseline";
 // The build
 //===----------------------------------------------------------------------===//
 
+// Which copies the builder builds. all: one for every combination of the compiled knobs' values, so the program runs
+// any data set and a new data set needs no new build. data_set: one for each combination the data set's settings use,
+// fewer and so faster to build, but a new data set needs a new build.
+constexpr BuildMode build_mode = BuildMode::all;
 // The compiler, and the values its flags carry: optimized, C++17, for the H100 (sm_90a, which WGMMA and TMA need).
 constexpr const char* nvcc_path = "nvcc";
 constexpr const char* optimization_level = "3";
@@ -111,8 +117,8 @@ constexpr const char* errors_discarded_redirect = "2>/dev/null";
 // The end of a settings file's name, after the kernel's name.
 constexpr const char* kernel_settings_extension = ".csv";
 // How many settings the data set holds, each a different combination of the knobs' values, each knob's value picked by
-// its probability. The builder builds one copy for each group of them with the same compiled knobs' values, so this
-// also bounds the build.
+// its probability. With build_mode data_set, the builder builds one copy for each group of them with the same compiled
+// knobs' values, so this also bounds the build.
 constexpr std::size_t data_set_settings = 3000;
 
 //===----------------------------------------------------------------------===//
