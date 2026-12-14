@@ -18,23 +18,26 @@ when they are next rewritten.
 - The tuner's goal: given a shape (m, n, k), the model predicts the setting of the other knobs that runs fastest
   for it. Settings are compared only within one shape; the fastest setting over all shapes means nothing.
 - The repository's root holds folders by role, as the Pitchfork layout and CUTLASS do, never one named for the language:
-  `kernels/` the cost model's layers and, in `kernels/gemm/`, the products the tuner tunes; `common/` the code the
-  kernels share (`tensor.cuh`, `cuda_common.h`, `round_8bit.cuh`); `structures/` the kernels' structures; `tuner/` the
-  tuner's headers; `tools/` the programs, each one file with a `main`, named for what it does (`train_cost_model.cu`);
-  `tests/` the checks `make test` runs; `python/` the code that loads and uses a saved model (`cost_model.py`);
-  `configs/` the JSON files; `third_party/` code not written here (`json.hpp`, nlohmann/json). What the programs write
-  goes in `data/` (the data sets), `models/` (each trained model a folder: `model.safetensors`, `config.json` and
-  `dictionary.json`, as Hugging Face keeps a model) and `build/`, at the root, which git ignores. The `Makefile` runs
-  every step.
+  `kernels/` the cost model's layers and, in `kernels/gemm/`, the products the tuner tunes; `target/` nanochat main's
+  kernels, the language model's products, copied as main wrote them; `common/` the code they share (`tensor.cuh`,
+  `cuda_common.h`, `round_8bit.cuh`); `structures/` the kernels' structures; `tuner/` the tuner's headers; `tools/` the
+  programs, each one file with a `main`, named for what it does (`train_cost_model.cu`); `tests/` the checks `make test`
+  runs; `python/` the code that loads and uses a saved model (`cost_model.py`); `configs/` the JSON files;
+  `third_party/` code not written here (`json.hpp`, nlohmann/json). What the programs write goes in `data/` (the data
+  sets), `models/` (each trained model a folder: `model.safetensors`, `config.json` and `dictionary.json`, as Hugging
+  Face keeps a model) and `build/`, at the root, which git ignores. The `Makefile` runs every step.
 - A name is spelled one way everywhere: `data_set`, never `dataset` or `data-set`.
 - On this branch the kernels serve the tuner's model: when the model needs a kernel to work differently, change the
   kernel's own code, rather than adding a copy, a wrapper or a workaround beside it.
 - A structure a kernel uses lives in `structures/`, one file each, named for it, not inside the kernel's file:
   the kernels in `kernels/` and in `kernels/gemm/` alike.
-- Kernel code is written once. Uses that differ only in their sizes or their default knobs share one kernel file,
-  named for what it works out (`product_8bit`, `weight_grad_8bit`), and structures with the same fields are one
-  structure (`Product8bitCopies`). Each use stays an entry of its own in `kernels_build_config.json`, with its own run
-  file.
+- The kernels in `target/` and the tuner's own kernels never share a name: a kernel copied from nanochat's main branch
+  ends in `_baseline` (`qkv_8bit_baseline.cuh`).
+- Kernel code is written once. Uses that differ only in their sizes or their default knobs share one kernel file, named
+  for what it works out (`product_8bit`, `weight_grad_8bit`), and structures with the same fields are one structure
+  (`Product8bitCopies`). Each use stays an entry of its own in `kernels_build_config.json`, with its own run file. The
+  kernels in `target/` are not rewritten: they are main's kernels as main wrote them, one file each with its own
+  structures, because the tuner tunes what nanochat's model runs.
 - A kernel file that only one other kernel file includes is folded into that file, in a section of its own, and
   deleted (`wgmma_matmul_8bit.cuh` lives inside `linear_8bit.cuh`).
 - Inside `tuner/`: `config.h`, the headers that serve the programs, each named for what it works on (`data_set.h`,

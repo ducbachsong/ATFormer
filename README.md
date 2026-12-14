@@ -590,7 +590,9 @@ ATFormer/
 │   ├── layer_norm.cuh, gelu_8bit.cuh, residual.cuh
 │   ├── summary_token.cuh, score_head.cuh, mse_loss.cuh
 │   └── adamw_8bit.cuh, grad_norm.cuh, attention_8bit.cuh, linear_8bit.cuh, gelu.cuh
-├── common/                        code the kernels share
+├── target/                        the language model's kernels, copied from nanochat's main branch
+│   └── <kernel>_8bit_baseline.cuh nanochat's 15 hand-tuned kernels, from its main branch
+├── common/                        code both folders' kernels share
 │   ├── round_8bit.cuh             rounds bfloat16 to FP8 E4M3 with its scales
 │   ├── tensor.cuh                 a GPU tensor: shape, dtype, views, copies to and from the CPU
 │   ├── tensor_buffer.cuh
