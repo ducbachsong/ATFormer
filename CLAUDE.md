@@ -251,3 +251,18 @@ when they are next rewritten.
 - Never write these rules, or anything said in review, into the code as a comment: a comment explains the code, not
   the instruction it follows ("The functions, the main one first; their code follows in the same order" only repeated
   the rule on the order inside a file).
+
+## Commits
+
+- A commit message follows Git's own guidance (`git commit`'s DISCUSSION) and the seven rules of
+  [How to Write a Git Commit Message](https://cbea.ms/git-commit/): a subject line that sums up the change in 50
+  characters or fewer (72 at most), capitalized, with no full stop, in the imperative mood ("Time the baseline kernels
+  through an entry", which reads "If applied, this commit will time the baseline kernels through an entry"); then a
+  blank line; then a body wrapped at 72 characters that says what changed and why, not how. No type prefix (`feat:`).
+- Commits are written by the user alone: no `Co-Authored-By` line.
+- One commit holds one logical change, which can be judged on its own, and the code builds after each one, as git's
+  SubmittingPatches and the Linux kernel's submitting-patches ask: work that holds several changes goes in as several
+  commits, in an order where each builds on the last. A message that needs to list several changes is a sign the
+  commit should be split.
+- The body says what the change does and why: the problem it solves and why the result is better. It never repeats
+  CLAUDE.md or says which rules the change follows.
