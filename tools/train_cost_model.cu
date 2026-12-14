@@ -29,8 +29,8 @@
 // It times with the GPU's SM clock left free, as the GPU runs in use: a setting's time moves a little with the clock,
 // which moves with power and heat, and the model learns through that noise.
 //
-// The build puts the kernel's run file in front of this file (nvcc -include), which gives kernel_name, KernelInput and
-// the functions that time one setting, so this program tunes whichever kernel it is built for.
+// The build puts the kernel's file and its run file in front of this file (the kernel's flags), which give KernelInput
+// and the functions that time one setting, so this program tunes whichever kernel config.h's built_kernel_name names.
 //
 // The model is built like main's model_8bit.cuh: every matrix product runs in 8 bits (FP8 E4M3) on the H100's tensor
 // cores, while the parameters, their gradients and the activations stay in bfloat16. A setting goes in as one token for
@@ -102,6 +102,7 @@
 #include "../tuner/structures/train/CostModelTrainState.cuh"
 #include "../tuner/structures/cost_model/CostModelWorkspace.cuh"
 #include "../tuner/structures/Error.h"
+#include "../tuner/structures/build/CompiledKnob.h"
 #include "../tuner/structures/build/KernelBuildConfig.h"
 #include "../tuner/structures/run/KernelRunResult.h"
 #include "../tuner/structures/run/KernelSetting.h"
@@ -183,7 +184,7 @@ int main() {
   using namespace tuner;
   try {
     const std::string data_set_folder = default_data_set_folder;
-    const std::string settings_path = data_set_folder + "/" + kernel_name + kernel_settings_extension;
+    const std::string settings_path = data_set_folder + "/" + built_kernel_name + kernel_settings_extension;
 
     const Tokenizer tokenizer;
     const std::vector<std::string> knob_names = KernelSetting::get_all_knob_names(settings_path);
@@ -203,12 +204,13 @@ int main() {
     print_training_setup(settings_path, knob_count, vocab_size, parameter_count, train_steps, peak_fp8_tflops);
 
     // The kernel's inputs, made once at the largest shape any run takes; each run reads only the part its shape needs.
-    const KernelBuildConfig kernel_build_config = KernelBuildConfig::read_kernel_build_config(kernel_name);
+    const KernelBuildConfig kernel_build_config = KernelBuildConfig::read_kernel_build_config(built_kernel_name);
     const std::vector<int> largest_shape = make_largest_shape(kernel_build_config);
     const std::size_t largest_m = static_cast<std::size_t>(largest_shape[0]);
     const std::size_t largest_n = static_cast<std::size_t>(largest_shape[1]);
     const std::size_t largest_k = static_cast<std::size_t>(largest_shape[2]);
-    KernelInput kernel_input = init_kernel_input(largest_m, largest_n, largest_k);
+    const std::vector<std::string> compiled_knob_names = CompiledKnob::get_compiled_knob_names(kernel_build_config);
+    KernelInput kernel_input = init_kernel_input(largest_m, largest_n, largest_k, compiled_knob_names);
 
     // The validation batch, timed once before the training at a shape the model never trains on. The model's loss on
     // it is measured every validation_every steps and once more at the end, which costs no new timing.
@@ -666,7 +668,7 @@ int compute_train_steps(std::size_t parameter_count, std::size_t knob_count) {
 void print_training_setup(const std::string& settings_path, std::size_t knob_count, std::size_t vocab_size, std::size_t parameter_count, int train_steps, double peak_fp8_tflops) {
   const std::size_t training_settings = static_cast<std::size_t>(train_steps) * batch_settings;
   const std::size_t tokens_per_setting = knob_count + 1;
-  std::printf("kernel   %s | data set %s | %zu knobs\n", kernel_name, settings_path.c_str(), knob_count);
+  std::printf("kernel   %s | data set %s | %zu knobs\n", built_kernel_name, settings_path.c_str(), knob_count);
   std::printf("model    %zu blocks | embedding_dim %zu | vocab_size %zu | %zu parameters\n", block_count, embedding_dim, vocab_size, parameter_count);
   std::printf("training %d steps x %zu settings = %zu settings | %zu tokens a parameter | %zu tokens a setting\n", train_steps, batch_settings, training_settings, tokens_per_parameter, tokens_per_setting);
   std::printf("lr       peak %.2e | min %.2e | %d warmup steps, then a cosine to step %d\n", adamw_learning_rate, min_learning_rate, warmup_steps, train_steps);
@@ -813,7 +815,7 @@ float real_score(double tflops, double peak_fp8_tflops) {
 /// Returns the folder the model is saved to: default_model_folder, then the kernel's name.
 std::string make_model_folder() {
   const std::string models_folder = default_model_folder;
-  return models_folder + "/" + kernel_name;
+  return models_folder + "/" + built_kernel_name;
 }
 
 /// Returns the saved model's config.json, all but the step, which each save sets: the kernel, the knobs in the order
@@ -825,7 +827,7 @@ std::string make_model_folder() {
 ///   peak_fp8_tflops   the FP8 peak the scores compare with, as compute_peak_fp8_tflops gives it
 nlohmann::ordered_json make_model_config(const std::vector<std::string>& knob_names, std::size_t vocab_size, double peak_fp8_tflops) {
   nlohmann::ordered_json model_config_json;
-  model_config_json[model_kernel_key] = kernel_name;
+  model_config_json[model_kernel_key] = built_kernel_name;
   model_config_json[model_step_key] = 0;
   model_config_json[model_knob_names_key] = knob_names;
   model_config_json[model_vocab_size_key] = vocab_size;

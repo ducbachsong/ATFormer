@@ -10,8 +10,8 @@ The cost model is itself trained with the same kind of 8-bit kernels it tunes: i
 FP8, and AdamW keeps its moments in 8 bits.
 
 > **Status.** The kernels for the forward and input_grad products are written, and the tuner is complete for them.
-> One kernel, `qkv`, has been built and trained so far: see [Results](#results). The other seven trained kernels have
-> their run files and configs and need only a build and a run each.
+> One kernel, `qkv`, has been built and trained so far: see [Results](#results). Each of the others needs its entry
+> written, then a build and a run.
 
 ## Contents
 
@@ -103,7 +103,7 @@ tmux new-session -s qkv "make train 2>&1 | tee logs/qkv_train.log"
 Each target compiles the program it runs into `build/` first. `make relink` links the tuning program again after a
 change to `tools/train_cost_model.cu` alone, and `make clean` deletes `build/`.
 
-Reattach to the run with `tmux attach -t qkv`. The model is saved to `models/qkv/` every 500 steps and
+Reattach to the run with `tmux attach -t qkv_8bit_baseline`. The model is saved to `models/qkv_8bit_baseline/` every 500 steps and
 at the end. To tune another kernel, change `built_kernel_name` in `tuner/config.h` and run the steps again: the
 Makefile reads the kernel's name from there.
 
@@ -114,11 +114,11 @@ $ make test
 ok: every knob value of 15 kernels has a token id
 
 $ make data
-data set: data/qkv.csv
+data set: data/qkv_8bit_baseline.csv
 
 $ make build
 2560 copies built, 0 failed
-program: build/qkv/qkv
+program: build/qkv_8bit_baseline/qkv_8bit_baseline
 ```
 
 The tuning program's log is described in [Reading the log](#reading-the-log).
@@ -158,19 +158,49 @@ Three programs do the work, each a single source file:
 
 ### Kernels
 
-The kernels live in `kernels/`. The four in `kernels/gemm/` are the products the tuner tunes; the rest are
-the cost model's own layers (attention, layer norm, GELU, the loss, AdamW).
+The kernels are in two folders, kept apart by what runs them. `kernels/` holds the cost model's own layers, which its
+training runs (attention, layer norm, GELU, the loss, AdamW). `target/` holds the kernels the tuner tunes: nanochat's
+15 production kernels, copied as they are from its main branch (`cuda/kernels/8bit/prod/`), each named
+`<kernel>_8bit_baseline.cuh`: `qkv`, `attention_output`, `mlp_up`, `mlp_down` and `head`, each with its `_input_grad`
+and `_weight_grad`. They are the baselines: main's hand-tuned settings, which the tuner's pick has to beat. They keep
+main's style, with each knob's default a `#define` at the top of the file. The only code added to each is its entry,
+at the top of the file: what the tuner calls.
 
-| Prod kernel | Computes | Serves |
-| --- | --- | --- |
-| `product_8bit` | A linear layer's forward, output = input · weightᵀ + bias, and its input_grad, input_grad = output_grad · weight. | `qkv`, `attention_output`, `mlp_down` (forward); `qkv_input_grad`, `attention_output_input_grad`, `mlp_up_input_grad` (input_grad) |
-| `product_gelu_8bit` | The forward product with GELU applied to its output. | `mlp_up` |
-| `product_gelu_slope_8bit` | The input_grad product times GELU's slope, for a layer whose input came out of a GELU. | `mlp_down_input_grad` |
-| `weight_grad_8bit` | A linear layer's weight gradient, a product along the batch's rows. | the `_weight_grad` kernels |
+```cpp
+// ── the entry: what a program that tunes this kernel calls ──
+struct AttentionOutput8bitEntry {          // everything the entry function runs on
+    Tensor output_tensor;                  // {rows, out_features} bfloat16: written
+    Tensor bias_tensor;                    // {out_features} bfloat16
+    AttentionOutput8bitCopies copies_val;  // the input and the weight, rounded to 8 bits once
+    int block_rows_per_group_val = 1;      // launched knob
+    int blocks_val = 0;                    // launched knob
+    AttentionOutput8bitEntry(size_t rows_val, size_t out_features_val, size_t in_features_val);
+    AttentionOutput8bitEntry make_view(size_t rows_val, size_t out_features_val, size_t in_features_val) const;
+    bool set_launched_knob(const std::string& knob_name, int knob_value);
+};
+template <int ROW_GROUPS, int COLUMNS, int STAGES, int CLUSTER, int PRODUCER_REGISTERS, int IN_FLIGHT, int PROMOTION_STEPS>
+void attention_output_8bit_entry(const AttentionOutput8bitEntry& entry_val);
+```
 
-Each product rounds its bfloat16 inputs to FP8 E4M3 with one float scale per row, multiplies on the tensor cores
-(WGMMA), with tiles loaded by TMA into shared memory, and adds the sums in float registers. A producer warpgroup only
-loads tiles; one or two consumer warpgroups only multiply.
+The entry function does what nanochat's model's own call does, with every knob passed in: here it calls
+`attention_output_8bit_rounded_at`, the product on inputs already in 8 bits, as the model's are. Which kernel the
+tuner runs is data, in `kernels_build_config.json`:
+
+```json
+"attention_output_8bit_baseline": {
+  "file":     "target/attention_output_8bit_baseline.cuh",
+  "function": "attention_output_8bit_entry",
+  "entry":    "AttentionOutput8bitEntry",
+  "knobs": { ... }
+}
+```
+
+Only `attention_output_8bit_baseline.cuh` has its entry so far, so only it can be built; the other 14 get theirs
+next.
+
+Each kernel multiplies its two sides in FP8 E4M3, each side with one float scale, on the tensor cores (WGMMA), with
+tiles loaded by TMA into shared memory, and adds the sums in float registers. A producer warpgroup only loads tiles;
+one or two consumer warpgroups only multiply.
 
 `kernels_build_config.json` lists 15 kernels, one for each layer of the model the kernels train and each direction:
 
@@ -245,13 +275,27 @@ Each size knob lists 10 sizes, spread evenly in log2 between its smallest and it
 
 `build_kernel` reads the kernel's compiled knobs and their values, and:
 
-1. writes `kernel_copy.cu` into `build/<kernel>/`. This one file is the same for every kernel.
-2. runs one nvcc for each combination of compiled values, as many at once as the CPU has cores. Each passes the
-   kernel's run file in front of the copy file (`-include tuner/kernel_runs/qkv_run.cuh`) and each compiled knob
-   as a macro (`-DKNOB_ROW_GROUPS=2`), and compiles it into its own object file (`-c`), with nvcc's output in a log
+1. writes the kernel's copy file, `build/<kernel>/kernel_copy.cu`, which lists the kernel's compiled knobs' macros in
+   `kernels_build_config.json`'s order:
+
+   ```cpp
+   const bool is_added = add_kernel_copy<KNOB_ROW_GROUPS, KNOB_COLUMNS, KNOB_STAGES, KNOB_CLUSTER,
+                                         KNOB_PRODUCER_REGISTERS, KNOB_IN_FLIGHT, KNOB_PROMOTION_STEPS>();
+   ```
+
+2. writes the kernel's flags into `build/<kernel>/kernel_flags.txt`, from `kernels_build_config.json`:
+
+   ```text
+   -DKERNEL_FUNCTION=attention_output_8bit_entry -DKERNEL_ENTRY=AttentionOutput8bitEntry
+   -include target/attention_output_8bit_baseline.cuh -include tuner/kernel_runs/attention_output_8bit_baseline_run.cuh
+   ```
+
+3. runs one nvcc for each combination of compiled values, as many at once as the CPU has cores. Each reads the
+   kernel's flags (`--options-file build/attention_output_8bit_baseline/kernel_flags.txt`), passes each compiled knob as a macro
+   (`-DKNOB_ROW_GROUPS=2`), and compiles the copy file into its own object file (`-c`), with nvcc's output in a log
    beside it. Each object file adds its copy of the kernel to a table the tuning program looks settings up in.
-3. lists the object files that built in `objects.txt` and links them with `train_cost_model.cu` into
-   `build/<kernel>/<kernel>`.
+4. lists the object files that built in `objects.txt` and links them with `train_cost_model.cu`, with the same
+   kernel's flags, into `build/<kernel>/<kernel>`.
 
 A combination that fails to build is reported and left out of the link. Its log says why.
 
@@ -259,8 +303,8 @@ If only `train_cost_model.cu` changes, `make relink` links it again without buil
 
 ```sh
 nvcc -O3 -std=c++17 -gencode arch=compute_90a,code=sm_90a \
-  -include tuner/kernel_runs/qkv_run.cuh tools/train_cost_model.cu \
-  --options-file build/qkv/objects.txt -o build/qkv/qkv
+  --options-file build/qkv_8bit_baseline/kernel_flags.txt tools/train_cost_model.cu \
+  --options-file build/qkv_8bit_baseline/objects.txt -o build/qkv_8bit_baseline/qkv_8bit_baseline
 ```
 
 ### Timing a setting
@@ -384,7 +428,7 @@ The model is saved every 500 steps and once more at the end, to a folder kept th
 the main branch's `export_safetensors.py` writes nanochat's:
 
 ```text
-models/qkv/
+models/qkv_8bit_baseline/
 ├── model.safetensors   every parameter, by name, in bfloat16
 ├── config.json         the kernel, the knobs in token order, the model's sizes, how sizes are normalized, the step
 └── dictionary.json     the tokenizer: a copy of configs/dictionary.json
@@ -417,7 +461,7 @@ A weight is `{out, in}`, as `torch.nn.Linear` keeps it. For `qkv` that is 45 ten
 
 ```json
 {
-  "kernel": "qkv",
+  "kernel": "qkv_8bit_baseline",
   "step": 500,
   "knob_names": ["m", "n", "k", "block_rows_per_group", "blocks", "row_groups", "columns", "stages", "cluster",
                  "producer_registers", "in_flight", "promotion_steps"],
@@ -439,9 +483,9 @@ Loading it in Python:
 import json
 from safetensors.torch import load_file
 
-tensors = load_file("models/qkv/model.safetensors")   # {name: torch.Tensor}, bfloat16
-config = json.load(open("models/qkv/config.json"))
-dictionary = json.load(open("models/qkv/dictionary.json"))
+tensors = load_file("models/qkv_8bit_baseline/model.safetensors")   # {name: torch.Tensor}, bfloat16
+config = json.load(open("models/qkv_8bit_baseline/config.json"))
+dictionary = json.load(open("models/qkv_8bit_baseline/dictionary.json"))
 print(tensors["blocks.0.qkv.weight"].shape)           # torch.Size([384, 128])
 ```
 
@@ -456,7 +500,7 @@ saved weights into them.
 
 ```sh
 pip install -r python/requirements.txt
-python python/cost_model.py --model models/qkv --shape 16384 4736 832 --top 5
+python python/cost_model.py --model models/qkv_8bit_baseline --shape 16384 4736 832 --top 5
 ```
 
 ```text
@@ -472,7 +516,7 @@ It scores all 89,600 settings of a `qkv` shape in about 10 seconds on a CPU. Fro
 import sys; sys.path.insert(0, "python")
 from cost_model import CostModel
 
-cost_model = CostModel.load("models/qkv")                  # device="cuda" to run it on a GPU
+cost_model = CostModel.load("models/qkv_8bit_baseline")                  # device="cuda" to run it on a GPU
 best = cost_model.find_best_settings(m=16384, n=4736, k=832, top=3)
 for setting, percent in best:
     print(f"{percent:.1f}% of peak", setting)
@@ -503,7 +547,7 @@ pick is in `build/<kernel>/objects.txt` before using it.
 The program first prints its setup:
 
 ```text
-kernel   qkv | data set data/qkv.csv | 12 knobs
+kernel   qkv_8bit_baseline | data set data/qkv_8bit_baseline.csv | 12 knobs
 model    3 blocks | embedding_dim 128 | vocab_size 115 | 641284 parameters
 training 3853 steps x 256 settings = 986368 settings | 20 tokens a parameter | 13 tokens a setting
 lr       peak 1.00e-03 | min 0.00e+00 | 200 warmup steps, then a cosine to step 3853
@@ -518,7 +562,7 @@ Then three kinds of lines:
 ```text
 step    500 | loss 0.0084 | norm 0.1665 | lr 9.83e-04 | 3.03 ms | 84427 settings/s
 val      step    500 | val loss 0.0259 | peak: pick 28.9% best 28.9% median 13.9% | shape m 16384 n 4736 k 832
-saved    models/qkv after step 500
+saved    models/qkv_8bit_baseline after step 500
 ```
 
 | Line | Printed | Field | Meaning |
@@ -550,7 +594,7 @@ The constants of `config.h` most often changed:
 
 | Constant | Value | What it sets |
 | --- | --- | --- |
-| `built_kernel_name` | `"qkv"` | The kernel `write_data_set` and `build_kernel` work on. |
+| `built_kernel_name` | `"qkv_8bit_baseline"` | The kernel `write_data_set` and `build_kernel` work on. |
 | `data_set_settings` | 2,000,000 | Settings in the data set. |
 | `data_set_seed` | 4 | The data set's random order. |
 | `embedding_dim` | 128 | Numbers in each token's row; a whole number of 128-wide attention heads. |
@@ -590,7 +634,7 @@ ATFormer/
 │   ├── layer_norm.cuh, gelu_8bit.cuh, residual.cuh
 │   ├── summary_token.cuh, score_head.cuh, mse_loss.cuh
 │   └── adamw_8bit.cuh, grad_norm.cuh, attention_8bit.cuh, linear_8bit.cuh, gelu.cuh
-├── target/                        the language model's kernels, copied from nanochat's main branch
+├── target/                        the language model's kernels, the ones the tuner tunes
 │   └── <kernel>_8bit_baseline.cuh nanochat's 15 hand-tuned kernels, from its main branch
 ├── common/                        code both folders' kernels share
 │   ├── round_8bit.cuh             rounds bfloat16 to FP8 E4M3 with its scales
@@ -602,8 +646,7 @@ ATFormer/
 │   ├── config.h                   every constant the programs use
 │   ├── data_set.h                 picks and writes the data set's settings
 │   ├── timing.cuh                 times one launch, and a setting as the mean of its runs
-│   ├── shape_view.cuh             views of the largest inputs at a smaller shape
-│   ├── kernel_runs/               one run file for each kernel, and the run code they share
+│   ├── kernel_runs/               one run file for each kernel (attention_output_8bit_baseline_run.cuh)
 │   └── structures/                the tuner's structures, one file each; Error.h and Enums.h at the top
 │       ├── build/                 what the builder reads and makes (Knob, KernelBuildConfig, KernelObjectFile)
 │       ├── run/                   a setting, its inputs, how its run ended (KernelSetting, *KernelInput)
@@ -630,18 +673,20 @@ ATFormer/
 
 ## Adding a kernel
 
-1. **The kernel.** Write it in `kernels/gemm/`, with each compiled knob as a template parameter and each launched
-   knob as an argument. If an existing GEMM kernel already does the work at other sizes, reuse it.
-2. **Its run code.** If it runs differently from every existing kernel, add `tuner/kernel_runs/<gemm>_run.cuh`
-   and its input structure in `tuner/structures/`. It gives `KernelInput`, `init_kernel_input` (makes the inputs
-   once, at the largest shape), `run_kernel_once` (runs one setting once and returns its milliseconds) and the
-   `KERNEL_COMPILED_KNOBS` list. See `product_8bit_run.cuh`.
-3. **Its run file.** Add `tuner/kernel_runs/<kernel>_run.cuh`, which includes the run code and names the kernel:
-   `constexpr const char* kernel_name = "<kernel>";`. See `qkv_run.cuh`.
-4. **Its configs.** Add the kernel and its knobs to `configs/kernels_build_config.json`, their values to
+1. **The kernel.** Put it in `target/`, and add its entry at the top of the file: the entry structure (made at a
+   size, with `make_view` for a smaller one) and the entry function, which takes each compiled knob as a template
+   parameter and each launched knob as an argument and does what the model's call does. See
+   `attention_output_8bit_baseline.cuh`.
+2. **Its run file.** Copy `tuner/kernel_runs/attention_output_8bit_baseline_run.cuh` to
+   `tuner/kernel_runs/<kernel>_run.cuh`: the builder finds it by the kernel's name. Change only its first part,
+   "particular to this kernel": what its input holds, how its entry is made (`init_kernel_input`), which knobs are
+   its sizes (`set_kernel_size`) and how its entry is viewed at a setting's sizes (`make_kernel_entry_view`). The
+   second part, "the same in every run file", stays as it is.
+3. **Its configs.** Add the kernel to `configs/kernels_build_config.json` with its `file`, `function`, `entry` and
+   knobs, their values to
    `configs/data_set_config.json`, and a token id for the kernel and for each new knob value to
    `configs/dictionary.json`. `make test` says which values still have no token id.
-5. **Build and run.** Set `built_kernel_name` in `config.h` and follow [Quick start](#quick-start).
+4. **Build and run.** Set `built_kernel_name` in `config.h` and follow [Quick start](#quick-start).
 
 ## Troubleshooting
 

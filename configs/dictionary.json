@@ -1,5 +1,5 @@
 {
-  "kernel": {"qkv": 1, "attention_output": 2, "mlp_up": 3, "mlp_down": 4, "head": 5, "qkv_input_grad": 6, "attention_output_input_grad": 7, "mlp_up_input_grad": 8, "mlp_down_input_grad": 9, "head_input_grad": 10, "qkv_weight_grad": 11, "attention_output_weight_grad": 12, "mlp_up_weight_grad": 13, "mlp_down_weight_grad": 14, "head_weight_grad": 15},
+  "kernel": {"qkv_8bit_baseline": 1, "attention_output_8bit_baseline": 2, "mlp_up_8bit_baseline": 3, "mlp_down_8bit_baseline": 4, "head_8bit_baseline": 5, "qkv_input_grad_8bit_baseline": 6, "attention_output_input_grad_8bit_baseline": 7, "mlp_up_input_grad_8bit_baseline": 8, "mlp_down_input_grad_8bit_baseline": 9, "head_input_grad_8bit_baseline": 10, "qkv_weight_grad_8bit_baseline": 11, "attention_output_weight_grad_8bit_baseline": 12, "mlp_up_weight_grad_8bit_baseline": 13, "mlp_down_weight_grad_8bit_baseline": 14, "head_weight_grad_8bit_baseline": 15},
   "knobs": {
     "m":                            16,
     "n":                            17,

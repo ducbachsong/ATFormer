@@ -22,18 +22,20 @@ constexpr const char* default_dictionary_path = "configs/dictionary.json";
 constexpr const char* default_data_set_folder = "data";
 // Where the build writes each kernel's object files, logs and program, one folder for each kernel inside.
 constexpr const char* default_build_folder = "build";
-// The name of the copy file the build writes into the build folder, the same for every kernel.
+// The name of the copy file the build writes into the kernel's folder: it adds one built copy of the kernel.
 constexpr const char* copy_source_file_name = "kernel_copy.cu";
 // The file with the main of the program that tunes the kernel.
 constexpr const char* tune_main_path = "tools/train_cost_model.cu";
-// Where each kernel's run file is, and the end of its name after the kernel's name: qkv_run.cuh.
+// Where the run files are, and the end of a run file's name after the kernel's name:
+// attention_output_8bit_baseline_run.cuh. The build puts the kernel's run file in front of the copy file and of the
+// tuning program.
 constexpr const char* kernel_runs_folder = "tuner/kernel_runs";
 constexpr const char* run_file_suffix = "_run.cuh";
 
 // ---- The kernel to build ----
 
 // The kernel to build, as kernels_build_config.json names it.
-constexpr const char* built_kernel_name = "qkv";
+constexpr const char* built_kernel_name = "attention_output_8bit_baseline";
 
 // ---- The build ----
 
@@ -52,13 +54,17 @@ constexpr const char* define_flag = "-D";
 constexpr const char* output_flag = "-o";
 // Compile only, into an object file: the copy has no main of its own.
 constexpr const char* compile_only_flag = "-c";
-// nvcc reads more of its command from this file: the link names the object files there, too many for one command.
+// nvcc reads more of its command from this file: the kernel's flags, and the link's object files, too many for one
+// command.
 constexpr const char* options_file_flag = "--options-file";
-// nvcc reads this file in front of the source: the copy file is the same for every kernel, and the kernel's run file
-// put in front of it says which kernel it is.
+// nvcc reads this file in front of the source: the kernel's file and its run file put in front of the copy file.
 constexpr const char* pre_include_flag = "-include";
 // The start of the macro each compiled knob is passed as.
 constexpr const char* knob_macro_prefix = "KNOB_";
+// The macros that pass the run file the names kernels_build_config.json gives: the kernel's entry function, which it
+// times, and the entry structure that function runs on.
+constexpr const char* kernel_function_macro = "KERNEL_FUNCTION";
+constexpr const char* kernel_entry_macro = "KERNEL_ENTRY";
 constexpr const char* object_extension = ".o";
 // Each copy's log beside its object file: everything nvcc prints while building it, such as why a build failed.
 constexpr const char* log_extension = ".log";
@@ -67,6 +73,8 @@ constexpr const char* output_redirect = ">";
 constexpr const char* errors_to_output_redirect = "2>&1";
 // The file in the kernel's folder that lists its object files for the link.
 constexpr const char* object_list_file_name = "objects.txt";
+// The file in the kernel's folder that holds the flags that say which kernel it is, for every build and the link.
+constexpr const char* kernel_flags_file_name = "kernel_flags.txt";
 
 // ---- The data set ----
 
@@ -210,6 +218,11 @@ constexpr double fp8_operations_per_sm_per_clock = 8192.0;
 constexpr const char* knobs_key = "knobs";
 constexpr const char* run_type_key = "run_type";
 constexpr const char* values_key = "values";
+// The keys kernels_build_config.json uses for what a kernel runs: the kernel's file, its entry function, which the
+// tuner times, and the entry structure that function runs on.
+constexpr const char* file_key = "file";
+constexpr const char* function_key = "function";
+constexpr const char* entry_key = "entry";
 // The two words kernels_build_config.json writes for a knob's run_type.
 constexpr const char* compiled_text = "compiled";
 constexpr const char* launched_text = "launched";
@@ -222,17 +235,6 @@ constexpr const char* dictionary_categories_key = "categories";
 constexpr const char* m_knob_name = "m";
 constexpr const char* n_knob_name = "n";
 constexpr const char* k_knob_name = "k";
-// The other knobs' names, as kernels_build_config.json and the settings files write them.
-constexpr const char* row_groups_knob_name = "row_groups";
-constexpr const char* columns_knob_name = "columns";
-constexpr const char* stages_knob_name = "stages";
-constexpr const char* cluster_knob_name = "cluster";
-constexpr const char* producer_registers_knob_name = "producer_registers";
-constexpr const char* in_flight_knob_name = "in_flight";
-constexpr const char* pingpong_knob_name = "pingpong";
-constexpr const char* promotion_steps_knob_name = "promotion_steps";
-constexpr const char* block_rows_per_group_knob_name = "block_rows_per_group";
-constexpr const char* blocks_knob_name = "blocks";
 
 }  // namespace tuner
 

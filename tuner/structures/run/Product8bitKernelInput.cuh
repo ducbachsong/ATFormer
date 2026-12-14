@@ -1,34 +1,25 @@
-// Product8bitKernelInput.cuh: what a linear layer's forward product runs on: its sizes, its matrices and its knobs.
+// Product8bitKernelInput.cuh: what an 8-bit product runs on: its sizes, its kernel's entry and its compiled knobs.
 #ifndef TUNER_STRUCTURES_RUN_PRODUCT_8BIT_KERNEL_INPUT_CUH
 #define TUNER_STRUCTURES_RUN_PRODUCT_8BIT_KERNEL_INPUT_CUH
 
 #include <cstddef>
-
-#include "../../../common/tensor.cuh"
-#include "../../../structures/Product8bitCopies.cuh"
+#include <string>
+#include <vector>
 
 namespace tuner {
 
-/// What product_8bit's forward runs on, output = input · weightᵀ + bias: its sizes, its matrices and its knobs.
+/// What an 8-bit product runs on: its sizes, its kernel's entry and its compiled knobs. Entry is the kernel's own entry
+/// structure, which kernels_build_config.json names: it holds the kernel's tensors, made once at the largest sizes, and
+/// its launched knobs.
+template <typename Entry>
 class Product8bitKernelInput {
  private:
   std::size_t m_ = 0;  // The output's rows in this run; the tensors were made at the largest m of any run.
   std::size_t n_ = 0;  // The output's columns in this run; the tensors were made at the largest n.
   std::size_t k_ = 0;  // The length of each sum in this run; the tensors were made at the largest k.
-  Tensor input_;  // {m, k} bfloat16.
-  Tensor weight_;  // {n, k} bfloat16.
-  Tensor bias_;  // {n} bfloat16.
-  Tensor output_;  // {m, n} bfloat16: the kernel writes it.
-  Product8bitCopies copies_;  // The product's two sides in 8 bits: rounded into once, then read by every run.
-  int row_groups_ = 0;  // Compiled knob: consumer warpgroups a block, 64 rows each.
-  int columns_ = 0;  // Compiled knob: a tile's columns, the tensor-core instruction's width.
-  int stages_ = 0;  // Compiled knob: sets of tiles in shared memory.
-  int cluster_ = 0;  // Compiled knob: blocks a cluster, sharing each right tile.
-  int producer_registers_ = 0;  // Compiled knob: the producer's registers a thread.
-  int in_flight_ = 0;  // Compiled knob: steps of tensor-core work left running while the threads go on.
-  int promotion_steps_ = 0;  // Compiled knob: steps the tensor cores add up before the sum moves into float registers.
-  int block_rows_per_group_ = 0;  // Launched knob: rows of tiles a group of blocks runs down before the next column.
-  int blocks_ = 0;  // Launched knob: how many blocks to launch.
+  Entry entry_;  // The kernel's tensors at the largest sizes, made once, and its launched knobs.
+  std::vector<std::string> compiled_knob_names_;  // The compiled knobs' names, in kernels_build_config.json's order.
+  std::vector<int> compiled_values_;  // This run's value of each compiled knob, in the same order: it picks the copy.
 
  public:
   std::size_t get_m() const { return m_; }
@@ -37,34 +28,14 @@ class Product8bitKernelInput {
   void set_n(std::size_t n) { n_ = n; }
   std::size_t get_k() const { return k_; }
   void set_k(std::size_t k) { k_ = k; }
-  const Tensor& get_input() const { return input_; }
-  void set_input(const Tensor& input) { input_ = input; }
-  const Tensor& get_weight() const { return weight_; }
-  void set_weight(const Tensor& weight) { weight_ = weight; }
-  const Tensor& get_bias() const { return bias_; }
-  void set_bias(const Tensor& bias) { bias_ = bias; }
-  const Tensor& get_output() const { return output_; }
-  void set_output(const Tensor& output) { output_ = output; }
-  const Product8bitCopies& get_copies() const { return copies_; }
-  void set_copies(const Product8bitCopies& copies) { copies_ = copies; }
-  int get_row_groups() const { return row_groups_; }
-  void set_row_groups(int row_groups) { row_groups_ = row_groups; }
-  int get_columns() const { return columns_; }
-  void set_columns(int columns) { columns_ = columns; }
-  int get_stages() const { return stages_; }
-  void set_stages(int stages) { stages_ = stages; }
-  int get_cluster() const { return cluster_; }
-  void set_cluster(int cluster) { cluster_ = cluster; }
-  int get_producer_registers() const { return producer_registers_; }
-  void set_producer_registers(int producer_registers) { producer_registers_ = producer_registers; }
-  int get_in_flight() const { return in_flight_; }
-  void set_in_flight(int in_flight) { in_flight_ = in_flight; }
-  int get_promotion_steps() const { return promotion_steps_; }
-  void set_promotion_steps(int promotion_steps) { promotion_steps_ = promotion_steps; }
-  int get_block_rows_per_group() const { return block_rows_per_group_; }
-  void set_block_rows_per_group(int block_rows_per_group) { block_rows_per_group_ = block_rows_per_group; }
-  int get_blocks() const { return blocks_; }
-  void set_blocks(int blocks) { blocks_ = blocks; }
+  const Entry& get_entry() const { return entry_; }
+  void set_entry(const Entry& entry) { entry_ = entry; }
+  const std::vector<std::string>& get_compiled_knob_names() const { return compiled_knob_names_; }
+  void set_compiled_knob_names(const std::vector<std::string>& compiled_knob_names) { compiled_knob_names_ = compiled_knob_names; }
+  const std::vector<int>& get_compiled_values() const { return compiled_values_; }
+  void set_compiled_values(const std::vector<int>& compiled_values) { compiled_values_ = compiled_values; }
+  int get_compiled_value(std::size_t knob_index) const { return compiled_values_[knob_index]; }
+  void set_compiled_value(std::size_t knob_index, int compiled_value) { compiled_values_[knob_index] = compiled_value; }
 };
 
 }  // namespace tuner

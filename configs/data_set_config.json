@@ -1,5 +1,5 @@
 {
-  "qkv": {
+  "qkv_8bit_baseline": {
     "knobs": {
       "m":                    {"values": [16384]},
       "n":                    {"values": [1536, 1920, 2688, 3072, 4224, 5376, 6912, 9216, 12288, 15360]},
@@ -15,7 +15,7 @@
       "promotion_steps":      {"values": [0, 1, 2, 4, 8]}
     }
   },
-  "attention_output": {
+  "attention_output_8bit_baseline": {
     "knobs": {
       "m":                    {"values": [16384]},
       "n":                    {"values": [512, 640, 896, 1024, 1408, 1792, 2304, 3072, 4096, 5120]},
@@ -31,7 +31,7 @@
       "promotion_steps":      {"values": [0, 1, 2, 4, 8]}
     }
   },
-  "mlp_up": {
+  "mlp_up_8bit_baseline": {
     "knobs": {
       "m":                    {"values": [16384]},
       "n":                    {"values": [2048, 2560, 3584, 4096, 5632, 7168, 9216, 12288, 16384, 20480]},
@@ -48,7 +48,7 @@
       "promotion_steps":      {"values": [0, 1, 2, 4, 8]}
     }
   },
-  "mlp_down": {
+  "mlp_down_8bit_baseline": {
     "knobs": {
       "m":                    {"values": [16384]},
       "n":                    {"values": [512, 640, 896, 1024, 1408, 1792, 2304, 3072, 4096, 5120]},
@@ -64,7 +64,7 @@
       "promotion_steps":      {"values": [0, 1, 2, 4, 8, 16, 32]}
     }
   },
-  "head": {
+  "head_8bit_baseline": {
     "knobs": {
       "m":                    {"values": [16384]},
       "n":                    {"values": [512, 640, 896, 1024, 1408, 1792, 2304, 3072, 4096, 5120]},
@@ -80,7 +80,7 @@
       "promotion_steps":      {"values": [0]}
     }
   },
-  "qkv_input_grad": {
+  "qkv_input_grad_8bit_baseline": {
     "knobs": {
       "m":                    {"values": [16384]},
       "n":                    {"values": [512, 640, 896, 1024, 1408, 1792, 2304, 3072, 4096, 5120]},
@@ -96,7 +96,7 @@
       "promotion_steps":      {"values": [0, 1, 2, 4, 8, 16, 32]}
     }
   },
-  "attention_output_input_grad": {
+  "attention_output_input_grad_8bit_baseline": {
     "knobs": {
       "m":                    {"values": [16384]},
       "n":                    {"values": [512, 640, 896, 1024, 1408, 1792, 2304, 3072, 4096, 5120]},
@@ -112,7 +112,7 @@
       "promotion_steps":      {"values": [0, 1, 2, 4, 8]}
     }
   },
-  "mlp_up_input_grad": {
+  "mlp_up_input_grad_8bit_baseline": {
     "knobs": {
       "m":                    {"values": [16384]},
       "n":                    {"values": [512, 640, 896, 1024, 1408, 1792, 2304, 3072, 4096, 5120]},
@@ -128,7 +128,7 @@
       "promotion_steps":      {"values": [0, 1, 2, 4, 8, 16, 32]}
     }
   },
-  "mlp_down_input_grad": {
+  "mlp_down_input_grad_8bit_baseline": {
     "knobs": {
       "m":                    {"values": [16384]},
       "n":                    {"values": [2048, 2560, 3584, 4096, 5632, 7168, 9216, 12288, 16384, 20480]},
@@ -144,7 +144,7 @@
       "promotion_steps":      {"values": [0, 1, 2, 4, 8]}
     }
   },
-  "head_input_grad": {
+  "head_input_grad_8bit_baseline": {
     "knobs": {
       "m":                    {"values": [16384]},
       "n":                    {"values": [512, 640, 896, 1024, 1408, 1792, 2304, 3072, 4096, 5120]},
@@ -160,7 +160,7 @@
       "promotion_steps":      {"values": [8]}
     }
   },
-  "qkv_weight_grad": {
+  "qkv_weight_grad_8bit_baseline": {
     "knobs": {
       "m":                            {"values": [1536, 1920, 2688, 3072, 4224, 5376, 6912, 9216, 12288, 15360]},
       "n":                            {"values": [512, 640, 896, 1024, 1408, 1792, 2304, 3072, 4096, 5120]},
@@ -180,7 +180,7 @@
       "staged_row_padding":           {"values": [16]}
     }
   },
-  "attention_output_weight_grad": {
+  "attention_output_weight_grad_8bit_baseline": {
     "knobs": {
       "m":                            {"values": [512, 640, 896, 1024, 1408, 1792, 2304, 3072, 4096, 5120]},
       "n":                            {"values": [512, 640, 896, 1024, 1408, 1792, 2304, 3072, 4096, 5120]},
@@ -200,7 +200,7 @@
       "staged_row_padding":           {"values": [8]}
     }
   },
-  "mlp_up_weight_grad": {
+  "mlp_up_weight_grad_8bit_baseline": {
     "knobs": {
       "m":                            {"values": [2048, 2560, 3584, 4096, 5632, 7168, 9216, 12288, 16384, 20480]},
       "n":                            {"values": [512, 640, 896, 1024, 1408, 1792, 2304, 3072, 4096, 5120]},
@@ -220,7 +220,7 @@
       "staged_row_padding":           {"values": [8]}
     }
   },
-  "mlp_down_weight_grad": {
+  "mlp_down_weight_grad_8bit_baseline": {
     "knobs": {
       "m":                            {"values": [512, 640, 896, 1024, 1408, 1792, 2304, 3072, 4096, 5120]},
       "n":                            {"values": [2048, 2560, 3584, 4096, 5632, 7168, 9216, 12288, 16384, 20480]},
@@ -240,7 +240,7 @@
       "staged_row_padding":           {"values": [4]}
     }
   },
-  "head_weight_grad": {
+  "head_weight_grad_8bit_baseline": {
     "knobs": {
       "m":                            {"values": [512, 640, 896, 1024, 1408, 1792, 2304, 3072, 4096, 5120]},
       "n":                            {"values": [512, 640, 896, 1024, 1408, 1792, 2304, 3072, 4096, 5120]},

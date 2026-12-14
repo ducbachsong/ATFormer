@@ -35,6 +35,19 @@ class CompiledKnob : public Knob {
     return compiled_knobs;
   }
 
+  /// Returns the names of the kernel's compiled knobs, in kernels_build_config.json's order.
+  ///
+  ///   kernel_build_config   the kernel, for its knobs
+  static std::vector<std::string> get_compiled_knob_names(const KernelBuildConfig& kernel_build_config) {
+    const std::vector<CompiledKnob> compiled_knobs = get_compiled_knobs(kernel_build_config);
+    std::vector<std::string> compiled_knob_names;
+    for (const CompiledKnob& compiled_knob : compiled_knobs) {
+      const std::string& knob_name = compiled_knob.get_name();
+      compiled_knob_names.push_back(knob_name);
+    }
+    return compiled_knob_names;
+  }
+
   /// Returns every combination of the compiled knobs' values, one value for each knob in their order: one build each.
   ///
   ///   compiled_knobs   the kernel's compiled knobs, as get_compiled_knobs gives them

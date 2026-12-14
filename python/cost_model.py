@@ -5,12 +5,12 @@ the fastest setting for a shape without timing any of them.
 The training runs on the project's own CUDA kernels because its speed matters; using a trained model does not, so this
 file builds the same model from PyTorch's own layers and loads the saved weights into them.
 
-    python python/cost_model.py --model models/qkv --shape 16384 4736 832 --top 10
+    python python/cost_model.py --model models/qkv_8bit_baseline --shape 16384 4736 832 --top 10
 
 From Python:
 
     from cost_model import CostModel
-    cost_model = CostModel.load("models/qkv")
+    cost_model = CostModel.load("models/qkv_8bit_baseline")
     best = cost_model.find_best_settings(m=16384, n=4736, k=832, top=5)    # [(setting, predicted % of peak), ...]
 
 The model is a pre-norm transformer encoder (nn.TransformerEncoderLayer with norm_first) with no mask, since a
@@ -195,7 +195,7 @@ class CostModel(nn.Module):
 def main():
     """Prints the settings the model predicts fastest for one shape."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--model", required=True, help="the model's folder, such as models/qkv")
+    parser.add_argument("--model", required=True, help="the model's folder, such as models/qkv_8bit_baseline")
     parser.add_argument("--shape", required=True, type=int, nargs=3, metavar=("M", "N", "K"))
     parser.add_argument("--top", type=int, default=10, help="how many settings to print")
     parser.add_argument("--data-set-config", default=DEFAULT_DATA_SET_CONFIG_PATH)

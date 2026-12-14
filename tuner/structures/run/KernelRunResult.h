@@ -33,7 +33,7 @@ class KernelRunResult {
   ///   kernel_setting   the setting to time
   template <typename Input>
   static KernelRunResult time_kernel_setting(Input& kernel_input, const std::vector<std::string>& knob_names, const KernelSetting& kernel_setting) {
-    // A template, so set_kernel_setting and run_kernel_several_times come from whichever run file the program includes.
+    // A template, so set_kernel_setting and run_kernel_several_times come from the run file the program includes.
     const std::vector<int>& knob_values = kernel_setting.get_knob_values();
     set_kernel_setting(kernel_input, knob_names, knob_values);
     KernelRunResult kernel_run_result = run_kernel_several_times(kernel_input);

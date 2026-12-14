@@ -1,6 +1,7 @@
 // KernelBuildConfig.h: one kernel as kernels_build_config.json and data_set_config.json describe it, with its knobs,
-// and the reading of those files. kernels_build_config.json says which knobs a kernel has and whether each is compiled
-// or launched; data_set_config.json gives each knob's values.
+// and the reading of those files. kernels_build_config.json says what the kernel runs (its file, the function the
+// tuner times, and the entry structure it runs on), which knobs it has and whether each is compiled or launched;
+// data_set_config.json gives each knob's values.
 //
 // A kernel multiplies an m x k matrix by a k x n one. Its sizes m, n and k are knobs too, launched ones, each with the
 // real sizes to try.
@@ -22,21 +23,30 @@
 
 namespace tuner {
 
-/// One kernel as kernels_build_config.json and data_set_config.json describe it: its name and its knobs.
+/// One kernel as kernels_build_config.json and data_set_config.json describe it: its name, what it runs and its knobs.
 class KernelBuildConfig {
  private:
   std::string name_;  // The kernel's name.
+  std::string file_;  // The kernel's file, from the repository's root.
+  std::string function_;  // The kernel's entry function, which the tuner times, with the compiled knobs as its template.
+  std::string entry_;  // The entry structure the function runs on, made once with the kernel's inputs.
   std::vector<Knob> knobs_;  // Its knobs, in kernels_build_config.json's order.
 
  public:
   const std::string& get_name() const { return name_; }
   void set_name(const std::string& name) { name_ = name; }
+  const std::string& get_file() const { return file_; }
+  void set_file(const std::string& file) { file_ = file; }
+  const std::string& get_function() const { return function_; }
+  void set_function(const std::string& function) { function_ = function; }
+  const std::string& get_entry() const { return entry_; }
+  void set_entry(const std::string& entry) { entry_ = entry; }
   const std::vector<Knob>& get_knobs() const { return knobs_; }
   void set_knobs(const std::vector<Knob>& knobs) { knobs_ = knobs; }
 
   /// Returns the kernel with this name from kernels_build_config.json and data_set_config.json.
   ///
-  ///   name                   the kernel's name, such as "qkv"
+  ///   name                   the kernel's name, such as "qkv_8bit_baseline"
   ///   path                   the kernels_build_config.json to read; default_kernels_build_config_path when not given
   ///   data_set_config_path   the data_set_config.json to read; default_data_set_config_path when not given
   static KernelBuildConfig read_kernel_build_config(const std::string& name, const std::string& path = default_kernels_build_config_path, const std::string& data_set_config_path = default_data_set_config_path) {
@@ -57,7 +67,7 @@ class KernelBuildConfig {
     const nlohmann::ordered_json data_set_document = read_json_file(data_set_config_path);
 
     std::vector<KernelBuildConfig> kernel_build_configs;
-    // Each kernel in the file is a key, its name, and a value, its knobs.
+    // Each kernel in the file is a key, its name, and a value: what it runs and its knobs.
     const auto kernel_entries = document.items();
     for (const auto& kernel_entry : kernel_entries) {
       const std::string kernel_name = kernel_entry.key();
@@ -66,9 +76,15 @@ class KernelBuildConfig {
       if (!has_data_set_kernel) throw Error(error_message::not_found, kernel_name, data_set_config_path);
       const nlohmann::ordered_json& data_set_kernel_json = data_set_document.at(kernel_name);
 
+      const std::string file = read_text(kernel_json, file_key);
+      const std::string function = read_text(kernel_json, function_key);
+      const std::string entry = read_text(kernel_json, entry_key);
       const std::vector<Knob> knobs = read_knobs(kernel_json, data_set_kernel_json);
       KernelBuildConfig kernel_build_config;
       kernel_build_config.set_name(kernel_name);
+      kernel_build_config.set_file(file);
+      kernel_build_config.set_function(function);
+      kernel_build_config.set_entry(entry);
       kernel_build_config.set_knobs(knobs);
       kernel_build_configs.push_back(kernel_build_config);
     }
@@ -84,6 +100,15 @@ class KernelBuildConfig {
     if (!file) throw Error(error_message::cannot_open, path);
     // ordered_json keeps the kernels and their knobs in the file's order; plain json would sort them by name.
     return nlohmann::ordered_json::parse(file);
+  }
+
+  /// Returns the text a JSON object holds under a key.
+  ///
+  ///   json   the object to read
+  ///   key    the key whose text to return
+  static std::string read_text(const nlohmann::ordered_json& json, const char* key) {
+    const nlohmann::ordered_json& text_json = json.at(key);
+    return text_json.get<std::string>();
   }
 
   /// Returns a kernel's knobs in kernels_build_config.json's order, each with its run type from

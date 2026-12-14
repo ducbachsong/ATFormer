@@ -1,5 +1,5 @@
-// timing.cuh: how every run file times its kernel: one launch timed on the GPU, and a setting timed as the
-// mean of several runs. Both are templates, so they work with whichever run file's inputs and launch they are given.
+// timing.cuh: how a run file times its kernel: one launch timed on the GPU, and a setting timed as the mean of
+// several runs. Both are templates, so they work with whatever inputs and launch they are given.
 #ifndef TUNER_TIMING_CUH
 #define TUNER_TIMING_CUH
 

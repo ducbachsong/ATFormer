@@ -18,58 +18,70 @@ when they are next rewritten.
 - The tuner's goal: given a shape (m, n, k), the model predicts the setting of the other knobs that runs fastest
   for it. Settings are compared only within one shape; the fastest setting over all shapes means nothing.
 - The repository's root holds folders by role, as the Pitchfork layout and CUTLASS do, never one named for the language:
-  `kernels/` the cost model's layers and, in `kernels/gemm/`, the products the tuner tunes; `target/` nanochat main's
-  kernels, the language model's products, copied as main wrote them; `common/` the code they share (`tensor.cuh`,
-  `cuda_common.h`, `round_8bit.cuh`); `structures/` the kernels' structures; `tuner/` the tuner's headers; `tools/` the
-  programs, each one file with a `main`, named for what it does (`train_cost_model.cu`); `tests/` the checks `make test`
-  runs; `python/` the code that loads and uses a saved model (`cost_model.py`); `configs/` the JSON files;
-  `third_party/` code not written here (`json.hpp`, nlohmann/json). What the programs write goes in `data/` (the data
-  sets), `models/` (each trained model a folder: `model.safetensors`, `config.json` and `dictionary.json`, as Hugging
-  Face keeps a model) and `build/`, at the root, which git ignores. The `Makefile` runs every step.
+  `kernels/` the cost model's own layers, which its training runs; `target/` the kernels the tuner tunes, the language
+  model's products; `common/` the code both share (`tensor.cuh`, `cuda_common.h`, `round_8bit.cuh`); `structures/` the
+  kernels' structures; `tuner/` the tuner's headers; `tools/` the programs, each one file with a `main`, named for what
+  it does (`train_cost_model.cu`); `tests/` the checks `make test` runs; `python/` the code that loads and uses a saved
+  model (`cost_model.py`); `configs/` the JSON files; `third_party/` code not written here (`json.hpp`, nlohmann/json).
+  What the programs write goes in `data/` (the data sets), `models/` (each trained model a folder: `model.safetensors`,
+  `config.json` and `dictionary.json`, as Hugging Face keeps a model) and `build/`, at the root, which git ignores. The
+  `Makefile` runs every step.
 - A name is spelled one way everywhere: `data_set`, never `dataset` or `data-set`.
 - On this branch the kernels serve the tuner's model: when the model needs a kernel to work differently, change the
   kernel's own code, rather than adding a copy, a wrapper or a workaround beside it.
 - A structure a kernel uses lives in `structures/`, one file each, named for it, not inside the kernel's file:
   the kernels in `kernels/` and in `kernels/gemm/` alike.
-- The kernels in `target/` and the tuner's own kernels never share a name: a kernel copied from nanochat's main branch
-  ends in `_baseline` (`qkv_8bit_baseline.cuh`).
-- Kernel code is written once. Uses that differ only in their sizes or their default knobs share one kernel file, named
-  for what it works out (`product_8bit`, `weight_grad_8bit`), and structures with the same fields are one structure
-  (`Product8bitCopies`). Each use stays an entry of its own in `kernels_build_config.json`, with its own run file. The
-  kernels in `target/` are not rewritten: they are main's kernels as main wrote them, one file each with its own
-  structures, because the tuner tunes what nanochat's model runs.
+- The kernels in `target/` and the tuner's own kernels never share a name. A kernel copied from nanochat's main branch
+  ends in `_baseline` (`qkv_8bit_baseline.cuh`), and the configs, `dictionary.json`, `built_kernel_name`, the data set
+  and the saved model all call it by that file's name.
+- Kernel code written here is written once: uses that differ only in their sizes or their default knobs share one
+  kernel file, named for what it works out, and structures with the same fields are one structure. The kernels in
+  `target/` are not rewritten: they are main's kernels as main wrote them, one file each with its own structures,
+  because the tuner tunes what nanochat's model runs. The tuner times them only through the entry at the top of each
+  file, never through a rewrite or a copy of its own.
 - A kernel can be tuned only if its file has an entry: a section at the top of the file, right after its includes
   (`attention_output_8bit_baseline.cuh`), with an entry structure and an entry function, named for the kernel
   (`AttentionOutput8bitEntry`, `attention_output_8bit_entry`). The entry structure is the one object that holds
   everything the function needs: its tensors and its launched knobs. It is made at a size (it makes random inputs and
   does, once, what must come before the timed call), gives a view of itself at a smaller size (`make_view`) without
-  making anything, and sets each launched knob by its name in `kernels_build_config.json` (`set_launched_knob`), so the
-  run file never needs to know which launched knobs a kernel has. The entry function takes the compiled knobs as its
-  template and the entry structure as its only argument, and does what nanochat's model's own call does, calling the
-  kernel's own functions (`attention_output_8bit_rounded_at`). A function that runs at fixed `#define` values
+  making anything, and sets each launched knob by its name in `kernels_build_config.json` (`set_launched_knob`), so
+  the run file never needs to know which launched knobs a kernel has. The entry function takes the compiled knobs as
+  its template and the entry structure as its only argument, and does what nanochat's model's own call does, calling
+  the kernel's own functions (`attention_output_8bit_rounded_at`). A function that runs at fixed `#define` values
   (`attention_output_8bit`) is not an entry. The entry is the only code added to a target kernel's file, and the
-  kernel's own code is left as it is.
+  kernel's own code is left as it is. `kernels_build_config.json` names the entry (`function`, `entry`), and the tuner
+  calls nothing else of the kernel's.
 - A kernel file that only one other kernel file includes is folded into that file, in a section of its own, and
   deleted (`wgmma_matmul_8bit.cuh` lives inside `linear_8bit.cuh`).
 - Inside `tuner/`: `config.h`, the headers that serve the programs, each named for what it works on (`data_set.h`,
-  `timing.cuh`, `shape_view.cuh`), `structures/` the structures, grouped by the part of the tuner that uses them
-  (`build/`, `run/`, `cost_model/`, `train/`; `Error.h` and `Enums.h`, which every part uses, at its top) and
-  `kernel_runs/` each kernel's run file. No folder is named for a vague kind (`helpers/`, `utils/`, `lib/`). Data files
-  never sit beside code.
-- Facts about the kernels live in data, not in code, and in two files. `configs/kernels_build_config.json`
-  holds only each kernel's knobs and each knob's `run_type` (`compiled` or `launched`).
-  `configs/data_set_config.json` holds each knob's `values`: the builder builds every combination of the
-  compiled knobs' values from it, and `data_set.h` writes the data set from it.
-  Code reads them from there and never writes the same fact again.
-- What is particular to one kernel (its inputs, how to make them, its steps) lives in its own run file,
-  `tuner/kernel_runs/<kernel>_run.cuh`. Every run file gives the same names (`kernel_name`, `KernelInput`,
-  `init_kernel_input`, `run_kernel_once`). There is one copy file for every kernel, `kernel_copy.cu`, which the builder
-  writes into the build folder; it includes no run file itself. Each build puts the kernel's run file in front of it
-  (`nvcc -include`) and builds it once for each combination of the compiled knobs, each into an object file
-  (`nvcc -c`) that adds its copy to the run file's table. The tuning program, `train_cost_model.cu`, gets the run file
-  put in front of it the same way, so it names no kernel itself.
-- Kernels that run the same GEMM kernel the same way share its run code (`product_8bit_run.cuh`); each one's own run
-  file only gives its `kernel_name` and includes that code.
+  `timing.cuh`), `structures/` the structures, grouped by the part of the tuner that uses them (`build/`, `run/`,
+  `cost_model/`, `train/`; `Error.h` and `Enums.h`, which every part uses, at its top) and `kernel_runs/` the run
+  files, one for each kernel (`attention_output_8bit_baseline_run.cuh`). No folder is named for a vague kind
+  (`helpers/`, `utils/`, `lib/`). Data files never sit beside code.
+- Facts about the kernels live in data, not in code, and in two files. `configs/kernels_build_config.json` holds what
+  each kernel runs and its knobs: its `file`, its entry `function`, which the tuner times, its `entry` structure, and
+  each knob's `run_type` (`compiled` or `launched`). `configs/data_set_config.json` holds each knob's `values`: the
+  builder builds every combination of the compiled knobs' values from it, and `data_set.h` writes the data set from
+  it. Code reads them from there and never writes the same fact again: no code names a kernel, its functions or its
+  knobs.
+- Each kernel has a run file of its own, because each kernel's inputs differ: `tuner/kernel_runs/<kernel>_run.cuh`,
+  named for the kernel (`attention_output_8bit_baseline_run.cuh`), which the builder finds by the kernel's name, so
+  `kernels_build_config.json` needs no field for it. A kernel can be built only once its run file is written. A run
+  file has two parts, each marked by a heading. The first is particular to the kernel: what its input holds
+  (`KernelEntry`, `KernelInput`), how its entry is made (`init_kernel_input`), which knobs are its sizes
+  (`set_kernel_size`) and how its entry is viewed at a setting's sizes (`make_kernel_entry_view`). The second is the
+  same in every run file, letter for letter: it loads a setting's knobs (`set_kernel_setting`), hands each launched
+  knob to the entry by its name, finds the copy built for the compiled knobs, which it holds as one list of values in
+  `kernels_build_config.json`'s order, and times it (`run_kernel_once`, `add_kernel_copy`). A new kernel's run file
+  starts as a copy of another's, with only the first part changed. The builder writes the kernel's flags into
+  `build/<kernel>/kernel_flags.txt`, all from `kernels_build_config.json`: its file and its run file put in front of
+  the source (`-include`), and the names of its entry function and entry structure as macros
+  (`-DKERNEL_FUNCTION=attention_output_8bit_entry`, `-DKERNEL_ENTRY=AttentionOutput8bitEntry`). It writes the kernel's
+  copy file, `build/<kernel>/kernel_copy.cu`, which lists the kernel's compiled knobs' macros in that order
+  (`add_kernel_copy<KNOB_ROW_GROUPS, ...>`); each build reads the kernel's flags (`--options-file`) and builds it once
+  for each combination of the compiled knobs, each into an object file (`nvcc -c`) that adds its copy to the run
+  file's table. The tuning program, `train_cost_model.cu`, is linked with the same flags, so it names no kernel
+  itself.
 - No warmup data set, no rounds and no training set: `data_set.h` writes `data_set_settings` different
   combinations of the knobs' values, picked at random, and each training step times the data set's next rows until
   `batch_settings` of them have run, then trains the model one step on them, on a warmup and cosine learning-rate
@@ -108,14 +120,15 @@ when they are next rewritten.
 - A program is cut into phases, each a function named for its phase (`init_kernel_input`, then `run_kernel_once`, which
   runs the kernel once and returns how long it took on the GPU). `run()` calls them in order and prints; each phase
   returns what it made as one struct (`KernelInput`), named for what it is to the next phase.
-- The init phase makes only the kernel's plain inputs and the empty buffers it writes into (`output`, the 8-bit
-  `copies`): anything that takes GPU memory is made once there, never inside a run the timing counts. Everything that
-  is part of the kernel itself, such as rounding to 8 bits (`product_8bit_round`) as well as the product
-  (`product_8bit_rounded_at`), runs together in the run phase.
+- The init phase makes the kernel's entry, once, at the largest sizes: anything that takes GPU memory is made there,
+  never inside a run the timing counts. The run phase times exactly what nanochat's model calls on main, nothing more
+  and nothing less: where the model's inputs come in 8 bits (`attention_output_8bit_rounded`), the entry structure
+  rounds them once when it is made and the entry function times only the product; where the model's call also rounds
+  (`mlp_up_8bit_gelu_8bit`, which writes its output in 8 bits), the entry function does that rounding too.
 - Order inside a file: the constants, then a list of the functions' declarations, then the main function, then the
   helpers it calls, in the order of the list. In a program, `main` comes before the functions it calls.
 - No path, JSON key, JSON value or name written as a literal inside a function body: each is a `constexpr` constant at
-  the top of the file (`size_key`, `compiled_text`, `kernel_name`). JSON keys end in `_key` and JSON values in
+  the top of the file (`size_key`, `compiled_text`, `built_kernel_name`). JSON keys end in `_key` and JSON values in
   `_text`. Format strings for printing stay where they are used.
 - A value that could change (a version, a GPU architecture, a level) is a constant of its own, never buried in a
   longer string: `cpp_standard = "c++17"` and `gpu_architecture = "90a"`, and a function builds the flags from them.
@@ -219,7 +232,7 @@ when they are next rewritten.
   ```cpp
   /// Returns the kernel with this name from kernels_build_config.json.
   ///
-  ///   name   the kernel's name, such as "qkv"
+  ///   name   the kernel's name, such as "qkv_8bit_baseline"
   ///   path   the kernels_build_config.json to read; default_kernels_build_config_path when not given
   ```
 

@@ -1,5 +1,5 @@
 // data_set.h: writes a kernel's data set of settings from data_set_config.json to a CSV file, such as
-// data/qkv.csv: data_set_settings different combinations of its knobs' values, picked at random.
+// data/qkv_8bit_baseline.csv: data_set_settings different combinations of its knobs' values, picked at random.
 //
 // A setting is everything a run of the kernel is given except its matrices, which can be made from it: one value for
 // each knob, its sizes m, n and k among them, in kernels_build_config.json's order.

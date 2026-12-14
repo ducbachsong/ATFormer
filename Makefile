@@ -25,7 +25,7 @@ build: build/build_kernel
 	./build/build_kernel
 
 relink:
-	$(NVCC) $(NVCCFLAGS) -include tuner/kernel_runs/$(KERNEL)_run.cuh tools/train_cost_model.cu \
+	$(NVCC) $(NVCCFLAGS) --options-file build/$(KERNEL)/kernel_flags.txt tools/train_cost_model.cu \
 		--options-file build/$(KERNEL)/objects.txt -o $(PROGRAM)
 
 train:
