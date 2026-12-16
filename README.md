@@ -27,7 +27,7 @@ FP8, and AdamW keeps its moments in 8 bits.
   - [Kernels](#kernels)
   - [Knobs](#knobs)
   - [The data set](#the-data-set)
-  - [Building the copies the data set uses](#building-the-copies-the-data-set-uses)
+  - [Building the kernel's copies](#building-the-kernels-copies)
   - [Timing a setting](#timing-a-setting)
   - [Scores and the FP8 peak](#scores-and-the-fp8-peak)
   - [The cost model](#the-cost-model)
@@ -331,7 +331,7 @@ the model: 3,000 settings fill about 11 steps of 256.
 Each size knob lists 10 sizes, spread evenly in log2 between its smallest and its largest, all multiples of 64, so
 `qkv` has 100 shapes. [Diagram 2](docs/2_write_data_set_activity_diagram.svg) draws how the settings are picked.
 
-### Building the copies the data set uses
+### Building the kernel's copies
 
 `build_kernel` first prints the machine it builds on, since that decides how long the build takes: the CPU, its
 physical cores and its threads (as many copies build at once as it has threads), its memory, the free space on its
