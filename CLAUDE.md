@@ -60,9 +60,10 @@ when they are next rewritten.
   files, one for each kernel (`attention_output_8bit_baseline_run.cuh`). No folder is named for a vague kind
   (`helpers/`, `utils/`, `lib/`). Data files never sit beside code.
 - Facts about the kernels live in data, not in code, and in two files. `configs/kernels_build_config.json` holds what
-  each kernel runs and its knobs: its `file`, its entry `function`, which the tuner times, its `entry` structure, the
-  bytes of each value it reads and writes (`input_value_bytes`, `output_value_bytes`), and each knob's `run_type`
-  (`compiled` or `launched`). `configs/data_set_config.json` holds each knob's `values`:
+  each kernel runs and its knobs: its `file`, its entry `function`, which the tuner times, its `entry` structure, its
+  `main_kernel`, the GPU function that does its work, the bytes of each value it reads and writes
+  (`input_value_bytes`, `output_value_bytes`), and each knob's `run_type` (`compiled` or `launched`).
+  `configs/data_set_config.json` holds each knob's `values`:
   `data_set.h` writes the data set from it, each knob's value picked by its probability, a Gaussian over its values'
   places in its list. The builder builds one copy for every combination of the compiled knobs' values, or, with
   `build_mode` `data_set` in `config.h`, groups the data set's settings by their compiled knobs' values and builds one
@@ -101,7 +102,8 @@ when they are next rewritten.
   `make test` checks that each name in it has its token. A setting that crashes the profile worker leaves the settings
   of its session without a profile.
 - Each copy's log holds ptxas's report (`-Xptxas -v`), and `compile_log.h` reads the copy's registers, spills, stack
-  and static shared memory from it, for its main kernel function, the one with the most registers.
+  and static shared memory from it, for the function `main_kernel` names: the report also lists the small kernels the
+  shared headers hold, and a guess, such as the function with the most registers, can pick one of those.
 - No warmup data set, no rounds and no training set: `data_set.h` writes `data_set_settings` different combinations of
   the knobs' values, each knob's value picked at random by a Gaussian over its values' places in its list, centered on
   the list's middle with the places' own spread, from a new seed each run, and each training step times the data set's

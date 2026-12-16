@@ -384,10 +384,12 @@ constexpr const char* knobs_key = "knobs";
 constexpr const char* run_type_key = "run_type";
 constexpr const char* values_key = "values";
 // The keys kernels_build_config.json uses for what a kernel runs: the kernel's file, its entry function, which the
-// tuner times, and the entry structure that function runs on.
+// tuner times, the entry structure that function runs on, and the GPU function that does the kernel's work, whose
+// numbers are read from ptxas's report.
 constexpr const char* file_key = "file";
 constexpr const char* function_key = "function";
 constexpr const char* entry_key = "entry";
+constexpr const char* main_kernel_key = "main_kernel";
 // The two words kernels_build_config.json writes for a knob's run_type.
 constexpr const char* compiled_text = "compiled";
 constexpr const char* launched_text = "launched";

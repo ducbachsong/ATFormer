@@ -1,8 +1,9 @@
 {
   "qkv_8bit_baseline": {
-    "file":     "target/qkv_8bit_baseline.cuh",
-    "function": "qkv_8bit_entry",
-    "entry":    "Qkv8bitEntry",
+    "file":        "target/qkv_8bit_baseline.cuh",
+    "function":    "qkv_8bit_entry",
+    "entry":       "Qkv8bitEntry",
+    "main_kernel": "qkv_8bit_kernel",
     "input_value_bytes":  1,
     "output_value_bytes": 2,
     "knobs": {
@@ -21,9 +22,10 @@
     }
   },
   "attention_output_8bit_baseline": {
-    "file":     "target/attention_output_8bit_baseline.cuh",
-    "function": "attention_output_8bit_entry",
-    "entry":    "AttentionOutput8bitEntry",
+    "file":        "target/attention_output_8bit_baseline.cuh",
+    "function":    "attention_output_8bit_entry",
+    "entry":       "AttentionOutput8bitEntry",
+    "main_kernel": "attention_output_8bit_kernel",
     "input_value_bytes":  1,
     "output_value_bytes": 2,
     "knobs": {
@@ -42,9 +44,10 @@
     }
   },
   "mlp_up_8bit_baseline": {
-    "file":     "target/mlp_up_8bit_baseline.cuh",
-    "function": "mlp_up_8bit_entry",
-    "entry":    "MlpUp8bitEntry",
+    "file":        "target/mlp_up_8bit_baseline.cuh",
+    "function":    "mlp_up_8bit_entry",
+    "entry":       "MlpUp8bitEntry",
+    "main_kernel": "mlp_up_8bit_kernel",
     "input_value_bytes":  1,
     "output_value_bytes": 3,
     "knobs": {
@@ -64,9 +67,10 @@
     }
   },
   "mlp_down_8bit_baseline": {
-    "file":     "target/mlp_down_8bit_baseline.cuh",
-    "function": "mlp_down_8bit_entry",
-    "entry":    "MlpDown8bitEntry",
+    "file":        "target/mlp_down_8bit_baseline.cuh",
+    "function":    "mlp_down_8bit_entry",
+    "entry":       "MlpDown8bitEntry",
+    "main_kernel": "mlp_down_8bit_kernel",
     "input_value_bytes":  1,
     "output_value_bytes": 2,
     "knobs": {
@@ -85,9 +89,10 @@
     }
   },
   "head_8bit_baseline": {
-    "file":     "target/head_8bit_baseline.cuh",
-    "function": "head_8bit_entry",
-    "entry":    "Head8bitEntry",
+    "file":        "target/head_8bit_baseline.cuh",
+    "function":    "head_8bit_entry",
+    "entry":       "Head8bitEntry",
+    "main_kernel": "head_8bit_kernel",
     "input_value_bytes":  1,
     "output_value_bytes": 2,
     "knobs": {
@@ -106,9 +111,10 @@
     }
   },
   "qkv_input_grad_8bit_baseline": {
-    "file":     "target/qkv_input_grad_8bit_baseline.cuh",
-    "function": "qkv_input_grad_8bit_entry",
-    "entry":    "QkvInputGrad8bitEntry",
+    "file":        "target/qkv_input_grad_8bit_baseline.cuh",
+    "function":    "qkv_input_grad_8bit_entry",
+    "entry":       "QkvInputGrad8bitEntry",
+    "main_kernel": "qkv_input_grad_8bit_kernel",
     "input_value_bytes":  1,
     "output_value_bytes": 2,
     "knobs": {
@@ -127,9 +133,10 @@
     }
   },
   "attention_output_input_grad_8bit_baseline": {
-    "file":     "target/attention_output_input_grad_8bit_baseline.cuh",
-    "function": "attention_output_input_grad_8bit_entry",
-    "entry":    "AttentionOutputInputGrad8bitEntry",
+    "file":        "target/attention_output_input_grad_8bit_baseline.cuh",
+    "function":    "attention_output_input_grad_8bit_entry",
+    "entry":       "AttentionOutputInputGrad8bitEntry",
+    "main_kernel": "attention_output_input_grad_8bit_kernel",
     "input_value_bytes":  1,
     "output_value_bytes": 2,
     "knobs": {
@@ -148,9 +155,10 @@
     }
   },
   "mlp_up_input_grad_8bit_baseline": {
-    "file":     "target/mlp_up_input_grad_8bit_baseline.cuh",
-    "function": "mlp_up_input_grad_8bit_entry",
-    "entry":    "MlpUpInputGrad8bitEntry",
+    "file":        "target/mlp_up_input_grad_8bit_baseline.cuh",
+    "function":    "mlp_up_input_grad_8bit_entry",
+    "entry":       "MlpUpInputGrad8bitEntry",
+    "main_kernel": "mlp_up_input_grad_8bit_kernel",
     "input_value_bytes":  1,
     "output_value_bytes": 2,
     "knobs": {
@@ -169,9 +177,10 @@
     }
   },
   "mlp_down_input_grad_8bit_baseline": {
-    "file":     "target/mlp_down_input_grad_8bit_baseline.cuh",
-    "function": "mlp_down_input_grad_8bit_entry",
-    "entry":    "MlpDownInputGrad8bitEntry",
+    "file":        "target/mlp_down_input_grad_8bit_baseline.cuh",
+    "function":    "mlp_down_input_grad_8bit_entry",
+    "entry":       "MlpDownInputGrad8bitEntry",
+    "main_kernel": "mlp_down_input_grad_8bit_kernel",
     "input_value_bytes":  1,
     "output_value_bytes": 2,
     "knobs": {
@@ -190,9 +199,10 @@
     }
   },
   "head_input_grad_8bit_baseline": {
-    "file":     "target/head_input_grad_8bit_baseline.cuh",
-    "function": "head_input_grad_8bit_entry",
-    "entry":    "HeadInputGrad8bitEntry",
+    "file":        "target/head_input_grad_8bit_baseline.cuh",
+    "function":    "head_input_grad_8bit_entry",
+    "entry":       "HeadInputGrad8bitEntry",
+    "main_kernel": "head_input_grad_8bit_kernel",
     "input_value_bytes":  1,
     "output_value_bytes": 2,
     "knobs": {
@@ -211,9 +221,10 @@
     }
   },
   "qkv_weight_grad_8bit_baseline": {
-    "file":     "target/qkv_weight_grad_8bit_baseline.cuh",
-    "function": "qkv_weight_grad_8bit_entry",
-    "entry":    "QkvWeightGrad8bitEntry",
+    "file":        "target/qkv_weight_grad_8bit_baseline.cuh",
+    "function":    "qkv_weight_grad_8bit_entry",
+    "entry":       "QkvWeightGrad8bitEntry",
+    "main_kernel": "qkv_weight_grad_8bit_kernel",
     "input_value_bytes":  1,
     "output_value_bytes": 4,
     "knobs": {
@@ -236,9 +247,10 @@
     }
   },
   "attention_output_weight_grad_8bit_baseline": {
-    "file":     "target/attention_output_weight_grad_8bit_baseline.cuh",
-    "function": "attention_output_weight_grad_8bit_entry",
-    "entry":    "AttentionOutputWeightGrad8bitEntry",
+    "file":        "target/attention_output_weight_grad_8bit_baseline.cuh",
+    "function":    "attention_output_weight_grad_8bit_entry",
+    "entry":       "AttentionOutputWeightGrad8bitEntry",
+    "main_kernel": "attention_output_weight_grad_8bit_kernel",
     "input_value_bytes":  1,
     "output_value_bytes": 4,
     "knobs": {
@@ -261,9 +273,10 @@
     }
   },
   "mlp_up_weight_grad_8bit_baseline": {
-    "file":     "target/mlp_up_weight_grad_8bit_baseline.cuh",
-    "function": "mlp_up_weight_grad_8bit_entry",
-    "entry":    "MlpUpWeightGrad8bitEntry",
+    "file":        "target/mlp_up_weight_grad_8bit_baseline.cuh",
+    "function":    "mlp_up_weight_grad_8bit_entry",
+    "entry":       "MlpUpWeightGrad8bitEntry",
+    "main_kernel": "mlp_up_weight_grad_8bit_kernel",
     "input_value_bytes":  1,
     "output_value_bytes": 4,
     "knobs": {
@@ -286,9 +299,10 @@
     }
   },
   "mlp_down_weight_grad_8bit_baseline": {
-    "file":     "target/mlp_down_weight_grad_8bit_baseline.cuh",
-    "function": "mlp_down_weight_grad_8bit_entry",
-    "entry":    "MlpDownWeightGrad8bitEntry",
+    "file":        "target/mlp_down_weight_grad_8bit_baseline.cuh",
+    "function":    "mlp_down_weight_grad_8bit_entry",
+    "entry":       "MlpDownWeightGrad8bitEntry",
+    "main_kernel": "mlp_down_weight_grad_8bit_kernel",
     "input_value_bytes":  1,
     "output_value_bytes": 4,
     "knobs": {
@@ -311,9 +325,10 @@
     }
   },
   "head_weight_grad_8bit_baseline": {
-    "file":     "target/head_weight_grad_8bit_baseline.cuh",
-    "function": "head_weight_grad_8bit_entry",
-    "entry":    "HeadWeightGrad8bitEntry",
+    "file":        "target/head_weight_grad_8bit_baseline.cuh",
+    "function":    "head_weight_grad_8bit_entry",
+    "entry":       "HeadWeightGrad8bitEntry",
+    "main_kernel": "head_weight_grad_8bit_kernel",
     "input_value_bytes":  1,
     "output_value_bytes": 4,
     "knobs": {

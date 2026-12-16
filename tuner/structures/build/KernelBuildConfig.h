@@ -24,6 +24,7 @@ class KernelBuildConfig {
   std::string file_;  // The kernel's file, from the repository's root.
   std::string function_;  // The kernel's entry function, which the tuner times, with the compiled knobs as its template.
   std::string entry_;  // The entry structure the function runs on, made once with the kernel's inputs.
+  std::string main_kernel_;  // The GPU function that does the kernel's work, among the small ones its copy also holds.
   int input_value_bytes_ = 0;  // The bytes of each value of its two inputs, the m x k and the n x k.
   int output_value_bytes_ = 0;  // The bytes it moves for each value of its m x n output: written, and read too if added onto.
   std::vector<Knob> knobs_;  // Its knobs, in kernels_build_config.json's order.
@@ -37,6 +38,8 @@ class KernelBuildConfig {
   void set_function(const std::string& function) { function_ = function; }
   const std::string& get_entry() const { return entry_; }
   void set_entry(const std::string& entry) { entry_ = entry; }
+  const std::string& get_main_kernel() const { return main_kernel_; }
+  void set_main_kernel(const std::string& main_kernel) { main_kernel_ = main_kernel; }
   int get_input_value_bytes() const { return input_value_bytes_; }
   void set_input_value_bytes(int input_value_bytes) { input_value_bytes_ = input_value_bytes; }
   int get_output_value_bytes() const { return output_value_bytes_; }
@@ -79,6 +82,7 @@ class KernelBuildConfig {
       const std::string file = read_text(kernel_json, file_key);
       const std::string function = read_text(kernel_json, function_key);
       const std::string entry = read_text(kernel_json, entry_key);
+      const std::string main_kernel = read_text(kernel_json, main_kernel_key);
       const nlohmann::ordered_json& input_value_bytes_json = kernel_json.at(input_value_bytes_key);
       const int input_value_bytes = input_value_bytes_json.get<int>();
       const nlohmann::ordered_json& output_value_bytes_json = kernel_json.at(output_value_bytes_key);
@@ -89,6 +93,7 @@ class KernelBuildConfig {
       kernel_build_config.set_file(file);
       kernel_build_config.set_function(function);
       kernel_build_config.set_entry(entry);
+      kernel_build_config.set_main_kernel(main_kernel);
       kernel_build_config.set_input_value_bytes(input_value_bytes);
       kernel_build_config.set_output_value_bytes(output_value_bytes);
       kernel_build_config.set_knobs(knobs);

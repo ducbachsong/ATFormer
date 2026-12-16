@@ -15,6 +15,8 @@
 #include "compile_log.h"
 #include "config.h"
 #include "timing_worker.h"
+#include "structures/Enums.h"
+#include "structures/Error.h"
 #include "structures/build/CompiledFunction.h"
 #include "structures/build/KernelBuildConfig.h"
 #include "structures/build/KernelObjectFile.h"
@@ -32,7 +34,7 @@ constexpr double whole_percent = 100.0;
 KernelSettingRow make_kernel_setting_row(const KernelSetting& kernel_setting, const KernelRunResult& kernel_run_result, const KernelBuildConfig& kernel_build_config, const std::vector<std::string>& knob_names, const std::vector<std::size_t>& compiled_knob_places, const std::map<std::string, double>& machine_numbers, const std::string& build_folder = default_build_folder);
 void add_run_fields(KernelSettingRow& kernel_setting_row, const KernelRunResult& kernel_run_result);
 void add_gpu_state_fields(KernelSettingRow& kernel_setting_row, const KernelRunResult& kernel_run_result);
-void add_compile_numbers(KernelSettingRow& kernel_setting_row, const std::string& log_path);
+void add_compile_numbers(KernelSettingRow& kernel_setting_row, const std::string& log_path, const std::string& main_kernel_name);
 void add_derived_numbers(KernelSettingRow& kernel_setting_row, const KernelBuildConfig& kernel_build_config, const std::vector<int>& shape, const std::map<std::string, double>& machine_numbers);
 void add_machine_numbers(KernelSettingRow& kernel_setting_row, const std::map<std::string, double>& machine_numbers);
 void add_profile_fields(KernelSettingRow& kernel_setting_row, const std::map<std::string, double>& metric_values, const ProfileConfig& profile_config);
@@ -46,7 +48,7 @@ void add_shared_bytes_number(KernelSettingRow& kernel_setting_row);
 ///
 ///   kernel_setting         the setting
 ///   kernel_run_result      how its run ended, as the timing worker answered
-///   kernel_build_config    the kernel, for the bytes of its values
+///   kernel_build_config    the kernel, for its main function's name and the bytes of its values
 ///   knob_names             the knobs' names, in the order the setting gives their values
 ///   compiled_knob_places   where each compiled knob's value sits in the setting
 ///   machine_numbers        the GPU's numbers, as read_machine_numbers gives them
@@ -59,7 +61,11 @@ inline KernelSettingRow make_kernel_setting_row(const KernelSetting& kernel_sett
   const std::string& kernel_name = kernel_build_config.get_name();
   const std::vector<int> compiled_values = kernel_setting.make_compiled_values(compiled_knob_places);
   const std::string log_path = KernelObjectFile::make_log_path(kernel_name, compiled_values, build_folder);
-  add_compile_numbers(kernel_setting_row, log_path);
+  const std::string& main_kernel_name = kernel_build_config.get_main_kernel();
+  // A copy that did not build has no report from ptxas.
+  const RunStatus status = kernel_run_result.get_status();
+  const bool is_built = status != RunStatus::compile_failed;
+  if (is_built) add_compile_numbers(kernel_setting_row, log_path, main_kernel_name);
   const std::vector<int> shape = kernel_setting.make_shape(knob_names);
   add_derived_numbers(kernel_setting_row, kernel_build_config, shape, machine_numbers);
   add_machine_numbers(kernel_setting_row, machine_numbers);
@@ -107,16 +113,17 @@ inline void add_gpu_state_fields(KernelSettingRow& kernel_setting_row, const Ker
   kernel_setting_row.set_category_value(throttle_reason_key, throttle_reason);
 }
 
-/// Adds what ptxas reported for the copy's main kernel function, the one with the most registers. A copy that did not
-/// build has no report, and gets none of these numbers.
+/// Adds what ptxas reported for the copy's main kernel function, the one kernels_build_config.json names. Throws
+/// not_found when the copy's log does not report it: the log is missing, or the name is wrong.
 ///
 ///   kernel_setting_row   the setting's row; written
-///   log_path             the copy's log, as KernelObjectFile's make_log_path gives it
-inline void add_compile_numbers(KernelSettingRow& kernel_setting_row, const std::string& log_path) {
+///   log_path             the log of a copy that built, as KernelObjectFile's make_log_path gives it
+///   main_kernel_name     the main function's name, as kernels_build_config.json gives it
+inline void add_compile_numbers(KernelSettingRow& kernel_setting_row, const std::string& log_path, const std::string& main_kernel_name) {
   const std::vector<CompiledFunction> compiled_functions = read_compiled_functions(log_path);
-  const std::optional<CompiledFunction> largest_compiled_function = find_largest_compiled_function(compiled_functions);
-  if (!largest_compiled_function.has_value()) return;
-  const CompiledFunction& compiled_function = largest_compiled_function.value();
+  const std::optional<CompiledFunction> main_compiled_function = find_main_compiled_function(compiled_functions, main_kernel_name);
+  if (!main_compiled_function.has_value()) throw Error(error_message::not_found, main_kernel_name, log_path);
+  const CompiledFunction& compiled_function = main_compiled_function.value();
   const double registers_per_thread = compiled_function.get_registers_per_thread();
   const double spill_store_bytes = compiled_function.get_spill_store_bytes();
   const double spill_load_bytes = compiled_function.get_spill_load_bytes();

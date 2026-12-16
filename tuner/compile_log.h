@@ -29,7 +29,7 @@ constexpr const char* spill_loads_text = "bytes spill loads";
 constexpr const char* shared_memory_text = "bytes smem";
 
 std::vector<CompiledFunction> read_compiled_functions(const std::string& log_path);
-std::optional<CompiledFunction> find_largest_compiled_function(const std::vector<CompiledFunction>& compiled_functions);
+std::optional<CompiledFunction> find_main_compiled_function(const std::vector<CompiledFunction>& compiled_functions, const std::string& main_kernel_name);
 void read_compiled_line(std::vector<CompiledFunction>& compiled_functions, std::string& properties_name, const std::string& line);
 void read_compiled_parts(CompiledFunction& compiled_function, const std::string& parts_text);
 std::string trim_spaces(const std::string& text);
@@ -49,22 +49,23 @@ inline std::vector<CompiledFunction> read_compiled_functions(const std::string& 
   return compiled_functions;
 }
 
-/// Returns the kernel function that uses the most registers, the one that does the work when a copy launches several:
-/// a small one only rounds or adds up. None when there are none.
+/// Returns the kernel's main function among the copy's functions, the one kernels_build_config.json names as its
+/// main_kernel; the others are small ones the shared headers hold. None when the copy has no such function.
 ///
 ///   compiled_functions   the copy's functions, as read_compiled_functions gives them
-inline std::optional<CompiledFunction> find_largest_compiled_function(const std::vector<CompiledFunction>& compiled_functions) {
-  std::optional<CompiledFunction> largest_compiled_function;
-  double largest_registers_per_thread = 0.0;
+///   main_kernel_name     the main function's name, as kernels_build_config.json gives it
+inline std::optional<CompiledFunction> find_main_compiled_function(const std::vector<CompiledFunction>& compiled_functions, const std::string& main_kernel_name) {
+  // ptxas writes each name mangled: the name's length, the name, then its template arguments and parameters. With its
+  // length in front, the main function's name is part of no other function's name, not even of one that starts with it.
+  const std::size_t name_length = main_kernel_name.size();
+  const std::string name_length_text = std::to_string(name_length);
+  const std::string mangled_name_part = name_length_text + main_kernel_name;
   for (const CompiledFunction& compiled_function : compiled_functions) {
-    const bool is_first = !largest_compiled_function.has_value();
-    const double registers_per_thread = compiled_function.get_registers_per_thread();
-    const bool is_larger = is_first || registers_per_thread > largest_registers_per_thread;
-    if (!is_larger) continue;
-    largest_compiled_function = compiled_function;
-    largest_registers_per_thread = registers_per_thread;
+    const std::string& function_name = compiled_function.get_name();
+    const bool is_main = function_name.find(mangled_name_part) != std::string::npos;
+    if (is_main) return compiled_function;
   }
-  return largest_compiled_function;
+  return std::nullopt;
 }
 
 /// Reads one line of the log into the functions: an entry line starts a new function, a properties line says which

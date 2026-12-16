@@ -377,9 +377,11 @@ Then it:
    kernel's flags (`--options-file build/attention_output_8bit_baseline/kernel_flags.txt`), passes each compiled knob
    as a macro (`-DKNOB_ROW_GROUPS=2`), and compiles the copy file into its own object file (`-c`), with nvcc's output
    in a log beside it. The log holds ptxas's report too (`-Xptxas -v`): each kernel function's registers, spills, stack
-   and static shared memory, which go into each setting's row. Each object file adds its copy of the kernel to a table
-   the timing program looks settings up in. As each copy ends, it prints a line: the copy, whether it built, how long
-   nvcc took, and how long the whole build has run and has left:
+   and static shared memory. Besides the kernel, a copy holds about 20 small kernels from the shared headers, which
+   round, convert and fill, so the numbers that go into each setting's row are those of the function the kernel's
+   `main_kernel` names (`attention_output_8bit_kernel`). Each object file adds its copy of the kernel to a table the
+   timing program looks settings up in. As each copy ends, it prints a line: the copy, whether it built, how long nvcc
+   took, and how long the whole build has run and has left:
 
    ```text
    building all 2560 copies of attention_output_8bit_baseline, 2 at once
@@ -766,7 +768,7 @@ Every setting lives in `tuner/config.h` or in one of the four JSON files in `con
 | File | Holds |
 | --- | --- |
 | `tuner/config.h` | Every constant the programs use: paths, the kernel to build, nvcc's flags, the data set's size, the model's size, the training's settings, the timing. |
-| `kernels_build_config.json` | Each kernel's file, entry and knobs, whether each knob is `compiled` or `launched`, and the bytes of each value it reads and writes (`input_value_bytes`, `output_value_bytes`). |
+| `kernels_build_config.json` | Each kernel's file, entry, main GPU function (`main_kernel`) and knobs, whether each knob is `compiled` or `launched`, and the bytes of each value it reads and writes (`input_value_bytes`, `output_value_bytes`). |
 | `data_set_config.json` | Each knob's values, for each kernel. The data set is picked from them by probability, and the builder builds every compiled combination, or only those the data set's settings use. |
 | `dictionary.json` | The token id of each kernel, each knob value, each size knob, and each field of a row: its categories' values and its numbers, inputs and hidden. |
 | `profile_config.json` | The ncu metric each profiled number is read from, the metric of each resource's limit on the blocks an SM runs at once, and the metric of a kernel's time. |
@@ -886,7 +888,8 @@ ATFormer/
    its sizes (`set_kernel_size`) and how its entry is viewed at a setting's sizes (`make_kernel_entry_view`). The
    second part, "the same in every run file", stays as it is.
 3. **Its configs.** Add the kernel to `configs/kernels_build_config.json` with its `file`, `function`, `entry`, the
-   bytes of its values (`input_value_bytes`, `output_value_bytes`) and knobs, their values to
+   name of the GPU function that does its work (`main_kernel`), the bytes of its values (`input_value_bytes`,
+   `output_value_bytes`) and knobs, their values to
    `configs/data_set_config.json`, and a token id for the kernel and for each new knob value to
    `configs/dictionary.json`. `make test` says which values still have no token id.
 4. **Build and run.** Set `built_kernel_name` in `config.h` and follow [Quick start](#quick-start).
@@ -925,11 +928,9 @@ ATFormer/
   its probability to the other category's values; the model learns to put it on its own.
 - `input_value_bytes` and `output_value_bytes` are set by hand from what each kernel reads and writes, and the fewest
   bytes they give leave out the scales the 8-bit kernels read beside their values.
-- Of several kernel functions in a copy, ptxas's numbers are taken from the one with the most registers, and ncu's
-  from the kernel that ran longest; a copy whose work is split evenly between kernels is described by one of them.
-  Each copy's log also reports the small kernels the shared headers hold (rounding, converting, filling): in a copy of
-  `attention_output_8bit_baseline` the main kernel uses 168 registers and the largest rounding kernel 160, so a main
-  kernel that uses fewer registers than that would be misread.
+- ptxas's numbers are taken from the function `main_kernel` names, and ncu's from the kernel that ran longest; a
+  kernel whose work is split between two GPU functions, as the weight gradients' main kernel and their sum of splits,
+  is described by one of them.
 
 ## References
 
