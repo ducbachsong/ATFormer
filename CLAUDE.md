@@ -100,8 +100,8 @@ when they are next rewritten.
   metric each of `dictionary.json`'s numbers is read from lives in a third file, `configs/profile_config.json`, and
   `make test` checks that each name in it has its token. A setting that crashes the profile worker leaves the settings
   of its session without a profile.
-- Each copy's log holds ptxas's report (`-Xptxas -v`), and `compile_log.h` reads the copy's registers, spills, stack,
-  static shared memory and constant memory from it, for its main kernel function, the one with the most registers.
+- Each copy's log holds ptxas's report (`-Xptxas -v`), and `compile_log.h` reads the copy's registers, spills, stack
+  and static shared memory from it, for its main kernel function, the one with the most registers.
 - No warmup data set, no rounds and no training set: `data_set.h` writes `data_set_settings` different combinations of
   the knobs' values, each knob's value picked at random by a Gaussian over its values' places in its list, centered on
   the list's middle with the places' own spread, from a new seed each run, and each training step times the data set's
@@ -120,9 +120,10 @@ when they are next rewritten.
   table row (`token_embedding.cuh`). Every shape trains the same two rows, so a size never trained on still lands
   between the sizes beside it. A learned row for each size would leave it random.
 - Every token in `dictionary.json` goes into the model's rows: as an input the model reads, or as a hidden token whose
-  value the model predicts and is trained on. A token no row can hold is deleted. A kernel in the configs counts, with
-  its knobs' values, though it is not tuned yet: its rows hold them once it is. A field
-  known before a run is an input, as the knobs are, which are always inputs; a field known only after a run is hidden.
+  value the model predicts and is trained on. A token no row can hold, or that holds the same value in every row
+  (`constant_memory_bytes`, which CUDA 12.8's ptxas no longer reports), is deleted. A kernel in the configs counts,
+  with its knobs' values, though it is not tuned yet: its rows hold them once it is. A field known before a run is an
+  input, as the knobs are, which are always inputs; a field known only after a run is hidden.
 - A row is the kernel's token, the knobs' tokens, then one token for each field `dictionary.json` names: the input
   categories and numbers, then the hidden ones (`Tokenizer.h`). An input with no value goes in as its hidden token, a
   category, or as 0, a number. A hidden field goes in as its token id alone, and the model's output at that token is its

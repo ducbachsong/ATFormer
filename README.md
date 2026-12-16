@@ -374,12 +374,12 @@ Then it:
    ```
 
 3. runs one nvcc for each combination of compiled values it builds, as many at once as the CPU has cores. Each reads the
-   kernel's flags (`--options-file build/attention_output_8bit_baseline/kernel_flags.txt`), passes each compiled knob as a macro
-   (`-DKNOB_ROW_GROUPS=2`), and compiles the copy file into its own object file (`-c`), with nvcc's output in a log
-   beside it. The log holds ptxas's report too (`-Xptxas -v`): each kernel function's registers, spills, stack, static
-   shared memory and constant memory, which go into each setting's row. Each object file adds its copy of the kernel to a table the timing program looks settings up in. As
-   each copy ends, it prints a line: the copy, whether it built, how long nvcc took, and how long the whole build has
-   run and has left:
+   kernel's flags (`--options-file build/attention_output_8bit_baseline/kernel_flags.txt`), passes each compiled knob
+   as a macro (`-DKNOB_ROW_GROUPS=2`), and compiles the copy file into its own object file (`-c`), with nvcc's output
+   in a log beside it. The log holds ptxas's report too (`-Xptxas -v`): each kernel function's registers, spills, stack
+   and static shared memory, which go into each setting's row. Each object file adds its copy of the kernel to a table
+   the timing program looks settings up in. As each copy ends, it prints a line: the copy, whether it built, how long
+   nvcc took, and how long the whole build has run and has left:
 
    ```text
    building all 2560 copies of attention_output_8bit_baseline, 2 at once
@@ -505,7 +505,7 @@ The model reads a setting as a row of tokens and predicts the fields its run wou
 
 The launch's numbers are known before a run in principle, from the kernel's resources, but are read from the profile.
 An input with no value, from a setting whose copy did not build or that was not profiled, goes in as its category's
-hidden token or as 0. A `qkv` setting is 1 + 12 knobs + 56 fields = **69 tokens**.
+hidden token or as 0. A `qkv` setting is 1 + 12 knobs + 55 fields = **68 tokens**.
 
 Each knob's value is one token. `dictionary.json` gives each value of each knob its own token id
 (`stages` 3 and `cluster` 2 are different tokens), so the model learns what each value does. The sizes m, n and k are
@@ -532,12 +532,12 @@ hidden categories' 13 values, the prediction at a hidden category.
 
 | Part | Tensors | Parameters |
 | --- | --- | ---: |
-| Token embedding | `embedding_table` {145, 128}, `value_weight` {145, 128} | 37,120 |
+| Token embedding | `embedding_table` {144, 128}, `value_weight` {144, 128} | 36,864 |
 | Each of 3 blocks | layer norms {128} × 4, `qkv` {384, 128} + bias, attention output {128, 128} + bias, MLP up {512, 128} + bias, MLP down {128, 512} + bias | 198,272 each |
 | Heads | final layer norm {128} × 2, readout {128, 128} + bias, score weight {128}, score bias {4}, category weight {13, 128}, category bias {16} | 18,580 |
-| **Total** | 46 tensors | **650,516** |
+| **Total** | 46 tensors | **650,260** |
 
-vocab_size, 145, is the largest token id in `dictionary.json` + 1. The biases of the two heads are padded to a
+vocab_size, 144, is the largest token id in `dictionary.json` + 1. The biases of the two heads are padded to a
 multiple of 4, of which only the first values are used, because AdamW steps a tensor 4 values at a time.
 
 ### Training
@@ -551,7 +551,7 @@ model's parameters:
 
 ```text
 steps = parameters × 20 / (tokens a setting × settings a step)
-      = 650,516 × 20 / (69 × 256) = 736 steps, 188,416 settings
+      = 650,260 × 20 / (68 × 256) = 747 steps, 191,232 settings
 ```
 
 | Setting | Value |
@@ -619,7 +619,7 @@ pickle, so loading it runs no code. The tensors, with `embedding_dim` 128 and `<
 | `score.weight`, `.bias` | {128}, {4}: only the first bias value is used |
 | `category.weight`, `.bias` | {13, 128}, {16}: only the first 13 bias values are used |
 
-A weight is `{out, in}`, as `torch.nn.Linear` keeps it. For `qkv` that is 46 tensors, 650,516 parameters.
+A weight is `{out, in}`, as `torch.nn.Linear` keeps it. For `qkv` that is 46 tensors, 650,260 parameters.
 
 `config.json` for `qkv`:
 
@@ -629,14 +629,14 @@ A weight is `{out, in}`, as `torch.nn.Linear` keeps it. For `qkv` that is 46 ten
   "step": 500,
   "knob_names": ["m", "n", "k", "block_rows_per_group", "blocks", "row_groups", "columns", "stages", "cluster",
                  "producer_registers", "in_flight", "promotion_steps"],
-  "vocab_size": 145,
+  "vocab_size": 144,
   "embedding_dim": 128,
   "block_count": 3,
   "head_size": 128,
   "layer_norm_epsilon": 1e-05,
   "size_log2_mean": 12.0,
   "size_log2_spread": 2.0,
-  "row_tokens": 69,
+  "row_tokens": 68,
   "speed_field": "tflops",
   "peak_fp8_tflops": 1639.0,
   "number_statistics": {
@@ -720,10 +720,10 @@ The training program first prints its setup:
 
 ```text
 kernel   qkv_8bit_baseline | data set data/qkv_8bit_baseline.csv | 12 knobs
-model    3 blocks | embedding_dim 128 | vocab_size 145 | 650516 parameters
-row      69 tokens: the kernel, 12 knobs, 56 fields | loss weight 1.00 on tflops, 0.50 shared by the other hidden fields
-training 736 steps x 256 settings = 188416 settings | 20 tokens a parameter | 69 tokens a setting
-lr       peak 1.00e-03 | min 0.00e+00 | 200 warmup steps, then a cosine to step 736
+model    3 blocks | embedding_dim 128 | vocab_size 144 | 650260 parameters
+row      68 tokens: the kernel, 12 knobs, 55 fields | loss weight 1.00 on tflops, 0.50 shared by the other hidden fields
+training 747 steps x 256 settings = 191232 settings | 20 tokens a parameter | 68 tokens a setting
+lr       peak 1.00e-03 | min 0.00e+00 | 200 warmup steps, then a cosine to step 747
 adamw    beta1 0.900 | beta2 0.950 | eps 1e-08 | weight decay 0.010 | gradient norm clipped at 1.00
 timing   training 0 warmup + 1 timed runs a setting | validation 3 warmup + 10 timed runs | a failed setting trained at 0 TFLOP/s | a step's loss printed every 10 steps
 profile  every setting that ran, once more under Nsight Compute | 0 warmup + 1 timed run | its longest kernel measured
@@ -930,7 +930,6 @@ ATFormer/
   Each copy's log also reports the small kernels the shared headers hold (rounding, converting, filling): in a copy of
   `attention_output_8bit_baseline` the main kernel uses 168 registers and the largest rounding kernel 160, so a main
   kernel that uses fewer registers than that would be misread.
-- CUDA 12.8's ptxas no longer reports a kernel's constant memory, so `constant_memory_bytes` is 0 in every row.
 
 ## References
 

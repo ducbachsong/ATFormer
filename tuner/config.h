@@ -426,7 +426,6 @@ constexpr const char* spill_store_bytes_key = "spill_store_bytes";
 constexpr const char* spill_load_bytes_key = "spill_load_bytes";
 constexpr const char* local_memory_bytes_per_thread_key = "local_memory_bytes_per_thread";
 constexpr const char* static_shared_bytes_per_block_key = "static_shared_bytes_per_block";
-constexpr const char* constant_memory_bytes_key = "constant_memory_bytes";
 constexpr const char* blocks_per_sm_key = "blocks_per_sm";
 constexpr const char* blocks_at_once_key = "blocks_at_once";
 constexpr const char* waves_key = "waves";

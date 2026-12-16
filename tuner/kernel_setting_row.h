@@ -122,13 +122,11 @@ inline void add_compile_numbers(KernelSettingRow& kernel_setting_row, const std:
   const double spill_load_bytes = compiled_function.get_spill_load_bytes();
   const double stack_frame_bytes = compiled_function.get_stack_frame_bytes();
   const double static_shared_bytes = compiled_function.get_static_shared_bytes();
-  const double constant_memory_bytes = compiled_function.get_constant_memory_bytes();
   kernel_setting_row.set_number_value(registers_per_thread_key, registers_per_thread);
   kernel_setting_row.set_number_value(spill_store_bytes_key, spill_store_bytes);
   kernel_setting_row.set_number_value(spill_load_bytes_key, spill_load_bytes);
   kernel_setting_row.set_number_value(local_memory_bytes_per_thread_key, stack_frame_bytes);
   kernel_setting_row.set_number_value(static_shared_bytes_per_block_key, static_shared_bytes);
-  kernel_setting_row.set_number_value(constant_memory_bytes_key, constant_memory_bytes);
 }
 
 /// Adds the numbers worked out from the shape: the product's operations, the fewest bytes it must move (each input

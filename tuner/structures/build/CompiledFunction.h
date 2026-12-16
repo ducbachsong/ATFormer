@@ -15,7 +15,6 @@ class CompiledFunction {
   double spill_store_bytes_ = 0.0;  // The bytes each thread writes to local memory for registers it ran out of.
   double spill_load_bytes_ = 0.0;  // The bytes each thread reads back from there.
   double static_shared_bytes_ = 0.0;  // The shared memory each block takes, as the code declares it.
-  double constant_memory_bytes_ = 0.0;  // The constant memory of the function's own bank, its parameters among it.
 
  public:
   const std::string& get_name() const { return name_; }
@@ -30,8 +29,6 @@ class CompiledFunction {
   void set_spill_load_bytes(double spill_load_bytes) { spill_load_bytes_ = spill_load_bytes; }
   double get_static_shared_bytes() const { return static_shared_bytes_; }
   void set_static_shared_bytes(double static_shared_bytes) { static_shared_bytes_ = static_shared_bytes; }
-  double get_constant_memory_bytes() const { return constant_memory_bytes_; }
-  void set_constant_memory_bytes(double constant_memory_bytes) { constant_memory_bytes_ = constant_memory_bytes; }
 };
 
 }  // namespace tuner

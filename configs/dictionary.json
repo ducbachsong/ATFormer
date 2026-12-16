@@ -31,15 +31,15 @@
   },
   "numbers": {
     "input": {
-      "compile": {"registers_per_thread": 93, "spill_store_bytes": 94, "spill_load_bytes": 95, "local_memory_bytes_per_thread": 96, "static_shared_bytes_per_block": 97, "constant_memory_bytes": 98},
-      "launch":  {"blocks_per_sm": 99, "blocks_at_once": 100, "active_warps_per_sm": 101, "theoretical_occupancy_percent": 102, "launched_blocks": 103, "waves": 104, "last_wave_full_percent": 105, "dynamic_shared_bytes_per_block": 106},
-      "derived": {"flops": 107, "minimum_bytes": 108, "arithmetic_intensity": 109, "shared_bytes_per_block": 110},
-      "machine": {"sm_count": 111, "l2_megabytes": 112, "peak_sm_clock_mhz": 113, "peak_fp8_tflops": 114, "peak_bandwidth_gigabytes_per_second": 115, "driver_version": 116, "cuda_version": 117}
+      "compile": {"registers_per_thread": 93, "spill_store_bytes": 94, "spill_load_bytes": 95, "local_memory_bytes_per_thread": 96, "static_shared_bytes_per_block": 97},
+      "launch":  {"blocks_per_sm": 98, "blocks_at_once": 99, "active_warps_per_sm": 100, "theoretical_occupancy_percent": 101, "launched_blocks": 102, "waves": 103, "last_wave_full_percent": 104, "dynamic_shared_bytes_per_block": 105},
+      "derived": {"flops": 106, "minimum_bytes": 107, "arithmetic_intensity": 108, "shared_bytes_per_block": 109},
+      "machine": {"sm_count": 110, "l2_megabytes": 111, "peak_sm_clock_mhz": 112, "peak_fp8_tflops": 113, "peak_bandwidth_gigabytes_per_second": 114, "driver_version": 115, "cuda_version": 116}
     },
     "hidden": {
-      "run":       {"milliseconds": 118, "tflops": 119},
-      "gpu_state": {"sm_clock_mhz": 120, "memory_clock_mhz": 121, "power_watts": 122, "power_cap_watts": 123, "temperature_celsius": 124},
-      "profile":   {"dram_read_bytes": 125, "dram_write_bytes": 126, "dram_bandwidth_percent": 127, "l2_hit_rate_percent": 128, "l1_throughput_percent": 129, "shared_throughput_percent": 130, "shared_bank_conflicts": 131, "tensor_core_utilization_percent": 132, "achieved_occupancy_percent": 133, "stall_long_scoreboard_percent": 134, "stall_short_scoreboard_percent": 135, "stall_barrier_percent": 136, "stall_math_pipe_throttle_percent": 137, "stall_mio_throttle_percent": 138, "stall_wait_percent": 139, "local_memory_bytes": 140, "instructions_executed": 141, "ipc": 142, "compute_speed_of_light_percent": 143, "memory_speed_of_light_percent": 144}
+      "run":       {"milliseconds": 117, "tflops": 118},
+      "gpu_state": {"sm_clock_mhz": 119, "memory_clock_mhz": 120, "power_watts": 121, "power_cap_watts": 122, "temperature_celsius": 123},
+      "profile":   {"dram_read_bytes": 124, "dram_write_bytes": 125, "dram_bandwidth_percent": 126, "l2_hit_rate_percent": 127, "l1_throughput_percent": 128, "shared_throughput_percent": 129, "shared_bank_conflicts": 130, "tensor_core_utilization_percent": 131, "achieved_occupancy_percent": 132, "stall_long_scoreboard_percent": 133, "stall_short_scoreboard_percent": 134, "stall_barrier_percent": 135, "stall_math_pipe_throttle_percent": 136, "stall_mio_throttle_percent": 137, "stall_wait_percent": 138, "local_memory_bytes": 139, "instructions_executed": 140, "ipc": 141, "compute_speed_of_light_percent": 142, "memory_speed_of_light_percent": 143}
     }
   }
 }

@@ -1,6 +1,6 @@
 // compile_log.h: reads what ptxas reported about a built copy from the copy's log: for each kernel function, its
-// registers, its stack, its spills to local memory, its static shared memory and its constant memory. The builder
-// passes ptxas -v, which prints them; the training program reads them as the copy's compile numbers.
+// registers, its stack, its spills to local memory and its static shared memory. The builder passes ptxas -v, which
+// prints them; the training program reads them as the copy's compile numbers.
 #ifndef TUNER_COMPILE_LOG_H
 #define TUNER_COMPILE_LOG_H
 
@@ -27,7 +27,6 @@ constexpr const char* stack_frame_text = "bytes stack frame";
 constexpr const char* spill_stores_text = "bytes spill stores";
 constexpr const char* spill_loads_text = "bytes spill loads";
 constexpr const char* shared_memory_text = "bytes smem";
-constexpr const char* constant_memory_text = "bytes cmem[0]";
 
 std::vector<CompiledFunction> read_compiled_functions(const std::string& log_path);
 std::optional<CompiledFunction> find_largest_compiled_function(const std::vector<CompiledFunction>& compiled_functions);
@@ -134,7 +133,6 @@ inline void read_compiled_parts(CompiledFunction& compiled_function, const std::
     if (counted == spill_stores_text) compiled_function.set_spill_store_bytes(number);
     if (counted == spill_loads_text) compiled_function.set_spill_load_bytes(number);
     if (counted == shared_memory_text) compiled_function.set_static_shared_bytes(number);
-    if (counted == constant_memory_text) compiled_function.set_constant_memory_bytes(number);
   }
 }
 
