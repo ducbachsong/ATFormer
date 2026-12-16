@@ -39,6 +39,39 @@ class KernelSetting {
     return kernel_setting;
   }
 
+  /// Returns the setting's shape: its m, n and k, in that order.
+  ///
+  ///   knob_names   the knobs' names, in the order the setting gives their values
+  std::vector<int> make_shape(const std::vector<std::string>& knob_names) const {
+    const std::vector<int>& knob_values = get_knob_values();
+    int m = 0;
+    int n = 0;
+    int k = 0;
+    for (std::size_t knob_index = 0; knob_index < knob_names.size(); ++knob_index) {
+      const std::string& knob_name = knob_names[knob_index];
+      const int knob_value = knob_values[knob_index];
+      if (knob_name == m_knob_name) m = knob_value;
+      if (knob_name == n_knob_name) n = knob_value;
+      if (knob_name == k_knob_name) k = knob_value;
+    }
+    const std::vector<int> shape = {m, n, k};
+    return shape;
+  }
+
+  /// Returns the setting's compiled knobs' values, in kernels_build_config.json's order: they name the copy it runs on.
+  ///
+  ///   compiled_knob_places   where each compiled knob's value sits in the setting, as find_compiled_knob_places gives
+  ///                          them
+  std::vector<int> make_compiled_values(const std::vector<std::size_t>& compiled_knob_places) const {
+    const std::vector<int>& knob_values = get_knob_values();
+    std::vector<int> compiled_values;
+    for (const std::size_t compiled_knob_place : compiled_knob_places) {
+      const int compiled_value = knob_values[compiled_knob_place];
+      compiled_values.push_back(compiled_value);
+    }
+    return compiled_values;
+  }
+
   /// Returns whether a knob is one of the sizes, m, n or k, which together make the shape.
   ///
   ///   knob_name   the knob's name

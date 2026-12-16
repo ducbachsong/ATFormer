@@ -1,74 +1,160 @@
 @startuml 4_1_time_kernel_setting_activity_diagram
-' 4_1_time_kernel_setting_activity_diagram.puml: the UML 2.5 activity of timing one kernel setting,
-' KernelRunResult::time_kernel_setting, which diagram 4's timing steps (time_train_batch, time_validation_settings) run
-' for each setting. It follows one setting from its knobs' values to its result: ran, with its TFLOP/s, or one of the
-' ways a setting is skipped. Running the kernel once is an activity of its own, drawn in the frame below, because both
-' the warmup runs and the timed runs call it. Each action names the function that does it, and the notes name the files.
+' 4_1_time_kernel_setting_activity_diagram.puml: the UML 2.5 activity of timing one kernel setting, time_kernel_setting
+' in tools/train_cost_model.cu, which diagram 4's timing steps (time_train_batch, time_validation_settings) run for each
+' setting. The training program sends the setting to the timing worker, the kernel's timing program
+' (tools/time_kernel_settings.cu) run as a process of its own, and reads how its run ended back: so the two are drawn as
+' two partitions, one for each process. It follows one setting from its knobs' values to its result: ran, with its
+' TFLOP/s and the GPU's state; one of the ways a setting fails, which the training trains on at 0 TFLOP/s; or too slow,
+' which it skips. The profile worker, the same program run under Nsight Compute, runs the timing worker's part too, as
+' diagram 4 draws it. Running the kernel once is an activity of its own, drawn in the frame below, because the copy's first
+' run, the warmup runs and the timed runs all call it. Each action names the function that does it, and the notes name
+' the files.
 '
 ' Render it with: plantuml -tsvg docs/4_1_time_kernel_setting_activity_diagram.puml
 
-title 4.1 Time one kernel setting: KernelRunResult::time_kernel_setting
+title 4.1 Time one kernel setting: time_kernel_setting
 
+|Training program|
 start
 :setting: its knobs' values, one row of data/~<kernel>.csv; <<object>>
-repeat
-  :Take the setting's next knob
-  <font:monospaced>set_kernel_setting, set_kernel_knob</font>;
-  if (a size: m, n or k?) then ([yes])
-    :Set the size
-    <font:monospaced>set_kernel_size</font>;
-  elseif (a compiled knob?) then ([yes])
-    :Keep its value, in kernels_build_config.json's order
-    <font:monospaced>set_compiled_knob</font>;
-  elseif (a launched knob?) then ([yes])
-    :Hand it to the kernel's entry by its name
-    <font:monospaced>set_launched_knob</font>;
-  else ([no])
-    :Throw unknown_value;
-    note right: main prints it and the program stops
-    stop
-  endif
-repeat while (knobs left?) is ([yes]) not ([no])
-repeat
-  :Run the kernel once, a warmup run whose time is not kept
-  <font:monospaced>run_kernel_several_times, run_kernel_once</font>;
+:Find its compiled knobs' values, which name its copy
+<font:monospaced>make_compiled_values</font>;
+if (the copy crashed before?) then ([yes])
+  :crashed, without a run; <<object>>
+  stop
+else ([no])
+endif
+:Send the run counts and the setting's values, as one line
+<font:monospaced>request_timing, make_timing_request_line</font>;
+note right
+  training: train_warmup_run_count and train_timed_run_count;
+  validation: validation_warmup_run_count and validation_timed_run_count
+end note
+
+|Timing worker|
+:Read the request
+<font:monospaced>read_timing_request</font>;
+:Put the setting into the kernel's input
+<font:monospaced>set_kernel_setting</font>;
+note right
+  Each knob by its kind: a size (set_kernel_size); a compiled knob, kept in
+  kernels_build_config.json's order (set_compiled_knob); or a launched knob,
+  handed to the kernel's entry by its name (set_launched_knob). A knob of no
+  kind throws unknown_value: the worker prints it and exits with
+  worker_error_exit_code, and the training program stops.
+end note
+if (the copy's first setting in this worker?) then ([yes])
+  :Run the copy once, untimed
+  <font:monospaced>time_requested_setting, run_kernel_once</font>;
   note right
     Run the kernel once is the activity in the frame below.
-    The first run may load the kernel's code onto the GPU,
-    so only the later warmup runs are judged on their time.
+    A copy's first launch also loads its code onto the GPU,
+    so no time that is kept counts the loading.
   end note
-  if (it ran?) then ([no])
-    :compile_failed or launch_failed; <<object>>
-    stop
-  else ([yes])
-  endif
-  if (a later warmup run, slower than max_run_milliseconds?) then ([yes])
-    :too_slow, with that run's time; <<object>>
+else ([no])
+endif
+if (the untimed run, if there was one, ran?) then ([yes])
+  :Start the part Nsight Compute profiles, and run the marker kernel
+  <font:monospaced>run_profiled_part, mark_setting_kernel</font>;
+  note right
+    cudaProfilerStart. In the timing worker, with no profiler, it does
+    nothing; in the profile worker, the empty marker kernel tells this
+    setting's kernels from the last one's in ncu's CSV.
+  end note
+  repeat
+    :Run the kernel once: a warmup run, whose time is not kept,
+    or a timed run, whose time is added
+    <font:monospaced>run_kernel_several_times, run_kernel_once</font>;
+    note right: Run the kernel once is the activity in the frame below
+    if (it ran, within max_run_milliseconds?) then ([no])
+      :compile_failed, launch_failed, or too_slow with that run's time; <<object>>
+      break
+    else ([yes])
+    endif
+  repeat while (warmup or timed runs left?) is ([yes]) not ([no])
+  :End the part Nsight Compute profiles
+  <font:monospaced>run_profiled_part</font>;
+  note right
+    cudaProfilerStop. Its result is not checked:
+    after a crash it fails too, and the crash
+    is found next.
+  end note
+else ([no])
+  :compile_failed or launch_failed; <<object>>
+endif
+if (every run ran?) then ([yes])
+  :Take the mean of the timed runs' milliseconds
+  <font:monospaced>run_kernel_several_times</font>;
+  :Work out its TFLOP/s from m, n and k
+  <font:monospaced>set_speed</font>;
+  :ran, with its milliseconds and TFLOP/s; <<object>>
+else ([no])
+endif
+:Wait for the GPU, to see whether the CUDA context still works
+<font:monospaced>is_cuda_context_broken</font>;
+note right
+  A kernel that crashed the GPU, with an illegal instruction
+  for one, leaves the context broken: every CUDA call after it fails.
+end note
+if (the context is broken?) then ([yes])
+  :crashed; <<object>>
+else ([no])
+endif
+if (it ran?) then ([yes])
+  :Read the GPU's state right after the runs
+  <font:monospaced>add_gpu_state</font>;
+  note right
+    through NVML: the SM and memory clocks, the power drawn and
+    its cap, the temperature, and the worst reason the GPU holds
+    its clocks back (make_throttle_reason_text)
+  end note
+else ([no])
+endif
+:Write the answer: how the run ended, its milliseconds, its TFLOP/s
+and the GPU's state
+<font:monospaced>make_timing_reply_line, write_line</font>;
+note right
+  on the pipe the worker keeps for its answers: its standard
+  output points at standard error, so nothing else lands there.
+  A worker that answers crashed exits at once after.
+end note
+
+|Training program|
+:Wait for the answer, at most worker_reply_seconds
+<font:monospaced>read_reply_line</font>;
+if (an answer came?) then ([no])
+  :End the worker
+  <font:monospaced>kill_timing_worker</font>;
+  note right: it died while it ran the setting, or hung on it
+  if (it exited with worker_error_exit_code?) then ([yes])
+    :Throw command_failed;
+    note right: main prints it and the program stops
     stop
   else ([no])
+    :crashed; <<object>>
   endif
-repeat while (fewer than warmup_run_count runs?) is ([yes]) not ([no])
-repeat
-  :Run the kernel once and add its time
-  <font:monospaced>run_kernel_once</font>;
-  if (it ran?) then ([no])
-    :compile_failed or launch_failed; <<object>>
-    stop
-  else ([yes])
-  endif
-repeat while (fewer than timed_run_count runs?) is ([yes]) not ([no])
-:Take the mean of the timed runs' milliseconds
-<font:monospaced>run_kernel_several_times</font>;
-:Work out its TFLOP/s from m, n and k
-<font:monospaced>set_speed</font>;
-:ran, with its milliseconds and TFLOP/s; <<object>>
+else ([yes])
+  :Read the answer
+  <font:monospaced>read_timing_reply, read_gpu_state</font>;
+endif
+if (crashed?) then ([yes])
+  :Remember the copy as crashed, and print a crashed line
+  <font:monospaced>time_kernel_setting, print_crashed_setting</font>;
+  :Start a new worker in its place
+  <font:monospaced>start_timing_worker</font>;
+  note right: as diagram 4 draws it at the start
+else ([no])
+endif
+:ran, with its TFLOP/s and the GPU's state; compile_failed, launch_failed or crashed; or too_slow; <<object>>
 note right
-  time_train_batch turns it into a score and adds the setting to the batch.
-  A setting that ends any other way is dropped, and the next row is read
-  in its place.
+  time_train_batch and time_validation_settings make a row of a setting that
+  ran or failed (make_kernel_setting_row): one that failed, compile_failed,
+  launch_failed or crashed, with its status, 0 TFLOP/s and no milliseconds.
+  A setting that is too_slow is dropped, and the next row is read in its place.
 end note
 stop
 
+|Timing worker|
 group act Run the kernel once: run_kernel_once {
   start
   :View the kernel's entry at the setting's sizes

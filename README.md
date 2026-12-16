@@ -11,7 +11,10 @@ FP8, and AdamW keeps its moments in 8 bits.
 
 > **Status.** The kernels for the forward and input_grad products are written, and the tuner is complete for them.
 > One kernel, `qkv`, has been built and trained so far: see [Results](#results). Each of the others needs its entry
-> written, then a build and a run.
+> written, then a build and a run. The model has since changed: a setting's row now holds what its build, its run and
+> its profile tell about it, and the model predicts all of it. The new model compiles with CUDA 12.8, the training
+> program and a copy of `attention_output_8bit_baseline` linked into its timing program alike, but has not run on a
+> GPU yet.
 
 ## Contents
 
@@ -44,7 +47,8 @@ FP8, and AdamW keeps its moments in 8 bits.
 ## Results
 
 The first run trained the cost model for `qkv`, a linear layer's forward (m = 16,384 rows), on an H100 PCIe (114 SMs,
-top SM clock 1,755 MHz), with the SM clock left free. The run was stopped after step 520 of 3,853, when the machine was
+top SM clock 1,755 MHz), with the SM clock left free. It ran the model as it was then, which read only the knobs and
+predicted one score a setting. The run was stopped after step 520 of 3,853, when the machine was
 turned off; the numbers below are from that part of it.
 
 | Step | Train loss | Validation loss | Model's pick | Batch's best | Batch's median |
@@ -64,8 +68,9 @@ The loss is the mean squared error of the score ln(TFLOP/s / peak); a loss of 0.
 the predicted speed. The validation loss moves from check to check because the learning rate is at its peak (1e-3)
 over these steps; the cosine brings it down over the rest of the run.
 
-Timing dominates the run: each step times 256 settings, 13 runs each, in about 6 s, while the model's own step takes
-about 3 ms. The whole 3,853-step run takes about 6½ hours on one H100 PCIe.
+Timing dominated that run: each step timed 256 settings, 13 runs each, in about 6 s, while the model's own step took
+about 3 ms, so the whole 3,853-step run would have taken about 6½ hours on one H100 PCIe. Training settings are now
+timed with one run each, which shortens the timing; by how much is not yet measured.
 
 ## Requirements
 
@@ -73,7 +78,9 @@ about 3 ms. The whole 3,853-step run takes about 6½ hours on one H100 PCIe.
 | --- | --- | --- |
 | NVIDIA H100 (SXM, PCIe or NVL) | H100 PCIe 80 GB | The kernels use WGMMA, TMA and clusters, which need `sm_90a`. |
 | Linux | Ubuntu | The builder runs shell commands; the programs run from the repository's root. |
-| CUDA toolkit | 12.8 | `nvcc` builds the kernels and the tuning program. At least 12.5, for `cudaGetDriverEntryPointByVersion`; 12.5's `ptxas` crashes on 22 of `attention_output_8bit_baseline`'s copies, which 12.8 builds. |
+| CUDA toolkit | 12.8 | `nvcc` builds the kernels, the timing program and the training program. At least 12.5, for `cudaGetDriverEntryPointByVersion`; 12.5's `ptxas` crashes on 22 of `attention_output_8bit_baseline`'s copies, which 12.8 builds. The timing program links NVML's stub from the toolkit. |
+| Nsight Compute | the toolkit's `ncu` | Profiles each setting that ran. Reading the GPU's counters needs root, or the driver's `NVreg_RestrictProfilingToAdminUsers=0`. |
+| NVIDIA driver | 535 or later | NVML's `nvmlDeviceGetCurrentClocksEventReasons`, which tells why the GPU holds its clocks back. |
 | A C++17 compiler and make | g++, GNU make | Build and run the host programs and the test. |
 | CPU cores | 28 | The build runs one nvcc per core; fewer cores only make it slower. |
 | Disk | about 3 GB free | The 2,560 object files of one kernel's build, and its data set (78 MB). |
@@ -87,7 +94,7 @@ From the repository's root, on a machine with an H100:
 ```sh
 export PATH=/usr/local/cuda/bin:$PATH
 
-# 0. Check that every knob value has a token id (a second).
+# 0. Check dictionary.json against the configs and profile_config.json (a second).
 make test
 
 # 1. Write the data set: 3,000 settings of the kernel, each knob's value picked by its probability (a second).
@@ -97,13 +104,14 @@ make data
 # 2. Build the kernel's copies, all 2,560 by default (build_mode in tuner/config.h), and link the program.
 make build
 
-# 3. Time settings and train the cost model (about 6½ hours), in a session that outlasts the connection.
+# 3. Time and profile settings and train the cost model (hours), in a session that outlasts the connection.
 mkdir -p logs
 tmux new-session -s qkv "make train 2>&1 | tee logs/qkv_train.log"
 ```
 
-Each target compiles the program it runs into `build/` first. `make relink` links the tuning program again after a
-change to `tools/train_cost_model.cu` alone, and `make clean` deletes `build/`.
+Each target compiles the program it runs into `build/` first: `make train` builds the training program,
+`build/train_cost_model`, when it changed. `make relink` links the kernel's timing program again after a change to
+`tools/time_kernel_settings.cu` alone, and `make clean` deletes `build/`.
 
 Reattach to the run with `tmux attach -t qkv`. The model is saved to `models/qkv_8bit_baseline/` every 500 steps and
 at the end. To tune another kernel, change `built_kernel_name` in `tuner/config.h` and run the steps again: the
@@ -113,7 +121,7 @@ What each step prints:
 
 ```text
 $ make test
-ok: every knob value of 15 kernels has a token id
+ok: dictionary.json fits the 15 kernels' knobs and profile_config.json, every token is used and the ids have no gap
 
 $ make data
 data set: data/qkv_8bit_baseline.csv
@@ -123,40 +131,43 @@ $ make build
 program: build/qkv_8bit_baseline/qkv_8bit_baseline
 ```
 
-The tuning program's log is described in [Reading the log](#reading-the-log).
+The training program's log is described in [Reading the log](#reading-the-log).
 
 ## How the tuner works
 
 ### The pipeline
 
 ```text
- kernels_build_config.json     data_set_config.json        dictionary.json
- (each knob: compiled           (each knob's values)       (a token id for each kernel,
-  or launched)                         │                     knob value and status)
-        │                              │                            │
-        ├──────────────┬───────────────┤                            │
-        ▼              ▼               ▼                            │
-  build_kernel   (compiled knobs)  write_data_set                   │
-  one object file per                3,000 settings, by probability │
-  compiled combination               data/<kernel>.csv              │
-        │                                   │                       │
-        ▼                                   ▼                       ▼
-  build/<kernel>/<kernel> ──── the tuning program (train_cost_model.cu) ─────────────┐
-                                 for each step:                                     │
-                                   read the next rows, time them until 256 have run │
-                                   turn each setting into tokens                    │
-                                   one training step of the cost model on them      │
-                                 every 100 steps: measure the validation batch      │
-                                 every 500 steps: save models/<kernel>/     ◄────────┘
+ kernels_build_config.json     data_set_config.json        dictionary.json            profile_config.json
+ (each knob: compiled           (each knob's values)       (a token id for each       (the ncu metric of
+  or launched)                         │                     kernel, knob value         each profiled number)
+        │                              │                     and field)                        │
+        ├──────────────┬───────────────┤                            │                          │
+        ▼              ▼               ▼                            │                          │
+  build_kernel   (compiled knobs)  write_data_set                   │                          │
+  one object file per                3,000 settings, by probability │                          │
+  compiled combination,              data/<kernel>.csv              │                          │
+  its ptxas report in its log               │                       │                          │
+        │                                   ▼                       ▼                          ▼
+        ▼                         build/train_cost_model, the training program ──────────────────────┐
+  build/<kernel>/<kernel>         (train_cost_model.cu)                                              │
+  the timing program,  ◄ a setting ─ for each step:                                                  │
+  run as a worker      ─ its time ►    read the next rows until 256 are timed                        │
+  (time_kernel_settings.cu);  and      profile the batch's settings that ran                         │
+  a new one after a crash;    the      turn each setting's row into tokens                           │
+  once more, under ncu, as    GPU's    one training step of the cost model on them                   │
+  the profile worker          state  every 100 steps: measure the validation batch                   │
+                                     every 500 steps: save models/<kernel>/  ◄───────────────────────┘
 ```
 
-Three programs do the work, each a single source file:
+Four programs do the work, each a single source file:
 
 | Program | Source | Runs on | Does |
 | --- | --- | --- | --- |
 | `write_data_set` | `tools/write_data_set.cpp` | CPU | Writes the kernel's data set of settings. |
-| `build_kernel` | `tools/build_kernel.cpp` | CPU, every core | Builds the kernel's copies, one for each combination of its compiled knobs `build_mode` asks for, and links them with the tuning program. |
-| `<kernel>` (the tuning program) | `tools/train_cost_model.cu` | GPU | Times settings, trains the cost model on them, validates and saves it. |
+| `build_kernel` | `tools/build_kernel.cpp` | CPU, every core | Builds the kernel's copies, one for each combination of its compiled knobs `build_mode` asks for, and links them with the timing program. |
+| `<kernel>` (the timing program) | `tools/time_kernel_settings.cu` | GPU | Runs as the training program's worker: makes the kernel's inputs once, then times each setting it is sent and sends back how its run ended and the GPU's state after it. Run under `ncu`, it is the profile worker too. |
+| `train_cost_model` (the training program) | `tools/train_cost_model.cu` | GPU | Times and profiles settings through the timing program, trains the cost model on them, validates and saves it. |
 
 ### Diagrams
 
@@ -170,11 +181,11 @@ of 4.
 | Number | Diagram | Draws |
 | --- | --- | --- |
 | 0 | [The tuner](docs/0_pipeline_activity_diagram.svg) | The five steps in order, and how `build_mode` orders `make data` and `make build`. |
-| 1 | [make test](docs/1_test_dictionary_activity_diagram.svg) | The check that every knob value has a token id. |
+| 1 | [make test](docs/1_test_dictionary_activity_diagram.svg) | The check of `dictionary.json` against the configs. |
 | 2 | [make data](docs/2_write_data_set_activity_diagram.svg) | How the data set's settings are picked, each knob's value by its probability. |
 | 3 | [make build](docs/3_build_kernel_activity_diagram.svg) | Which copies are built, how they build at once, and the link. |
-| 4 | [make train](docs/4_train_cost_model_activity_diagram.svg) | The training loop: timing a batch, a training step, validation and saving. |
-| 4.1 | [Timing a setting](docs/4_1_time_kernel_setting_activity_diagram.svg) | One setting from its knobs' values to its time, and each way it can be skipped. |
+| 4 | [make train](docs/4_train_cost_model_activity_diagram.svg) | The training loop: timing and profiling a batch, a training step, validation and saving. |
+| 4.1 | [Timing a setting](docs/4_1_time_kernel_setting_activity_diagram.svg) | One setting sent to the timing worker and its time and the GPU's state read back: each way it can fail and be trained on, the one way it is skipped, and the new worker after a crash. |
 | 5 | [python/cost_model.py](docs/5_cost_model_activity_diagram.svg) | Loading a saved model and ranking the settings for a shape. |
 
 How to read them:
@@ -313,7 +324,7 @@ m,n,k,block_rows_per_group,blocks,row_groups,columns,stages,cluster,producer_reg
 16384,3072,5120,128,256,1,128,3,2,48,3,2
 ```
 
-The rows are in random order, so any run of rows is a fair sample of every knob and every shape. The tuning program
+The rows are in random order, so any run of rows is a fair sample of every knob and every shape. The training program
 reads them in order, from the top, and each row is used once. When the rows run out, the training stops and saves
 the model: 3,000 settings fill about 11 steps of 256.
 
@@ -365,7 +376,8 @@ Then it:
 3. runs one nvcc for each combination of compiled values it builds, as many at once as the CPU has cores. Each reads the
    kernel's flags (`--options-file build/attention_output_8bit_baseline/kernel_flags.txt`), passes each compiled knob as a macro
    (`-DKNOB_ROW_GROUPS=2`), and compiles the copy file into its own object file (`-c`), with nvcc's output in a log
-   beside it. Each object file adds its copy of the kernel to a table the tuning program looks settings up in. As
+   beside it. The log holds ptxas's report too (`-Xptxas -v`): each kernel function's registers, spills, stack, static
+   shared memory and constant memory, which go into each setting's row. Each object file adds its copy of the kernel to a table the timing program looks settings up in. As
    each copy ends, it prints a line: the copy, whether it built, how long nvcc took, and how long the whole build has
    run and has left:
 
@@ -379,36 +391,84 @@ Then it:
    `the data set uses 1484 of the 2560 copies of attention_output_8bit_baseline: building them, 2 at once`.
 
    At the end it prints how many copies built and how long a copy took on average, then how long the link took.
-4. lists the object files that built in `objects.txt` and links them with `train_cost_model.cu`, with the same
-   kernel's flags, into `build/<kernel>/<kernel>`.
+4. lists the object files that built in `objects.txt` and links them with `time_kernel_settings.cu`, with the same
+   kernel's flags and NVML, into the timing program, `build/<kernel>/<kernel>`.
 
 A combination that fails to build is reported and left out of the link. Its log says why.
-[Diagram 3](docs/3_build_kernel_activity_diagram.svg) draws the build.
+[Diagram 3](docs/3_build_kernel_activity_diagram.svg) draws the build. The training program, `train_cost_model.cu`,
+names no kernel and is built on its own by `make train`.
 
-If only `train_cost_model.cu` changes, `make relink` links it again without building the copies, which runs:
+If only `time_kernel_settings.cu` changes, `make relink` links it again without building the copies, which runs:
 
 ```sh
 nvcc -O3 -std=c++17 -gencode arch=compute_90a,code=sm_90a \
-  --options-file build/qkv_8bit_baseline/kernel_flags.txt tools/train_cost_model.cu \
-  --options-file build/qkv_8bit_baseline/objects.txt -o build/qkv_8bit_baseline/qkv_8bit_baseline
+  --options-file build/qkv_8bit_baseline/kernel_flags.txt tools/time_kernel_settings.cu \
+  --options-file build/qkv_8bit_baseline/objects.txt -L/usr/local/cuda/lib64/stubs -lnvidia-ml \
+  -o build/qkv_8bit_baseline/qkv_8bit_baseline
 ```
 
 ### Timing a setting
 
-The kernel's inputs are made once, before the training, at the largest shape the data set holds (for `qkv`,
+The training program never runs the kernel itself. It starts the kernel's timing program, `build/<kernel>/<kernel>`,
+as a worker: a process of its own, which it sends each setting to through a pipe, one line at a time, and reads how the
+setting's run ended back from through another. A kernel that crashes the GPU, with an illegal instruction for one,
+breaks the CUDA context of the process that ran it for good: every CUDA call after it fails, and only a new process can
+use the GPU again. With the kernel in a worker, only the worker is lost, and the training goes on.
+
+The worker makes the kernel's inputs once, when it starts, at the largest shape the data set holds (for `qkv`,
 16,384 × 5,120 by 15,360 × 5,120). A setting at a smaller shape runs on views of the first values of those tensors,
 so a new shape costs nothing. (Making new random inputs for each shape took about a second a setting, and left the GPU
 idle.)
 
-A setting then runs:
+The first time a worker uses a copy, it runs it once untimed, since a copy's first launch also loads its code onto the
+GPU. A setting then runs:
 
-- **3 warmup runs**, not counted, so the first launch's extra cost is left out. If a warmup run after the first takes
-  longer than **20 ms**, the setting is marked `too_slow`, skipped, and not trained on.
-- **10 timed runs**, each timed on the GPU with CUDA events. The setting's time is their mean.
+- in training, **1 timed run** and no warmup: a thirteenth of the runs the validation takes, for a little more noise,
+  which the model learns through;
+- in the validation batch, which is timed once and measured all through the training, **3 warmup runs**, not counted,
+  then **10 timed runs**, whose mean is the setting's time.
 
-A setting whose compiled combination did not build, or whose launch fails, is skipped too. Each step keeps timing the
-data set's next rows until 256 settings have run. [Diagram 4.1](docs/4_1_time_kernel_setting_activity_diagram.svg)
-draws these steps, and how a built copy is found for a setting's compiled knobs.
+Each run is timed on the GPU with CUDA events. If any run takes longer than **20 ms**, the setting is marked
+`too_slow`, skipped, and not trained on.
+
+Right after a setting's runs, the worker reads the GPU's state through NVML: its SM and memory clocks, the power it
+draws and may draw, its temperature, and the worst reason it holds its clocks back (power, heat, or none). It sends
+them back with the setting's time, and they go into the setting's row as fields the model learns to predict.
+
+A setting that fails is trained on, so the model learns to rank such settings last: its row holds how it failed, 0
+TFLOP/s and no milliseconds. It fails in one of four ways:
+
+- `compile_failed`: its copy did not build, so it is not run;
+- `launch_failed`: the launch fails, and the worker goes on;
+- `crashed`: the kernel crashes the GPU. The worker answers `crashed` and exits, or dies before it answers, and the
+  training program starts a new one;
+- a hang: the worker gives no answer within **10 s**. The training program ends it, counts the setting as `crashed`
+  and starts a new one.
+
+A crash is taken to come from the copy, what it was built with, so the training program remembers each copy that
+crashed, prints a `crashed` line for it, and counts the copy's later settings as `crashed` without running them: each
+copy costs at most one new worker. Each step keeps timing the data set's next rows until 256 settings are timed.
+[Diagram 4.1](docs/4_1_time_kernel_setting_activity_diagram.svg) draws these steps, and how a built copy is found for a
+setting's compiled knobs.
+
+### Profiling a setting
+
+Once a batch is timed, every setting in it that ran is profiled with Nsight Compute. A second worker starts: the same
+timing program, run under `ncu`, which runs each setting once more and measures how it used the GPU. ncu profiles only
+the kernels run between `cudaProfilerStart` and `cudaProfilerStop`, and the timing program runs an empty marker kernel,
+`mark_setting_kernel`, before each setting's runs there, so the CSV ncu writes, `build/<kernel>/profile.csv`, tells one
+setting's kernels from the next. A setting's numbers are those of its longest kernel, the one that does the work.
+
+`configs/profile_config.json` names the metric each number is read from: the DRAM's bytes and bandwidth, the L2's hit
+rate, the shared memory's throughput and bank conflicts, the tensor cores' use, the occupancy, the warps' stalls, the
+instructions, and the launch: its blocks, its waves and its dynamic shared memory. From the limit each resource
+(registers, shared memory, threads, blocks) puts on the blocks an SM runs at once, the row gets the smallest, the
+resource that sets it, and how full the last wave is.
+
+ncu writes its CSV as it ends, so each batch's settings are profiled in one session that ends with them. A setting
+that crashes the profile worker leaves the settings of its session without a profile, and a new worker profiles the
+rest. Profiling takes far longer than timing: ncu replays each kernel once for each group of metrics it can read
+together.
 
 The GPU's SM clock is left free, as it is when the kernels run in training. The clock moves a little with power and
 heat (1,725 – 1,755 MHz in the first run, at 265 – 305 W), and a setting's time moves with it; this noise is accepted
@@ -416,25 +476,38 @@ rather than locking the clock to a speed the kernels never run at.
 
 ### Scores and the FP8 peak
 
-A setting's speed is its TFLOP/s, 2 × m × n × k / time. Its **score**, which the model learns to predict, is
+A setting's speed is its TFLOP/s, 2 × m × n × k / time. The model's **score** at a hidden number's token is its
+prediction of that number, and the score at the TFLOP/s token ranks the settings. The validation compares a setting's
+TFLOP/s with the peak:
 
 ```text
-score = ln(TFLOP/s / peak)
 peak  = SMs × 8,192 FP8 operations per SM per clock × the GPU's top SM clock
 ```
 
 8,192 is 4 tensor cores × 1,024 FP8 multiply-adds × 2 operations, without sparsity. The SM count and the top clock
 are read from the GPU, so the peak is right for any H100: on an H100 PCIe, 114 × 8,192 × 1,755 MHz = 1,639 TFLOP/s.
 
-A score of 0 is the peak, and each 1 below it is e (2.7) times slower: a setting at 28.9 % of the peak scores −1.24.
-The logarithm makes the loss treat a 10 % error the same on a fast setting and on a slow one, and comparing with the
-peak makes the scores of different shapes comparable.
+The TFLOP/s goes in as every number does, (log2(1 + TFLOP/s) − mean) / spread, so the loss treats a 10 % error about
+the same on a fast setting and on a slow one, and a failed setting, at 0 TFLOP/s, lands below every setting that ran.
 
 ### The cost model
 
-The model reads a setting as a set of tokens and predicts its score.
+The model reads a setting as a row of tokens and predicts the fields its run would show.
 
-**Tokens.** Each knob's value is one token. `dictionary.json` gives each value of each knob its own token id
+**Tokens.** A row is one token for the kernel, one for each knob, then one for each field `dictionary.json` names:
+
+| Part | Fields | Known |
+| --- | --- | --- |
+| Input categories | `occupancy_limit`, `roofline_bound` | before the run: the model reads them |
+| Input numbers | the copy's compile numbers from ptxas; the launch's blocks, waves and occupancy; the product's operations, fewest bytes and their ratio, and the shared memory a block takes; the GPU's SMs, L2, top clock, FP8 peak, bandwidth, driver and CUDA versions | before the run |
+| Hidden categories | `status`, `throttle_reason` | only after the run: the model predicts them |
+| Hidden numbers | `milliseconds`, `tflops`, the GPU's state, the profile's 20 numbers | only after the run |
+
+The launch's numbers are known before a run in principle, from the kernel's resources, but are read from the profile.
+An input with no value, from a setting whose copy did not build or that was not profiled, goes in as its category's
+hidden token or as 0. A `qkv` setting is 1 + 12 knobs + 56 fields = **69 tokens**.
+
+Each knob's value is one token. `dictionary.json` gives each value of each knob its own token id
 (`stages` 3 and `cluster` 2 are different tokens), so the model learns what each value does. The sizes m, n and k are
 different: each has one token id whatever its size, and the size goes in as a number,
 
@@ -443,31 +516,33 @@ normalized size = (log2(size) − 12) / 2
 token row       = embedding_table[size knob's id] + normalized size × value_weight[size knob's id]
 ```
 
-so a size the model never saw still lands between the sizes beside it. A **summary token**, a learned row, is added
-after the knobs' tokens, and the score is read from it. A `qkv` setting is 12 knob tokens + 1 summary token = 13
-tokens.
+so a size the model never saw still lands between the sizes beside it. A number field goes in the same way, as
+(log2(1 + number) − mean) / spread, its mean and spread over the first training batch. A hidden field goes in as its
+token id alone, whatever its value: the model's output at that token is its prediction.
 
 **Blocks.** The tokens go through 3 transformer blocks. Each block is a layer norm, **bidirectional** attention (a
 setting's tokens are a set, with no order, so every token sees every other one and there are no positions), a
 residual add, a layer norm, an MLP (128 → 512 → GELU → 128) and a residual add. Every product runs in 8 bits on the
 tensor cores, and attention's query, key and value are rounded to E4M3 too.
 
-**Score head.** After the last block, the summary token's row goes through a final layer norm, a linear layer and
-GELU (128 → 128), and a weighted sum with a bias gives the score.
+**Heads.** After the last block, every token's row goes through a final layer norm, a linear layer and GELU
+(128 → 128), the readout. Two heads read it: the **score head**, a weighted sum with a bias, gives each token a number,
+the prediction at a hidden number; the **category head**, a linear layer, gives each token a logit for each of the
+hidden categories' 13 values, the prediction at a hidden category.
 
 | Part | Tensors | Parameters |
 | --- | --- | ---: |
-| Token embedding | `embedding_table` {115, 128}, `value_weight` {115, 128}, `summary_token` {1, 128} | 29,568 |
+| Token embedding | `embedding_table` {145, 128}, `value_weight` {145, 128} | 37,120 |
 | Each of 3 blocks | layer norms {128} × 4, `qkv` {384, 128} + bias, attention output {128, 128} + bias, MLP up {512, 128} + bias, MLP down {128, 512} + bias | 198,272 each |
-| Score head | final layer norm {128} × 2, readout {128, 128} + bias, score weight {128}, score bias {4} | 16,900 |
-| **Total** | 45 tensors | **641,284** |
+| Heads | final layer norm {128} × 2, readout {128, 128} + bias, score weight {128}, score bias {4}, category weight {13, 128}, category bias {16} | 18,580 |
+| **Total** | 46 tensors | **650,516** |
 
-vocab_size, 115, is counted from `dictionary.json`'s kernels, knob values and run statuses.
-The score bias has 4 values, of which only the first is used, because AdamW steps a tensor 4 values at a time.
+vocab_size, 145, is the largest token id in `dictionary.json` + 1. The biases of the two heads are padded to a
+multiple of 4, of which only the first values are used, because AdamW steps a tensor 4 values at a time.
 
 ### Training
 
-There is no fixed training set: each step times the data set's next settings until 256 have run, trains one step on
+There is no fixed training set: each step times the data set's next settings until 256 are timed, trains one step on
 those 256, and moves on, so every timed setting is used for exactly one step.
 [Diagram 4](docs/4_train_cost_model_activity_diagram.svg) draws the training loop.
 
@@ -476,12 +551,12 @@ model's parameters:
 
 ```text
 steps = parameters × 20 / (tokens a setting × settings a step)
-      = 641,284 × 20 / (13 × 256) = 3,853 steps, 986,368 settings
+      = 650,516 × 20 / (69 × 256) = 736 steps, 188,416 settings
 ```
 
 | Setting | Value |
 | --- | --- |
-| Loss | Mean squared error of the predicted scores |
+| Loss | One number: each hidden number's squared error and each hidden category's cross entropy, each field's mean over the settings that know it, weighted 1.0 for `tflops` and 0.5 shared by the other 28 hidden fields |
 | Optimizer | AdamW, its first and second moments in FP8 E4M3 (one float scale per warp), float master weights |
 | Peak learning rate | 1e-3 |
 | Schedule | Linear warmup over 200 steps, then half a cosine down to 0 at the last step |
@@ -497,13 +572,13 @@ AdamW's step counter starts at 1, as its bias correction needs.
 
 Before the training starts, the program picks a **validation shape** the model never trains on: each of m, n and k is
 picked at random (seed 5) as a multiple of 64 between its list's smallest and largest value, but not in the list. A
-size with one listed value (m for `qkv`) keeps it. It times 256 settings at that shape, from the data set's own rows
-with the shape changed, once.
+size with one listed value (m for `qkv`) keeps it. It times and profiles 256 settings at that shape, from the data
+set's own rows with the shape changed, once.
 
 Every 100 steps and at the end, it runs the model on that batch, without training on it, and reports:
 
-- the **validation loss**, the model's mean squared error there;
-- **pick**: how close to the peak the setting with the highest predicted score really runs. This is the setting the
+- the **validation loss**, the model's loss there, every hidden field's together;
+- **pick**: how close to the peak the setting with the highest predicted TFLOP/s really runs. This is the setting the
   tuner would choose;
 - **best**: how close to the peak the batch's fastest setting runs. This is the most any choice could get;
 - **median**: how close to the peak the batch's median setting runs: a choice at random.
@@ -518,7 +593,8 @@ the main branch's `export_safetensors.py` writes nanochat's:
 ```text
 models/qkv_8bit_baseline/
 ├── model.safetensors   every parameter, by name, in bfloat16
-├── config.json         the kernel, the knobs in token order, the model's sizes, how sizes are normalized, the step
+├── config.json         the kernel, the knobs in token order, the model's sizes, how sizes and numbers are normalized,
+│                       a row's tokens, the speed field, the step
 └── dictionary.json     the tokenizer: a copy of configs/dictionary.json
 ```
 
@@ -532,7 +608,6 @@ pickle, so loading it runs no code. The tensors, with `embedding_dim` 128 and `<
 | Name | Shape |
 | --- | --- |
 | `embedding_table`, `value_weight` | {vocab_size, 128} |
-| `summary_token` | {1, 128} |
 | `blocks.<b>.ln1.weight`, `.bias` | {128} |
 | `blocks.<b>.qkv.weight`, `.bias` | {384, 128}, {384} |
 | `blocks.<b>.attention_out.weight`, `.bias` | {128, 128}, {128} |
@@ -542,8 +617,9 @@ pickle, so loading it runs no code. The tensors, with `embedding_dim` 128 and `<
 | `lnf.weight`, `.bias` | {128} |
 | `readout.weight`, `.bias` | {128, 128}, {128} |
 | `score.weight`, `.bias` | {128}, {4}: only the first bias value is used |
+| `category.weight`, `.bias` | {13, 128}, {16}: only the first 13 bias values are used |
 
-A weight is `{out, in}`, as `torch.nn.Linear` keeps it. For `qkv` that is 45 tensors, 641,284 parameters.
+A weight is `{out, in}`, as `torch.nn.Linear` keeps it. For `qkv` that is 46 tensors, 650,516 parameters.
 
 `config.json` for `qkv`:
 
@@ -553,15 +629,20 @@ A weight is `{out, in}`, as `torch.nn.Linear` keeps it. For `qkv` that is 45 ten
   "step": 500,
   "knob_names": ["m", "n", "k", "block_rows_per_group", "blocks", "row_groups", "columns", "stages", "cluster",
                  "producer_registers", "in_flight", "promotion_steps"],
-  "vocab_size": 115,
+  "vocab_size": 145,
   "embedding_dim": 128,
   "block_count": 3,
   "head_size": 128,
   "layer_norm_epsilon": 1e-05,
   "size_log2_mean": 12.0,
   "size_log2_spread": 2.0,
-  "score": "ln(tflops / peak_fp8_tflops)",
-  "peak_fp8_tflops": 1639.0
+  "row_tokens": 69,
+  "speed_field": "tflops",
+  "peak_fp8_tflops": 1639.0,
+  "number_statistics": {
+    "tflops": {"mean": 8.6, "spread": 1.2},
+    ...
+  }
 }
 ```
 
@@ -578,6 +659,9 @@ print(tensors["blocks.0.qkv.weight"].shape)           # torch.Size([384, 128])
 ```
 
 ## Using a trained model
+
+> `python/cost_model.py` still reads the model as it was before the rows held fields: a summary token and one score a
+> setting. It cannot load a model trained now until it is brought up to date.
 
 `python/cost_model.py` loads a saved model folder into PyTorch and uses it without a build or a kernel: it predicts
 how fast settings run, and picks the fastest setting for a shape out of every combination
@@ -632,17 +716,19 @@ pick is in `build/<kernel>/objects.txt` before using it.
 
 ## Reading the log
 
-The program first prints its setup:
+The training program first prints its setup:
 
 ```text
 kernel   qkv_8bit_baseline | data set data/qkv_8bit_baseline.csv | 12 knobs
-model    3 blocks | embedding_dim 128 | vocab_size 115 | 641284 parameters
-training 3853 steps x 256 settings = 986368 settings | 20 tokens a parameter | 13 tokens a setting
-lr       peak 1.00e-03 | min 0.00e+00 | 200 warmup steps, then a cosine to step 3853
+model    3 blocks | embedding_dim 128 | vocab_size 145 | 650516 parameters
+row      69 tokens: the kernel, 12 knobs, 56 fields | loss weight 1.00 on tflops, 0.50 shared by the other hidden fields
+training 736 steps x 256 settings = 188416 settings | 20 tokens a parameter | 69 tokens a setting
+lr       peak 1.00e-03 | min 0.00e+00 | 200 warmup steps, then a cosine to step 736
 adamw    beta1 0.900 | beta2 0.950 | eps 1e-08 | weight decay 0.010 | gradient norm clipped at 1.00
-timing   3 warmup runs, then 10 timed runs a setting | a step's loss printed every 10 steps
-gpu      SM clock free | FP8 peak 1639.0 TFLOP/s at the top SM clock
-init     model seed 2 | validation seed 5 | init std 0.020 | sizes as (log2 - 12.0) / 2.0
+timing   training 0 warmup + 1 timed runs a setting | validation 3 warmup + 10 timed runs | a failed setting trained at 0 TFLOP/s | a step's loss printed every 10 steps
+profile  every setting that ran, once more under Nsight Compute | 0 warmup + 1 timed run | its longest kernel measured
+gpu      114 SMs | L2 50 MB | SM clock free, top 1755 MHz | FP8 peak 1639.0 TFLOP/s at the top clock | memory 2039 GB/s
+init     model seed 2 | validation seed 5 | init std 0.020 | sizes as (log2 - 12.0) / 2.0 | numbers as (log2(1 + x) - mean) / spread, over the first batch
 ```
 
 Then three kinds of lines:
@@ -664,19 +750,26 @@ saved    models/qkv_8bit_baseline after step 500
 | | | `shape` | The validation shape. |
 | `saved` | every 500 steps and at the end | | The model was saved to this file. |
 
-What a healthy run looks like: the loss falls from about 3 to below 0.1 within the first 60 steps, as the model learns
-the scores' overall level; the norm, often above 1 at first, settles below 1; and pick reaches best and stays there.
+When a copy crashes the GPU, a `crashed` line names the copy, by its compiled knobs' values, and the setting that
+crashed it. A `profile` line says a profile session's settings keep no profile, because one of them crashed the
+profile worker or ncu's CSV held another number of settings than were sent. The workers' own messages, such as their
+errors, come out in the same log.
+
+What a healthy run looked like with the old model: the loss fell from about 3 to below 0.1 within the first 60 steps,
+as the model learned the scores' overall level; the norm, often above 1 at first, settled below 1; and pick reached
+best and stayed there. The new model's loss sums every hidden field, so its numbers are not comparable.
 
 ## Configuration
 
-Every setting lives in `tuner/config.h` or in one of the three JSON files in `configs/`:
+Every setting lives in `tuner/config.h` or in one of the four JSON files in `configs/`:
 
 | File | Holds |
 | --- | --- |
 | `tuner/config.h` | Every constant the programs use: paths, the kernel to build, nvcc's flags, the data set's size, the model's size, the training's settings, the timing. |
-| `kernels_build_config.json` | Each kernel's knobs, and whether each is `compiled` or `launched`. |
+| `kernels_build_config.json` | Each kernel's file, entry and knobs, whether each knob is `compiled` or `launched`, and the bytes of each value it reads and writes (`input_value_bytes`, `output_value_bytes`). |
 | `data_set_config.json` | Each knob's values, for each kernel. The data set is picked from them by probability, and the builder builds every compiled combination, or only those the data set's settings use. |
-| `dictionary.json` | The token id of each kernel, each knob value, each size knob and each run status. |
+| `dictionary.json` | The token id of each kernel, each knob value, each size knob, and each field of a row: its categories' values and its numbers, inputs and hidden. |
+| `profile_config.json` | The ncu metric each profiled number is read from, the metric of each resource's limit on the blocks an SM runs at once, and the metric of a kernel's time. |
 
 The constants of `config.h` most often changed:
 
@@ -692,8 +785,12 @@ The constants of `config.h` most often changed:
 | `adamw_learning_rate` | 1e-3 | The peak learning rate. |
 | `warmup_steps` | 200 | Steps of linear warmup. |
 | `min_learning_rate` | 0 | The learning rate at the last step. |
-| `warmup_run_count`, `timed_run_count` | 3, 10 | Runs of each setting. |
-| `max_run_milliseconds` | 20 | A setting slower than this is skipped. |
+| `train_warmup_run_count`, `train_timed_run_count` | 0, 1 | Runs of each training setting. |
+| `validation_warmup_run_count`, `validation_timed_run_count` | 3, 10 | Runs of each validation setting. |
+| `max_run_milliseconds` | 20 | A setting with a run slower than this is skipped. |
+| `worker_start_seconds`, `worker_reply_seconds` | 120, 10 | How long the training program waits for a new worker to be ready, and for its answer about a setting. |
+| `profile_reply_seconds` | 120 | How long it waits for the profile worker's answer about a setting. |
+| `speed_loss_weight`, `other_fields_loss_weight` | 1.0, 0.5 | The loss's weight on the TFLOP/s, and the weight the other hidden fields share. |
 | `validation_every` | 100 | Steps between validation measures. |
 | `save_model_every` | 500 | Steps between saves. |
 | `print_loss_every` | 10 | Steps between `step` lines. |
@@ -715,7 +812,7 @@ ATFormer/
 │   ├── token_embedding.cuh        tokens from token ids and sizes
 │   ├── bidirectional_attention_8bit.cuh
 │   ├── layer_norm.cuh, gelu_8bit.cuh, residual.cuh
-│   ├── summary_token.cuh, score_head.cuh, mse_loss.cuh
+│   ├── score_head.cuh, category_head.cuh, mse_loss.cuh, cross_entropy_loss.cuh
 │   └── adamw_8bit.cuh, grad_norm.cuh, attention_8bit.cuh, linear_8bit.cuh, gelu.cuh
 ├── target/                        the language model's kernels, the ones the tuner tunes
 │   └── <kernel>_8bit_baseline.cuh nanochat's 15 hand-tuned kernels, from its main branch
@@ -729,23 +826,35 @@ ATFormer/
 │   ├── config.h                   every constant the programs use
 │   ├── data_set.h                 picks and writes the data set's settings
 │   ├── timing.cuh                 times one launch, and a setting as the mean of its runs
+│   ├── timing_worker.h            starts a worker, and sends it settings and reads their times back
+│   ├── gpu_state.h                reads the GPU's clocks, power, temperature and throttle reason through NVML
+│   ├── machine_numbers.h          reads the GPU's SMs, L2, top clock, FP8 peak and bandwidth
+│   ├── cuda_error.h               turns a failed CUDA call into the tuner's error
+│   ├── compile_log.h              reads ptxas's report from a copy's log
+│   ├── kernel_profile.h           the ncu command, and reading its CSV back by setting
+│   ├── kernel_setting_row.h       fills a setting's row: its run, its copy, its shape, the GPU, its profile
 │   ├── kernel_runs/               one run file for each kernel (attention_output_8bit_baseline_run.cuh)
 │   └── structures/                the tuner's structures, one file each; Error.h and Enums.h at the top
 │       ├── build/                 what the builder reads and makes (Knob, KernelBuildConfig, KernelObjectFile,
 │       │                          KernelCopyBuildResult, BuildMachine)
-│       ├── run/                   a setting, its inputs, how its run ended (KernelSetting, *KernelInput)
-│       ├── cost_model/            the model and its tokens (CostModelParameters, ...Activations, Tokenizer)
+│       ├── run/                   a setting, its inputs, how its run ended, its row, the workers (KernelSetting,
+│       │                          *KernelInput, TimingRequest, TimingWorker, KernelSettingRow, ProfileConfig)
+│       ├── cost_model/            the model and its tokens (CostModelParameters, ...Activations, Tokenizer,
+│       │                          RowToken, NumberStatistic)
 │       └── train/                 what training keeps and reports (CostModelTrainState, TrainBatch, results)
 ├── tools/                         the programs, one file each
 │   ├── write_data_set.cpp         writes a kernel's data set
-│   ├── build_kernel.cpp           builds a kernel's tuning program
-│   └── train_cost_model.cu        times settings, trains, validates and saves the cost model
+│   ├── build_kernel.cpp           builds a kernel's copies and links its timing program
+│   ├── time_kernel_settings.cu    the timing program: times the settings it is sent, as the training's worker
+│   └── train_cost_model.cu        times and profiles settings through the workers, trains, validates and saves
+│                                  the cost model
 ├── python/
 │   ├── cost_model.py              loads a saved model and picks settings, in plain PyTorch
 │   └── requirements.txt
 ├── tests/
-│   └── test_dictionary.cpp        checks every knob value has a token id
-├── configs/                       kernels_build_config.json, data_set_config.json, dictionary.json
+│   └── test_dictionary.cpp        checks dictionary.json against the configs and profile_config.json
+├── configs/                       kernels_build_config.json, data_set_config.json, dictionary.json,
+│                                  profile_config.json
 ├── third_party/
 │   └── json.hpp                   nlohmann/json
 ├── docs/                          a UML activity diagram of each main flow, in PlantUML, each with its rendered .svg;
@@ -760,7 +869,8 @@ ATFormer/
 ├── Makefile                       test, data, build, relink, train, clean
 ├── data/                          written: <kernel>.csv
 ├── models/                        written: <kernel>/ with model.safetensors, config.json, dictionary.json
-├── build/                         written: the programs, and <kernel>/ with its object files, logs and program
+├── build/                         written: the programs, and <kernel>/ with its object files, logs, timing program
+│                                  and profile.csv
 └── logs/                          written: the training logs
 ```
 
@@ -775,8 +885,8 @@ ATFormer/
    "particular to this kernel": what its input holds, how its entry is made (`init_kernel_input`), which knobs are
    its sizes (`set_kernel_size`) and how its entry is viewed at a setting's sizes (`make_kernel_entry_view`). The
    second part, "the same in every run file", stays as it is.
-3. **Its configs.** Add the kernel to `configs/kernels_build_config.json` with its `file`, `function`, `entry` and
-   knobs, their values to
+3. **Its configs.** Add the kernel to `configs/kernels_build_config.json` with its `file`, `function`, `entry`, the
+   bytes of its values (`input_value_bytes`, `output_value_bytes`) and knobs, their values to
    `configs/data_set_config.json`, and a token id for the kernel and for each new knob value to
    `configs/dictionary.json`. `make test` says which values still have no token id.
 4. **Build and run.** Set `built_kernel_name` in `config.h` and follow [Quick start](#quick-start).
@@ -790,8 +900,10 @@ ATFormer/
 | `cannot open the file: data/<kernel>.csv` | The data set was not written, or the programs ran from another folder. Run `make data` from the repository's root. |
 | Each step takes far longer than 6 s | Too many slow settings: check that `blocks` and `block_rows_per_group` start at 64 and 16, and that `max_run_milliseconds` is set. |
 | The loss jumps from check to check | Expected while the learning rate is at its peak; watch the trend across several checks. |
-| `make build` reports some copies failed, their logs ending in a `ptxas` crash | CUDA 12.5's `ptxas` crashes on some copies. Build with CUDA 12.8, which builds them all; or train as it is, since a setting whose copy did not build is skipped as `compile_failed`. |
-| The run stops before the last step | The data set ran out of rows that ran. Settings that are too slow are skipped, and so is a setting whose copy was not built: with `build_mode` `data_set`, after a new `make data`, run `make build` again. Otherwise write the data set with a larger `data_set_settings`. |
+| `make build` reports some copies failed, their logs ending in a `ptxas` crash | CUDA 12.5's `ptxas` crashes on some copies. Build with CUDA 12.8, which builds them all; or train as it is, since a setting whose copy did not build is trained on as `compile_failed`. |
+| Every batch prints a `profile` line saying its settings keep no profile | ncu could not read the GPU's counters: run as root, or set the driver's `NVreg_RestrictProfilingToAdminUsers=0`. `build/<kernel>/profile.csv` holds ncu's own message. |
+| `error: a command failed: build/<kernel>/<kernel>` | The timing worker could not start, or met an error of its own; its message is printed just above. Run `make build` if the timing program is missing. |
+| The run stops before the last step | The data set ran out of rows. Settings that are too slow are skipped: write the data set with a larger `data_set_settings`. With `build_mode` `data_set`, after a new `make data`, run `make build` again, or the new data set's copies are trained on as `compile_failed`. |
 
 ## Limitations
 
@@ -805,6 +917,20 @@ ATFormer/
   setting for each shape for the kernels to use.
 - The `head` and `_weight_grad` kernels keep one value for each knob and are not tuned.
 - Settings over 20 ms are skipped, so the model has never seen them; it may predict them too fast.
+- A crash is taken to come from the copy, so when a crash depends on a launched knob or the shape, the copy's other
+  settings are trained on as crashed too.
+- A training setting is timed with one run, so its time carries the clock's noise in full.
+- Every setting that ran is profiled, which takes far longer than timing it.
+- The category head's softmax runs over all 13 values of both hidden categories at once, so a token can give some of
+  its probability to the other category's values; the model learns to put it on its own.
+- `input_value_bytes` and `output_value_bytes` are set by hand from what each kernel reads and writes, and the fewest
+  bytes they give leave out the scales the 8-bit kernels read beside their values.
+- Of several kernel functions in a copy, ptxas's numbers are taken from the one with the most registers, and ncu's
+  from the kernel that ran longest; a copy whose work is split evenly between kernels is described by one of them.
+  Each copy's log also reports the small kernels the shared headers hold (rounding, converting, filling): in a copy of
+  `attention_output_8bit_baseline` the main kernel uses 168 registers and the largest rounding kernel 160, so a main
+  kernel that uses fewer registers than that would be misread.
+- CUDA 12.8's ptxas no longer reports a kernel's constant memory, so `constant_memory_bytes` is 0 in every row.
 
 ## References
 

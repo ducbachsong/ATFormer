@@ -12,25 +12,28 @@
 namespace tuner {
 
 template <typename Input>
-KernelRunResult run_kernel_several_times(const Input& kernel_input);
+KernelRunResult run_kernel_several_times(const Input& kernel_input, int warmup_run_count, int timed_run_count);
 template <typename Launch>
 KernelRunResult time_kernel_launch(const Launch& launch);
 
 /// Runs the kernel warmup_run_count times without keeping the time, then timed_run_count times, and returns their mean
-/// milliseconds. The first run that fails is returned as it is, and a setting whose warmup run takes longer than
+/// milliseconds. The first run that fails is returned as it is, and a setting with a run longer than
 /// max_run_milliseconds is returned as too slow, with that run's time.
 ///
-///   kernel_input   what the kernel runs on, with the knobs of the setting to time
+///   kernel_input      what the kernel runs on, with the knobs of the setting to time
+///   warmup_run_count  runs before the timed ones, not counted
+///   timed_run_count   runs whose mean is the setting's time
 template <typename Input>
-KernelRunResult run_kernel_several_times(const Input& kernel_input) {
+KernelRunResult run_kernel_several_times(const Input& kernel_input, int warmup_run_count, int timed_run_count) {
+  // Every run is judged on its time, the warmup runs too: the copy's code is already on the GPU, since the timing
+  // worker runs each copy once before its first setting, so no run's time counts the loading.
   // run_kernel_once takes the run file's own input, so it is found in the run file the program includes.
   for (int run = 0; run < warmup_run_count; ++run) {
     KernelRunResult warmup_result = run_kernel_once(kernel_input);
     const bool warmup_ran = warmup_result.has_run();
     if (!warmup_ran) return warmup_result;
-    // The first run may load the kernel's code onto the GPU, so the time is judged from the second run on.
     const double warmup_milliseconds = warmup_result.get_milliseconds();
-    const bool is_too_slow = run > 0 && warmup_milliseconds > max_run_milliseconds;
+    const bool is_too_slow = warmup_milliseconds > max_run_milliseconds;
     if (is_too_slow) {
       warmup_result.set_status(RunStatus::too_slow);
       return warmup_result;
@@ -39,10 +42,15 @@ KernelRunResult run_kernel_several_times(const Input& kernel_input) {
 
   double total_milliseconds = 0.0;
   for (int run = 0; run < timed_run_count; ++run) {
-    const KernelRunResult run_result = run_kernel_once(kernel_input);
+    KernelRunResult run_result = run_kernel_once(kernel_input);
     const bool ran = run_result.has_run();
     if (!ran) return run_result;
     const double milliseconds = run_result.get_milliseconds();
+    const bool is_too_slow = milliseconds > max_run_milliseconds;
+    if (is_too_slow) {
+      run_result.set_status(RunStatus::too_slow);
+      return run_result;
+    }
     total_milliseconds += milliseconds;
   }
 

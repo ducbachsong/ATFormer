@@ -2,11 +2,14 @@
 #ifndef TUNER_STRUCTURES_BUILD_COMPILED_KNOB_H
 #define TUNER_STRUCTURES_BUILD_COMPILED_KNOB_H
 
+#include <algorithm>
 #include <cstddef>
 #include <string>
 #include <vector>
 
 #include "../Enums.h"
+#include "../Error.h"
+#include "../run/KernelSetting.h"
 #include "KernelBuildConfig.h"
 #include "Knob.h"
 
@@ -47,6 +50,24 @@ class CompiledKnob : public Knob {
       compiled_knob_names.push_back(knob_name);
     }
     return compiled_knob_names;
+  }
+
+  /// Returns where each compiled knob's value sits in a line of the data set, in kernels_build_config.json's order of
+  /// the compiled knobs.
+  ///
+  ///   kernel_build_config   the kernel, for its compiled knobs' names
+  ///   settings_path         the kernel's data set, whose first line names its knobs
+  static std::vector<std::size_t> find_compiled_knob_places(const KernelBuildConfig& kernel_build_config, const std::string& settings_path) {
+    const std::vector<std::string> knob_names = KernelSetting::get_all_knob_names(settings_path);
+    const std::vector<std::string> compiled_knob_names = get_compiled_knob_names(kernel_build_config);
+    std::vector<std::size_t> compiled_knob_places;
+    for (const std::string& compiled_knob_name : compiled_knob_names) {
+      const auto name_place = std::find(knob_names.begin(), knob_names.end(), compiled_knob_name);
+      if (name_place == knob_names.end()) throw Error(error_message::not_found, compiled_knob_name, settings_path);
+      const std::size_t compiled_knob_place = static_cast<std::size_t>(name_place - knob_names.begin());
+      compiled_knob_places.push_back(compiled_knob_place);
+    }
+    return compiled_knob_places;
   }
 
   /// Returns every combination of the compiled knobs' values, one value for each knob in their order: one build each.

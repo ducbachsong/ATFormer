@@ -1,7 +1,7 @@
 // KernelBuildConfig.h: one kernel as kernels_build_config.json and data_set_config.json describe it, with its knobs,
 // and the reading of those files. kernels_build_config.json says what the kernel runs (its file, the function the
-// tuner times, and the entry structure it runs on), which knobs it has and whether each is compiled or launched;
-// data_set_config.json gives each knob's values.
+// tuner times, and the entry structure it runs on), the bytes of each value it reads and writes, which knobs it has
+// and whether each is compiled or launched; data_set_config.json gives each knob's values.
 #ifndef TUNER_STRUCTURES_BUILD_KERNEL_BUILD_CONFIG_H
 #define TUNER_STRUCTURES_BUILD_KERNEL_BUILD_CONFIG_H
 
@@ -24,6 +24,8 @@ class KernelBuildConfig {
   std::string file_;  // The kernel's file, from the repository's root.
   std::string function_;  // The kernel's entry function, which the tuner times, with the compiled knobs as its template.
   std::string entry_;  // The entry structure the function runs on, made once with the kernel's inputs.
+  int input_value_bytes_ = 0;  // The bytes of each value of its two inputs, the m x k and the n x k.
+  int output_value_bytes_ = 0;  // The bytes it moves for each value of its m x n output: written, and read too if added onto.
   std::vector<Knob> knobs_;  // Its knobs, in kernels_build_config.json's order.
 
  public:
@@ -35,6 +37,10 @@ class KernelBuildConfig {
   void set_function(const std::string& function) { function_ = function; }
   const std::string& get_entry() const { return entry_; }
   void set_entry(const std::string& entry) { entry_ = entry; }
+  int get_input_value_bytes() const { return input_value_bytes_; }
+  void set_input_value_bytes(int input_value_bytes) { input_value_bytes_ = input_value_bytes; }
+  int get_output_value_bytes() const { return output_value_bytes_; }
+  void set_output_value_bytes(int output_value_bytes) { output_value_bytes_ = output_value_bytes; }
   const std::vector<Knob>& get_knobs() const { return knobs_; }
   void set_knobs(const std::vector<Knob>& knobs) { knobs_ = knobs; }
 
@@ -73,12 +79,18 @@ class KernelBuildConfig {
       const std::string file = read_text(kernel_json, file_key);
       const std::string function = read_text(kernel_json, function_key);
       const std::string entry = read_text(kernel_json, entry_key);
+      const nlohmann::ordered_json& input_value_bytes_json = kernel_json.at(input_value_bytes_key);
+      const int input_value_bytes = input_value_bytes_json.get<int>();
+      const nlohmann::ordered_json& output_value_bytes_json = kernel_json.at(output_value_bytes_key);
+      const int output_value_bytes = output_value_bytes_json.get<int>();
       const std::vector<Knob> knobs = read_knobs(kernel_json, data_set_kernel_json);
       KernelBuildConfig kernel_build_config;
       kernel_build_config.set_name(kernel_name);
       kernel_build_config.set_file(file);
       kernel_build_config.set_function(function);
       kernel_build_config.set_entry(entry);
+      kernel_build_config.set_input_value_bytes(input_value_bytes);
+      kernel_build_config.set_output_value_bytes(output_value_bytes);
       kernel_build_config.set_knobs(knobs);
       kernel_build_configs.push_back(kernel_build_config);
     }

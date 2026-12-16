@@ -1,4 +1,4 @@
-// CostModelWorkspace.cuh: the buffers the cost model's blocks and score head share, used only inside one call.
+// CostModelWorkspace.cuh: the buffers the cost model's blocks and heads share, used only inside one call.
 #ifndef TUNER_STRUCTURES_COST_MODEL_COST_MODEL_WORKSPACE_CUH
 #define TUNER_STRUCTURES_COST_MODEL_COST_MODEL_WORKSPACE_CUH
 
@@ -7,8 +7,9 @@
 
 namespace tuner {
 
-/// The buffers the blocks and the score head share. What is in them is used only inside one call and written over
-/// by the next, so one set is enough for all of them. Below, tokens is knob_count + 1.
+/// The buffers the blocks and the heads share. What is in them is used only inside one call and written over by the
+/// next, so one set is enough for all of them. Below, tokens is a row's tokens and categories the hidden categories'
+/// values.
 class CostModelWorkspace {
  private:
   // The forward's.
@@ -20,14 +21,14 @@ class CostModelWorkspace {
   Linear8bitWorkspace attention_out_linear_;
   Linear8bitWorkspace mlp_up_linear_;
   Linear8bitWorkspace mlp_down_linear_;
-  Linear8bitWorkspace readout_linear_;  // The score head's linear layer, which runs once, after the last block.
+  Linear8bitWorkspace readout_linear_;  // The readout's linear layer, which runs once, after the last block.
   // The loss's.
-  Tensor scores_grad_;  // {settings} float: how the loss changes with each score.
+  Tensor scores_grad_;  // {settings x tokens} float: how the loss changes with each score.
+  Tensor category_logits_grad_;  // {settings x tokens, categories} float: how the loss changes with each logit.
   Tensor loss_;  // {1} float: the batch's loss.
   // The backward's, in the order it writes them.
-  Tensor readout_input_grad_;  // {settings, embedding_dim} bfloat16
-  Tensor lnf_output_grad_;  // {settings, embedding_dim} bfloat16
-  Tensor summary_grad_;  // {settings, 1, embedding_dim} bfloat16
+  Tensor readout_input_grad_;  // {settings x tokens, embedding_dim} bfloat16
+  Tensor lnf_output_grad_;  // {settings x tokens, embedding_dim} bfloat16
   // A block's output gradient and its input gradient. The backward swaps them after each block, since one block's
   // input gradient is the output gradient of the block before it.
   Tensor block_output_grad_;  // {settings, tokens, embedding_dim} bfloat16
@@ -56,14 +57,14 @@ class CostModelWorkspace {
   void set_readout_linear(const Linear8bitWorkspace& readout_linear) { readout_linear_ = readout_linear; }
   const Tensor& get_scores_grad() const { return scores_grad_; }
   void set_scores_grad(const Tensor& scores_grad) { scores_grad_ = scores_grad; }
+  const Tensor& get_category_logits_grad() const { return category_logits_grad_; }
+  void set_category_logits_grad(const Tensor& category_logits_grad) { category_logits_grad_ = category_logits_grad; }
   const Tensor& get_loss() const { return loss_; }
   void set_loss(const Tensor& loss) { loss_ = loss; }
   const Tensor& get_readout_input_grad() const { return readout_input_grad_; }
   void set_readout_input_grad(const Tensor& readout_input_grad) { readout_input_grad_ = readout_input_grad; }
   const Tensor& get_lnf_output_grad() const { return lnf_output_grad_; }
   void set_lnf_output_grad(const Tensor& lnf_output_grad) { lnf_output_grad_ = lnf_output_grad; }
-  const Tensor& get_summary_grad() const { return summary_grad_; }
-  void set_summary_grad(const Tensor& summary_grad) { summary_grad_ = summary_grad; }
   const Tensor& get_block_output_grad() const { return block_output_grad_; }
   void set_block_output_grad(const Tensor& block_output_grad) { block_output_grad_ = block_output_grad; }
   const Tensor& get_block_input_grad() const { return block_input_grad_; }

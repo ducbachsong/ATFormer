@@ -1,9 +1,8 @@
-// build_kernel.cpp: the program that builds the tuner's program for one kernel, on the CPU, using every core at once.
+// build_kernel.cpp: the program that builds the timing program for one kernel, on the CPU, using every core at once.
 // It compiles the kernel once for each combination of its compiled knobs' values that build_mode asks for (every
 // combination, or those the data set's settings use), each into its own object file with its log beside it, then links
-// them all with the tuner's main file into one program. It runs from the repository's root; with build_mode data_set,
-// after the data set is written.
-#include <algorithm>
+// them all with the timing program's main file into one program. It runs from the repository's root; with build_mode
+// data_set, after the data set is written.
 #include <cctype>
 #include <chrono>
 #include <cmath>
@@ -53,12 +52,10 @@ std::string write_kernel_flags(const KernelBuildConfig& kernel_build_config, con
 std::string make_run_path(const std::string& kernel_name);
 std::vector<std::vector<int>> make_compiled_combinations(const KernelBuildConfig& kernel_build_config, const std::string& settings_path);
 std::vector<std::vector<int>> group_compiled_combinations(const KernelBuildConfig& kernel_build_config, const std::string& settings_path);
-std::vector<std::size_t> find_compiled_knob_places(const KernelBuildConfig& kernel_build_config, const std::string& settings_path);
 std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build_config, const std::vector<std::vector<int>>& compiled_combinations, const std::string& source_path, const std::string& kernel_flags_path, const std::string& build_folder = default_build_folder);
 void print_build_start(const std::string& kernel_name, std::size_t copy_count, std::size_t combination_count, std::size_t worker_count);
 void print_kernel_copy_build_result(const KernelCopyBuildResult& kernel_copy_build_result, const std::string& file_stem);
 std::string make_duration_text(double seconds);
-std::string make_file_stem_from_compiled_values(const std::vector<int>& compiled_values);
 std::string build_command(const std::vector<CompiledKnob>& compiled_knobs, const std::vector<int>& compiled_values, const std::string& source_path, const std::string& kernel_flags_path, const std::string& object_path, const std::string& log_path);
 std::string make_nvcc_flags();
 std::string make_knob_macro_name(const std::string& knob_name);
@@ -96,7 +93,7 @@ int main() {
 
     std::printf("linking the program\n");
     const std::chrono::steady_clock::time_point link_start_time = std::chrono::steady_clock::now();
-    const std::string program_path = link_objects_into_program(kernel_build_config, built_kernel_object_files, kernel_flags_path, tune_main_path);
+    const std::string program_path = link_objects_into_program(kernel_build_config, built_kernel_object_files, kernel_flags_path, timing_main_path);
     const double link_seconds = measure_seconds_since(link_start_time);
     const char* program_text = program_path.c_str();
     std::printf("program: %s, linked in %.1f s\n", program_text, link_seconds);
@@ -214,41 +211,18 @@ std::vector<std::vector<int>> make_compiled_combinations(const KernelBuildConfig
 ///   kernel_build_config   the kernel, for its compiled knobs
 ///   settings_path         the kernel's data set, as write_data_set writes it
 std::vector<std::vector<int>> group_compiled_combinations(const KernelBuildConfig& kernel_build_config, const std::string& settings_path) {
-  const std::vector<std::size_t> compiled_knob_places = find_compiled_knob_places(kernel_build_config, settings_path);
+  const std::vector<std::size_t> compiled_knob_places = CompiledKnob::find_compiled_knob_places(kernel_build_config, settings_path);
   // A set keeps each combination once, however many settings use it.
   std::set<std::vector<int>> compiled_combinations;
   std::ifstream settings_file = KernelSetting::open_settings_file(settings_path);
   std::string line;
   while (std::getline(settings_file, line)) {
     const KernelSetting kernel_setting = KernelSetting::read_kernel_setting(line);
-    const std::vector<int>& knob_values = kernel_setting.get_knob_values();
-    std::vector<int> compiled_values;
-    for (const std::size_t compiled_knob_place : compiled_knob_places) {
-      const int compiled_value = knob_values[compiled_knob_place];
-      compiled_values.push_back(compiled_value);
-    }
+    const std::vector<int> compiled_values = kernel_setting.make_compiled_values(compiled_knob_places);
     compiled_combinations.insert(compiled_values);
   }
   const std::vector<std::vector<int>> grouped_compiled_combinations(compiled_combinations.begin(), compiled_combinations.end());
   return grouped_compiled_combinations;
-}
-
-/// Returns where each compiled knob's value sits in a line of the data set, in kernels_build_config.json's order of the
-/// compiled knobs.
-///
-///   kernel_build_config   the kernel, for its compiled knobs' names
-///   settings_path         the kernel's data set, whose first line names its knobs
-std::vector<std::size_t> find_compiled_knob_places(const KernelBuildConfig& kernel_build_config, const std::string& settings_path) {
-  const std::vector<std::string> knob_names = KernelSetting::get_all_knob_names(settings_path);
-  const std::vector<std::string> compiled_knob_names = CompiledKnob::get_compiled_knob_names(kernel_build_config);
-  std::vector<std::size_t> compiled_knob_places;
-  for (const std::string& compiled_knob_name : compiled_knob_names) {
-    const auto name_place = std::find(knob_names.begin(), knob_names.end(), compiled_knob_name);
-    if (name_place == knob_names.end()) throw Error(error_message::not_found, compiled_knob_name, settings_path);
-    const std::size_t compiled_knob_place = static_cast<std::size_t>(name_place - knob_names.begin());
-    compiled_knob_places.push_back(compiled_knob_place);
-  }
-  return compiled_knob_places;
 }
 
 /// Compiles the source once for each combination of the compiled knobs' values it is given, all at once, each into its
@@ -268,9 +242,9 @@ std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build
   const std::size_t combination_count = CompiledKnob::count_compiled_combinations(compiled_knobs);
   std::vector<KernelObjectFile> kernel_object_files;
   for (const std::vector<int>& compiled_values : compiled_combinations) {
-    const std::string file_stem = make_file_stem_from_compiled_values(compiled_values);
+    const std::string file_stem = KernelObjectFile::make_file_stem_from_compiled_values(compiled_values);
     const std::string object_path = kernel_folder + "/" + file_stem + object_extension;
-    const std::string log_path = kernel_folder + "/" + file_stem + log_extension;
+    const std::string log_path = KernelObjectFile::make_log_path(kernel_name, compiled_values, build_folder);
     const std::string command = build_command(compiled_knobs, compiled_values, source_path, kernel_flags_path, object_path, log_path);
     KernelObjectFile kernel_object_file;
     kernel_object_file.set_compiled_values(compiled_values);
@@ -288,7 +262,7 @@ std::vector<KernelObjectFile> build_kernel(const KernelBuildConfig& kernel_build
     const std::size_t copy_index = kernel_copy_build_result.get_copy_index();
     const KernelObjectFile& kernel_object_file = kernel_object_files[copy_index];
     const std::vector<int>& compiled_values = kernel_object_file.get_compiled_values();
-    const std::string file_stem = make_file_stem_from_compiled_values(compiled_values);
+    const std::string file_stem = KernelObjectFile::make_file_stem_from_compiled_values(compiled_values);
     print_kernel_copy_build_result(kernel_copy_build_result, file_stem);
   };
   // One command runs on each core at a time: when a command finishes, its core takes the next one not yet started.
@@ -360,23 +334,8 @@ std::string make_duration_text(double seconds) {
   return duration_text;
 }
 
-/// Returns the file name, without its extension, that a copy's object file and log share: its compiled knobs' values
-/// joined by "_".
-///
-///   compiled_values   one value for each compiled knob
-std::string make_file_stem_from_compiled_values(const std::vector<int>& compiled_values) {
-  std::string file_stem;
-  for (std::size_t index = 0; index < compiled_values.size(); ++index) {
-    const std::string separator = index == 0 ? "" : "_";
-    const int compiled_value = compiled_values[index];
-    const std::string value_text = std::to_string(compiled_value);
-    file_stem += separator + value_text;
-  }
-  return file_stem;
-}
-
 /// Returns the nvcc command that compiles the source into an object file at the compiled knobs' values, and writes what
-/// nvcc prints into a log.
+/// nvcc prints into a log, with ptxas's report of each function's registers, spills, stack and memory.
 ///
 ///   compiled_knobs      the kernel's compiled knobs, for their names
 ///   compiled_values     one value for each compiled knob, in the same order
@@ -387,7 +346,7 @@ std::string make_file_stem_from_compiled_values(const std::vector<int>& compiled
 std::string build_command(const std::vector<CompiledKnob>& compiled_knobs, const std::vector<int>& compiled_values, const std::string& source_path, const std::string& kernel_flags_path, const std::string& object_path, const std::string& log_path) {
   const std::string flags = make_nvcc_flags();
   std::ostringstream command;
-  command << nvcc_path << ' ' << flags << ' ' << compile_only_flag;
+  command << nvcc_path << ' ' << flags << ' ' << compile_only_flag << ' ' << ptxas_options_flag << ' ' << ptxas_verbose_flag;
   // A compiled knob is a template parameter of the kernel, so each value needs its own build: each compiled knob goes
   // in as a macro of its own. Launched knobs are given when the kernel runs, so they are not in the command.
   for (std::size_t knob_index = 0; knob_index < compiled_knobs.size(); ++knob_index) {
@@ -465,8 +424,8 @@ double measure_seconds_since(std::chrono::steady_clock::time_point start_time) {
   return passed_duration.count();
 }
 
-/// Compiles the tuner's main file and links it with every built copy into the program that tunes the kernel, and
-/// returns the program's path. The program is named for the kernel and sits beside its object files.
+/// Compiles the timing program's main file and links it with every built copy into the program that times the kernel's
+/// settings, and returns the program's path. The program is named for the kernel and sits beside its object files.
 ///
 ///   kernel_build_config         the kernel, for its name
 ///   built_kernel_object_files   the copies whose build succeeded, as select_built_kernel_object_files returns them
@@ -502,9 +461,9 @@ void write_object_list(const std::vector<KernelObjectFile>& built_kernel_object_
 }
 
 /// Returns the nvcc command that compiles the main file, with the kernel's flags, and links it with the object files
-/// the list names into one program.
+/// the list names and with NVML into one program.
 ///
-///   kernel_flags_path   the kernel's flags, which say which kernel the main file tunes
+///   kernel_flags_path   the kernel's flags, which say which kernel the main file times
 ///   main_path           the file with the program's main
 ///   object_list_path    the file that lists the object files, as write_object_list writes it
 ///   program_path        where nvcc writes the program
@@ -513,6 +472,7 @@ std::string make_link_command(const std::string& kernel_flags_path, const std::s
   std::ostringstream command;
   command << nvcc_path << ' ' << flags << ' ' << options_file_flag << ' ' << kernel_flags_path << ' ' << main_path;
   command << ' ' << options_file_flag << ' ' << object_list_path;
+  command << ' ' << library_folder_flag << nvml_library_folder << ' ' << library_flag << nvml_library_name;
   command << ' ' << output_flag << ' ' << program_path;
   return command.str();
 }

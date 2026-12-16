@@ -12,8 +12,9 @@ enum class RunType { compiled, launched };
 /// each combination the data set's settings use.
 enum class BuildMode { all, data_set };
 
-/// How a setting's run ended, as the dictionary's status names it.
-enum class RunStatus { not_run, ran, compile_failed, launch_failed, too_slow };
+/// How a setting's run ended, as the dictionary's status names it. crashed: the run broke its process's CUDA context,
+/// or the worker that ran it stopped answering. too_slow is no status in the dictionary: such a setting is skipped.
+enum class RunStatus { not_run, ran, compile_failed, launch_failed, too_slow, crashed };
 
 }  // namespace tuner
 

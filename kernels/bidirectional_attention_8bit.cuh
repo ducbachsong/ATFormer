@@ -25,16 +25,25 @@
 #include "../common/tensor.cuh"
 #include "attention_8bit.cuh"
 
-// The most tokens a setting can have. The backward keeps four lists of this many rows in shared memory: 47 KB, under
-// the 48 KB a block can have without asking for more.
-constexpr int bidirectional_attention_8bit_max_tokens = 36;
+// The most tokens a setting can have. Each block keeps its setting's rows in shared memory sized for its tokens. The
+// backward needs the most: for each token, two rows of head_size floats and two of token_count floats, 210 KB at 112
+// tokens, under the 227 KB an H100 block can ask for. The softmax takes one thread for each token, so there can be no
+// more tokens than a block's head_size threads either.
+constexpr int bidirectional_attention_8bit_max_tokens = 112;
 // One thread for each of a head's columns.
 constexpr int bidirectional_attention_8bit_threads_per_block = ATTENTION_8BIT_HEAD_SIZE;
+// The forward keeps two lists of rows of head_size values and one of rows of token_count values; the backward two of
+// each.
+constexpr std::size_t bidirectional_attention_8bit_forward_head_lists = 2;
+constexpr std::size_t bidirectional_attention_8bit_forward_token_lists = 1;
+constexpr std::size_t bidirectional_attention_8bit_backward_head_lists = 2;
+constexpr std::size_t bidirectional_attention_8bit_backward_token_lists = 2;
 
 inline void bidirectional_attention_8bit_forward(const Tensor& output, const Tensor& probabilities, const Tensor& query_8bit, const Tensor& key_8bit, const Tensor& value_8bit, const Tensor& query_scales, const Tensor& key_scales, const Tensor& value_scales, const Tensor& qkv);
 inline void bidirectional_attention_8bit_backward(const Tensor& qkv_grad, const Tensor& output_grad, const Tensor& probabilities, const Tensor& query_8bit, const Tensor& key_8bit, const Tensor& value_8bit, const Tensor& query_scales, const Tensor& key_scales, const Tensor& value_scales);
 static __global__ void bidirectional_attention_8bit_forward_kernel(nv_bfloat16* output, float* probabilities, const __nv_fp8_e4m3* query_8bit, const __nv_fp8_e4m3* key_8bit, const __nv_fp8_e4m3* value_8bit, const float* query_scales, const float* key_scales, const float* value_scales, int head_count, int token_count);
 static __global__ void bidirectional_attention_8bit_backward_kernel(nv_bfloat16* qkv_grad, const nv_bfloat16* output_grad, const float* probabilities, const __nv_fp8_e4m3* query_8bit, const __nv_fp8_e4m3* key_8bit, const __nv_fp8_e4m3* value_8bit, const float* query_scales, const float* key_scales, const float* value_scales, int head_count, int token_count);
+inline std::size_t count_bidirectional_attention_8bit_shared_bytes(std::size_t token_count, std::size_t head_lists, std::size_t token_lists);
 
 /// Rounds qkv's query, key and value to E4M3, then writes softmax(query keyᵀ / sqrt(head_size)) value over every
 /// token, and keeps the probabilities for the backward.
@@ -56,8 +65,13 @@ inline void bidirectional_attention_8bit_forward(const Tensor& output, const Ten
     std::fprintf(stderr, "error: bidirectional_attention_8bit takes at most %d tokens and heads of %d; got %zu, %zu\n", bidirectional_attention_8bit_max_tokens, ATTENTION_8BIT_HEAD_SIZE, token_count, head_size);
     std::exit(EXIT_FAILURE);
   }
-  // One block for each (setting, head).
+  // One block for each (setting, head), with shared memory for its setting's tokens. A block asks for more than 48 KB
+  // only when the kernel says it may.
   const unsigned blocks = static_cast<unsigned>(settings * head_count);
+  const std::size_t shared_bytes = count_bidirectional_attention_8bit_shared_bytes(token_count, bidirectional_attention_8bit_forward_head_lists, bidirectional_attention_8bit_forward_token_lists);
+  const int shared_byte_count = static_cast<int>(shared_bytes);
+  const cudaError_t attribute_status = cudaFuncSetAttribute(bidirectional_attention_8bit_forward_kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, shared_byte_count);
+  cudaCheck(attribute_status);
   nv_bfloat16* output_data = output.data_ptr<nv_bfloat16>();
   float* probabilities_data = probabilities.data();
   const __nv_fp8_e4m3* query_8bit_data = query_8bit.data_ptr<__nv_fp8_e4m3>();
@@ -66,7 +80,7 @@ inline void bidirectional_attention_8bit_forward(const Tensor& output, const Ten
   const float* query_scales_data = query_scales.data();
   const float* key_scales_data = key_scales.data();
   const float* value_scales_data = value_scales.data();
-  bidirectional_attention_8bit_forward_kernel<<<blocks, bidirectional_attention_8bit_threads_per_block>>>(output_data, probabilities_data, query_8bit_data, key_8bit_data, value_8bit_data, query_scales_data, key_scales_data, value_scales_data, static_cast<int>(head_count), static_cast<int>(token_count));
+  bidirectional_attention_8bit_forward_kernel<<<blocks, bidirectional_attention_8bit_threads_per_block, shared_bytes>>>(output_data, probabilities_data, query_8bit_data, key_8bit_data, value_8bit_data, query_scales_data, key_scales_data, value_scales_data, static_cast<int>(head_count), static_cast<int>(token_count));
   const cudaError_t launch_status = cudaGetLastError();
   cudaCheck(launch_status);
 }
@@ -82,6 +96,10 @@ inline void bidirectional_attention_8bit_backward(const Tensor& qkv_grad, const 
   const std::size_t head_count = query_8bit.size(1);
   const std::size_t token_count = query_8bit.size(2);
   const unsigned blocks = static_cast<unsigned>(settings * head_count);
+  const std::size_t shared_bytes = count_bidirectional_attention_8bit_shared_bytes(token_count, bidirectional_attention_8bit_backward_head_lists, bidirectional_attention_8bit_backward_token_lists);
+  const int shared_byte_count = static_cast<int>(shared_bytes);
+  const cudaError_t attribute_status = cudaFuncSetAttribute(bidirectional_attention_8bit_backward_kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, shared_byte_count);
+  cudaCheck(attribute_status);
   nv_bfloat16* qkv_grad_data = qkv_grad.data_ptr<nv_bfloat16>();
   const nv_bfloat16* output_grad_data = output_grad.data_ptr<nv_bfloat16>();
   const float* probabilities_data = probabilities.data();
@@ -91,7 +109,7 @@ inline void bidirectional_attention_8bit_backward(const Tensor& qkv_grad, const 
   const float* query_scales_data = query_scales.data();
   const float* key_scales_data = key_scales.data();
   const float* value_scales_data = value_scales.data();
-  bidirectional_attention_8bit_backward_kernel<<<blocks, bidirectional_attention_8bit_threads_per_block>>>(qkv_grad_data, output_grad_data, probabilities_data, query_8bit_data, key_8bit_data, value_8bit_data, query_scales_data, key_scales_data, value_scales_data, static_cast<int>(head_count), static_cast<int>(token_count));
+  bidirectional_attention_8bit_backward_kernel<<<blocks, bidirectional_attention_8bit_threads_per_block, shared_bytes>>>(qkv_grad_data, output_grad_data, probabilities_data, query_8bit_data, key_8bit_data, value_8bit_data, query_scales_data, key_scales_data, value_scales_data, static_cast<int>(head_count), static_cast<int>(token_count));
   const cudaError_t launch_status = cudaGetLastError();
   cudaCheck(launch_status);
 }
@@ -105,11 +123,12 @@ inline void bidirectional_attention_8bit_backward(const Tensor& qkv_grad, const 
 ///   query_scales, key_scales, value_scales   {settings, heads, tokens}
 ///   head_count, token_count                  the sizes; token_count at most bidirectional_attention_8bit_max_tokens
 static __global__ void bidirectional_attention_8bit_forward_kernel(nv_bfloat16* output, float* probabilities, const __nv_fp8_e4m3* query_8bit, const __nv_fp8_e4m3* key_8bit, const __nv_fp8_e4m3* value_8bit, const float* query_scales, const float* key_scales, const float* value_scales, int head_count, int token_count) {
-  constexpr int max_tokens = bidirectional_attention_8bit_max_tokens;
   constexpr int head_size = ATTENTION_8BIT_HEAD_SIZE;
-  __shared__ float query_or_value_rows[max_tokens][head_size];  // The query first, then the value in its place.
-  __shared__ float key_rows[max_tokens][head_size];
-  __shared__ float probability_rows[max_tokens][max_tokens];  // The scores first, then their softmax in their place.
+  // The lists one after another in the block's shared memory, each token's row head_size or token_count values long.
+  extern __shared__ float shared_values[];
+  float* query_or_value_rows = shared_values;  // The query first, then the value in its place.
+  float* key_rows = query_or_value_rows + token_count * head_size;
+  float* probability_rows = key_rows + token_count * head_size;  // The scores first, then their softmax in their place.
   const int column = threadIdx.x;
   // The rows of 8-bit copies are (setting x head_count + head) x token_count + token, so the block's first is this.
   const std::size_t head_first_row = static_cast<std::size_t>(blockIdx.x) * token_count;
@@ -122,8 +141,8 @@ static __global__ void bidirectional_attention_8bit_forward_kernel(nv_bfloat16* 
   for (int token = 0; token < token_count; ++token) {
     const std::size_t row = head_first_row + token;
     const std::size_t value_index = row * head_size + column;
-    query_or_value_rows[token][column] = static_cast<float>(query_8bit[value_index]) * query_scales[row];
-    key_rows[token][column] = static_cast<float>(key_8bit[value_index]) * key_scales[row];
+    query_or_value_rows[token * head_size + column] = static_cast<float>(query_8bit[value_index]) * query_scales[row];
+    key_rows[token * head_size + column] = static_cast<float>(key_8bit[value_index]) * key_scales[row];
   }
   __syncthreads();
 
@@ -133,8 +152,8 @@ static __global__ void bidirectional_attention_8bit_forward_kernel(nv_bfloat16* 
     const int query_token = pair / token_count;
     const int key_token = pair % token_count;
     float score = 0.0f;
-    for (int index = 0; index < head_size; ++index) score += query_or_value_rows[query_token][index] * key_rows[key_token][index];
-    probability_rows[query_token][key_token] = score * score_scale;
+    for (int index = 0; index < head_size; ++index) score += query_or_value_rows[query_token * head_size + index] * key_rows[key_token * head_size + index];
+    probability_rows[query_token * token_count + key_token] = score * score_scale;
   }
   __syncthreads();
 
@@ -142,16 +161,17 @@ static __global__ void bidirectional_attention_8bit_forward_kernel(nv_bfloat16* 
   if (column < token_count) {
     const int query_token = column;
     float largest_score = -FLT_MAX;
-    for (int key_token = 0; key_token < token_count; ++key_token) largest_score = fmaxf(largest_score, probability_rows[query_token][key_token]);
+    float* query_probabilities = probability_rows + query_token * token_count;
+    for (int key_token = 0; key_token < token_count; ++key_token) largest_score = fmaxf(largest_score, query_probabilities[key_token]);
     float exponent_sum = 0.0f;
     for (int key_token = 0; key_token < token_count; ++key_token) {
-      const float exponent = expf(probability_rows[query_token][key_token] - largest_score);
-      probability_rows[query_token][key_token] = exponent;
+      const float exponent = expf(query_probabilities[key_token] - largest_score);
+      query_probabilities[key_token] = exponent;
       exponent_sum += exponent;
     }
     for (int key_token = 0; key_token < token_count; ++key_token) {
-      const float probability = probability_rows[query_token][key_token] / exponent_sum;
-      probability_rows[query_token][key_token] = probability;
+      const float probability = query_probabilities[key_token] / exponent_sum;
+      query_probabilities[key_token] = probability;
       probabilities[(head_first_row + query_token) * token_count + key_token] = probability;
     }
   }
@@ -159,12 +179,12 @@ static __global__ void bidirectional_attention_8bit_forward_kernel(nv_bfloat16* 
   // 4. The value back to float in the query's place, which step 2 was the last to read; then the output.
   for (int token = 0; token < token_count; ++token) {
     const std::size_t row = head_first_row + token;
-    query_or_value_rows[token][column] = static_cast<float>(value_8bit[row * head_size + column]) * value_scales[row];
+    query_or_value_rows[token * head_size + column] = static_cast<float>(value_8bit[row * head_size + column]) * value_scales[row];
   }
   __syncthreads();
   for (int token = 0; token < token_count; ++token) {
     float sum = 0.0f;
-    for (int key_token = 0; key_token < token_count; ++key_token) sum += probability_rows[token][key_token] * query_or_value_rows[key_token][column];
+    for (int key_token = 0; key_token < token_count; ++key_token) sum += probability_rows[token * token_count + key_token] * query_or_value_rows[key_token * head_size + column];
     const std::size_t output_index = (static_cast<std::size_t>(setting) * token_count + token) * embedding_dim + static_cast<std::size_t>(head) * head_size + column;
     output[output_index] = __float2bfloat16(sum);
   }
@@ -182,12 +202,13 @@ static __global__ void bidirectional_attention_8bit_backward_kernel(nv_bfloat16*
   // probabilities_grad = output_grad valueᵀ, value_grad = probabilitiesᵀ output_grad, then
   // scores_grad = probabilities x (probabilities_grad - each row's sum of probabilities x probabilities_grad),
   // query_grad = scores_grad key / sqrt(head_size) and key_grad = scores_gradᵀ query / sqrt(head_size).
-  constexpr int max_tokens = bidirectional_attention_8bit_max_tokens;
   constexpr int head_size = ATTENTION_8BIT_HEAD_SIZE;
-  __shared__ float first_rows[max_tokens][head_size];  // output_grad first, then the query.
-  __shared__ float second_rows[max_tokens][head_size];  // The value first, then the key.
-  __shared__ float probability_rows[max_tokens][max_tokens];
-  __shared__ float scores_grad_rows[max_tokens][max_tokens];  // probabilities_grad first, then scores_grad.
+  // The lists one after another in the block's shared memory, each token's row head_size or token_count values long.
+  extern __shared__ float shared_values[];
+  float* first_rows = shared_values;  // output_grad first, then the query.
+  float* second_rows = first_rows + token_count * head_size;  // The value first, then the key.
+  float* probability_rows = second_rows + token_count * head_size;
+  float* scores_grad_rows = probability_rows + token_count * token_count;  // probabilities_grad first, then scores_grad.
   const int column = threadIdx.x;
   const std::size_t head_first_row = static_cast<std::size_t>(blockIdx.x) * token_count;
   const int setting = blockIdx.x / head_count;
@@ -205,11 +226,11 @@ static __global__ void bidirectional_attention_8bit_backward_kernel(nv_bfloat16*
 
   // 1. The probabilities, output_grad and the value.
   const int pair_count = token_count * token_count;
-  for (int pair = threadIdx.x; pair < pair_count; pair += blockDim.x) probability_rows[pair / token_count][pair % token_count] = probabilities[head_first_row * token_count + pair];
+  for (int pair = threadIdx.x; pair < pair_count; pair += blockDim.x) probability_rows[pair] = probabilities[head_first_row * token_count + pair];
   for (int token = 0; token < token_count; ++token) {
     const std::size_t row = head_first_row + token;
-    first_rows[token][column] = __bfloat162float(output_grad[(static_cast<std::size_t>(setting) * token_count + token) * embedding_dim + head_column]);
-    second_rows[token][column] = static_cast<float>(value_8bit[row * head_size + column]) * value_scales[row];
+    first_rows[token * head_size + column] = __bfloat162float(output_grad[(static_cast<std::size_t>(setting) * token_count + token) * embedding_dim + head_column]);
+    second_rows[token * head_size + column] = static_cast<float>(value_8bit[row * head_size + column]) * value_scales[row];
   }
   __syncthreads();
 
@@ -218,12 +239,12 @@ static __global__ void bidirectional_attention_8bit_backward_kernel(nv_bfloat16*
     const int query_token = pair / token_count;
     const int key_token = pair % token_count;
     float sum = 0.0f;
-    for (int index = 0; index < head_size; ++index) sum += first_rows[query_token][index] * second_rows[key_token][index];
-    scores_grad_rows[query_token][key_token] = sum;
+    for (int index = 0; index < head_size; ++index) sum += first_rows[query_token * head_size + index] * second_rows[key_token * head_size + index];
+    scores_grad_rows[query_token * token_count + key_token] = sum;
   }
   for (int key_token = 0; key_token < token_count; ++key_token) {
     float sum = 0.0f;
-    for (int query_token = 0; query_token < token_count; ++query_token) sum += probability_rows[query_token][key_token] * first_rows[query_token][column];
+    for (int query_token = 0; query_token < token_count; ++query_token) sum += probability_rows[query_token * token_count + key_token] * first_rows[query_token * head_size + column];
     qkv_grad[make_qkv_grad_index(key_token, value_part)] = __float2bfloat16(sum);
   }
   __syncthreads();
@@ -231,29 +252,43 @@ static __global__ void bidirectional_attention_8bit_backward_kernel(nv_bfloat16*
   // 3. scores_grad, one thread for each row.
   if (column < token_count) {
     const int query_token = column;
+    const float* query_probabilities = probability_rows + query_token * token_count;
+    float* query_scores_grad = scores_grad_rows + query_token * token_count;
     float dot = 0.0f;
-    for (int key_token = 0; key_token < token_count; ++key_token) dot += probability_rows[query_token][key_token] * scores_grad_rows[query_token][key_token];
-    for (int key_token = 0; key_token < token_count; ++key_token) scores_grad_rows[query_token][key_token] = probability_rows[query_token][key_token] * (scores_grad_rows[query_token][key_token] - dot);
+    for (int key_token = 0; key_token < token_count; ++key_token) dot += query_probabilities[key_token] * query_scores_grad[key_token];
+    for (int key_token = 0; key_token < token_count; ++key_token) query_scores_grad[key_token] = query_probabilities[key_token] * (query_scores_grad[key_token] - dot);
   }
 
   // 4. The query and the key back to float in output_grad's and the value's places; then query_grad and key_grad.
   for (int token = 0; token < token_count; ++token) {
     const std::size_t row = head_first_row + token;
     const std::size_t value_index = row * head_size + column;
-    first_rows[token][column] = static_cast<float>(query_8bit[value_index]) * query_scales[row];
-    second_rows[token][column] = static_cast<float>(key_8bit[value_index]) * key_scales[row];
+    first_rows[token * head_size + column] = static_cast<float>(query_8bit[value_index]) * query_scales[row];
+    second_rows[token * head_size + column] = static_cast<float>(key_8bit[value_index]) * key_scales[row];
   }
   __syncthreads();
   for (int token = 0; token < token_count; ++token) {
     float query_sum = 0.0f;
     float key_sum = 0.0f;
     for (int other_token = 0; other_token < token_count; ++other_token) {
-      query_sum += scores_grad_rows[token][other_token] * second_rows[other_token][column];
-      key_sum += scores_grad_rows[other_token][token] * first_rows[other_token][column];
+      query_sum += scores_grad_rows[token * token_count + other_token] * second_rows[other_token * head_size + column];
+      key_sum += scores_grad_rows[other_token * token_count + token] * first_rows[other_token * head_size + column];
     }
     qkv_grad[make_qkv_grad_index(token, query_part)] = __float2bfloat16(query_sum * score_scale);
     qkv_grad[make_qkv_grad_index(token, key_part)] = __float2bfloat16(key_sum * score_scale);
   }
+}
+
+/// Returns the shared memory a block needs for one (setting, head): lists of a row of head_size floats for each token,
+/// and lists of a row of token_count floats for each token.
+///
+///   token_count   the setting's tokens
+///   head_lists    how many lists of rows of head_size values
+///   token_lists   how many lists of rows of token_count values
+inline std::size_t count_bidirectional_attention_8bit_shared_bytes(std::size_t token_count, std::size_t head_lists, std::size_t token_lists) {
+  const std::size_t head_size = ATTENTION_8BIT_HEAD_SIZE;
+  const std::size_t value_count = head_lists * token_count * head_size + token_lists * token_count * token_count;
+  return value_count * sizeof(float);
 }
 
 #endif  // BIDIRECTIONAL_ATTENTION_8BIT_CUH

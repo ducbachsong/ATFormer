@@ -1,6 +1,6 @@
 @startuml 3_build_kernel_activity_diagram
 ' 3_build_kernel_activity_diagram.puml: the UML 2.5 activity of make build, tools/build_kernel.cpp, from reading the
-' build machine to linking the tuning program. Each action names the function that does it, and the notes name the files
+' build machine to linking the timing program. Each action names the function that does it, and the notes name the files
 ' each step reads or writes. build_mode in tuner/config.h decides which copies are built. The copies are built at
 ' once, so they are drawn as a fork and a join: one branch for each combination, of which three are drawn.
 '
@@ -49,7 +49,8 @@ fork
     many at once as the CPU has threads
     (<font:monospaced>run_commands_in_parallel</font>).
     Each writes build/~<kernel>/~<stem>.o
-    and build/~<kernel>/~<stem>.log.
+    and build/~<kernel>/~<stem>.log, which holds
+    ptxas's report of each kernel function (-Xptxas -v).
   end note
   :Print its line
   <font:monospaced>print_kernel_copy_build_result</font>;
@@ -75,10 +76,11 @@ end note
 :Write the object list
 <font:monospaced>write_object_list</font>;
 note right: writes build/~<kernel>/objects.txt
-:Link the tuning program
+:Link the timing program
 <font:monospaced>link_objects_into_program</font>;
 note right
-  nvcc: tools/train_cost_model.cu and objects.txt
+  nvcc: tools/time_kernel_settings.cu and objects.txt,
+  with NVML (-lnvidia-ml)
   writes build/~<kernel>/~<kernel>
 end note
 :Print the program and its link time

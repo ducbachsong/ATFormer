@@ -1,0 +1,36 @@
+{
+  "duration": "gpu__time_duration.sum",
+  "occupancy_limits": {
+    "registers":     "launch__occupancy_limit_registers",
+    "shared_memory": "launch__occupancy_limit_shared_mem",
+    "threads":       "launch__occupancy_limit_warps",
+    "blocks":        "launch__occupancy_limit_blocks"
+  },
+  "numbers": {
+    "active_warps_per_sm":              ["sm__maximum_warps_avg_per_active_cycle"],
+    "theoretical_occupancy_percent":    ["sm__maximum_warps_per_active_cycle_pct"],
+    "launched_blocks":                  ["launch__grid_size"],
+    "waves":                            ["launch__waves_per_multiprocessor"],
+    "dynamic_shared_bytes_per_block":   ["launch__shared_mem_per_block_dynamic"],
+    "dram_read_bytes":                  ["dram__bytes_read.sum"],
+    "dram_write_bytes":                 ["dram__bytes_write.sum"],
+    "dram_bandwidth_percent":           ["dram__throughput.avg.pct_of_peak_sustained_elapsed"],
+    "l2_hit_rate_percent":              ["lts__t_sector_hit_rate.pct"],
+    "l1_throughput_percent":            ["l1tex__throughput.avg.pct_of_peak_sustained_active"],
+    "shared_throughput_percent":        ["l1tex__data_pipe_lsu_wavefronts_mem_shared.avg.pct_of_peak_sustained_elapsed"],
+    "shared_bank_conflicts":            ["l1tex__data_bank_conflicts_pipe_lsu_mem_shared.sum"],
+    "tensor_core_utilization_percent":  ["sm__pipe_tensor_op_gmma_cycles_active.avg.pct_of_peak_sustained_active"],
+    "achieved_occupancy_percent":       ["sm__warps_active.avg.pct_of_peak_sustained_active"],
+    "stall_long_scoreboard_percent":    ["smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct"],
+    "stall_short_scoreboard_percent":   ["smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct"],
+    "stall_barrier_percent":            ["smsp__warp_issue_stalled_barrier_per_warp_active.pct"],
+    "stall_math_pipe_throttle_percent": ["smsp__warp_issue_stalled_math_pipe_throttle_per_warp_active.pct"],
+    "stall_mio_throttle_percent":       ["smsp__warp_issue_stalled_mio_throttle_per_warp_active.pct"],
+    "stall_wait_percent":               ["smsp__warp_issue_stalled_wait_per_warp_active.pct"],
+    "local_memory_bytes":               ["l1tex__t_bytes_pipe_lsu_mem_local_op_ld.sum", "l1tex__t_bytes_pipe_lsu_mem_local_op_st.sum"],
+    "instructions_executed":            ["smsp__inst_executed.sum"],
+    "ipc":                              ["sm__inst_executed.avg.per_cycle_active"],
+    "compute_speed_of_light_percent":   ["sm__throughput.avg.pct_of_peak_sustained_elapsed"],
+    "memory_speed_of_light_percent":    ["gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed"]
+  }
+}

@@ -1,7 +1,10 @@
 @startuml 4_train_cost_model_activity_diagram
-' 4_train_cost_model_activity_diagram.puml: the UML 2.5 activity of make train, tools/train_cost_model.cu, linked with
-' the kernel's built copies: it times the data set's settings on the GPU a batch at a time, trains the cost model one
-' step on each batch, and saves it. Each action names the function that does it, and the notes name the files.
+' 4_train_cost_model_activity_diagram.puml: the UML 2.5 activity of make train, tools/train_cost_model.cu: it times the
+' data set's settings a batch at a time, through the kernel's timing program run as a worker, profiles the batch's
+' settings that ran through the same program run under Nsight Compute, makes each setting's row, trains the cost model
+' one step on each batch, and saves it. Profiling the rows that ran is an activity of its own, drawn in the frame below,
+' because the validation batch, the first training batch and every later one all run it. Each action names the function
+' that does it, and the notes name the files.
 '
 ' Render it with: plantuml -tsvg docs/4_train_cost_model_activity_diagram.puml
 
@@ -14,48 +17,109 @@ note right
   reads the first line of data/~<kernel>.csv
   and configs/dictionary.json
 end note
-:Work out the FP8 peak at the top SM clock
-<font:monospaced>compute_peak_fp8_tflops</font>;
+:Work out a row's tokens, the hidden categories' values
+and the place of the speed's token
+<font:monospaced>count_row_tokens, count_category_rows, find_field_place</font>;
+:Read the GPU's numbers and its FP8 peak at the top SM clock
+<font:monospaced>read_machine_numbers</font>;
+note right: SMs, L2, top SM clock, memory bandwidth, driver and CUDA versions
 :Make the model, its AdamW state and one batch's buffers
-<font:monospaced>make_cost_model_train_state</font>;
+<font:monospaced>make_cost_model_train_state, make_cost_model_activations,
+make_cost_model_workspace</font>;
 :Work out the number of steps
 <font:monospaced>compute_train_steps</font>;
-note right: Chinchilla's rule: parameters x tokens_per_parameter
+note right: Chinchilla's rule: parameters x tokens_per_parameter / a row's tokens
 :Print the training setup
 <font:monospaced>print_training_setup</font>;
-:Make the kernel's inputs at the largest shape
-<font:monospaced>init_kernel_input</font>;
+:Find where each compiled knob's value sits in a setting
+<font:monospaced>find_compiled_knob_places</font>;
+note right: reads configs/kernels_build_config.json
+:Start the timing worker
+<font:monospaced>start_timing_worker</font>;
+note right
+  runs build/~<kernel>/~<kernel>, the timing program, with a pipe
+  to its input and one from its output, and waits for its ready line:
+  it makes the kernel's inputs once, at the largest shape
+end note
+:Make the profile worker's command
+<font:monospaced>read_profile_config, make_profile_command</font>;
+note right
+  reads configs/profile_config.json: ncu, its metrics,
+  and build/~<kernel>/profile.csv for its CSV
+end note
 :Pick the validation shape
 <font:monospaced>make_validation_shape</font>;
 note right: sizes from outside data_set_config.json's lists
-:Time the validation batch
-<font:monospaced>time_validation_settings</font>;
-note right: each setting at the validation shape, as diagram 4.1 draws it
+:Time the validation batch and make its rows
+<font:monospaced>time_validation_settings, make_kernel_setting_row</font>;
+note right
+  Each setting at the validation shape, with validation_warmup_run_count
+  and validation_timed_run_count runs, as diagram 4.1 draws it. A row
+  holds the setting's knobs, how its run ended, the GPU's state, its
+  copy's numbers from ptxas's report in build/~<kernel>/~<stem>.log,
+  its product's numbers and the GPU's.
+end note
+:Profile the validation rows that ran;
+note right: Profile the rows that ran is the activity in the frame below
 :Open the data set
 <font:monospaced>open_settings_file</font>;
+:Time the first training batch and profile its rows that ran
+<font:monospaced>time_train_batch</font>;
+note right
+  as the loop below does it; Profile the rows that
+  ran is the activity in the frame below
+end note
+:Work out each number's mean and spread over the first batch
+<font:monospaced>make_number_statistics</font>;
+note right
+  every number goes into the model as
+  (log2(1 + number) - mean) / spread, for the
+  whole training, the validation batch's included
+end note
+:Lay out the validation rows as the model reads them
+<font:monospaced>make_train_batch</font>;
+:Make the model's config
+<font:monospaced>make_model_config</font>;
 repeat
-  :Time the data set's next settings until batch_settings have run
-  <font:monospaced>time_train_batch</font>;
-  note right
-    Each setting is timed as diagram 4.1 draws it.
-    One that does not run is dropped, and the next
-    row is read in its place.
-  end note
+  if (the first step?) then ([no])
+    :Time the data set's next settings until batch_settings
+    have run or failed, and make their rows
+    <font:monospaced>time_train_batch, make_kernel_setting_row</font>;
+    note right
+      Each setting is timed as diagram 4.1 draws it, with
+      train_warmup_run_count and train_timed_run_count runs.
+      One that ran or failed is kept; one that ran too slow
+      is dropped, and the next row is read in its place.
+    end note
+    :Profile the batch's rows that ran;
+    note right: Profile the rows that ran is the activity in the frame below
+  else ([yes])
+  endif
   if (the data set ran out?) then ([yes])
     break
   else ([no])
   endif
+  :Lay out the batch's rows as the model reads them
+  <font:monospaced>make_train_batch, make_loss_scales</font>;
+  note right
+    every row's tokens; at each hidden field its real value,
+    and its loss scale: its weight over the rows that know it
+  end note
   :Train the model one step
   <font:monospaced>train_cost_model_step</font>;
   note right
-    copy the batch to the GPU, the learning rate,
-    forward, loss, backward, AdamW
+    copy the batch to the GPU, the learning rate, forward,
+    one loss over every hidden field, backward, AdamW
   end note
   :Print the step
   <font:monospaced>print_train_step</font>;
   if (a validation step?) then ([yes])
-    :Measure and print the validation loss
-    <font:monospaced>measure_validation_loss</font>;
+    :Measure and print the validation loss, and the model's pick
+    <font:monospaced>measure_validation_loss, make_validation_result</font>;
+    note right
+      the pick: the setting with the highest predicted
+      TFLOP/s, beside the batch's best and median
+    end note
   else ([no])
   endif
   if (a save step?) then ([yes])
@@ -64,13 +128,64 @@ repeat
   else ([no])
   endif
 repeat while (steps left?) is ([yes]) not ([no])
+:Stop the timing worker
+<font:monospaced>stop_timing_worker</font>;
+note right: closes its input, which it reads as the end of its work
 :Save the model
 <font:monospaced>save_cost_model</font>;
 note right
   writes models/~<kernel>/model.safetensors,
   config.json and dictionary.json
 end note
-:Measure and print the validation loss
-<font:monospaced>measure_validation_loss</font>;
+:Measure and print the validation loss, and the model's pick
+<font:monospaced>measure_validation_loss, make_validation_result</font>;
 stop
+
+group act Profile the rows that ran: profile_kernel_setting_rows {
+  start
+  repeat
+    :Start a profile worker: the timing program under Nsight Compute
+    <font:monospaced>run_profile_session, start_timing_worker</font>;
+    note right
+      deletes the last session's build/~<kernel>/profile.csv,
+      then runs ncu --profile-from-start off ... build/~<kernel>/~<kernel>
+    end note
+    repeat
+      :Send it the next row that ran, with profile_warmup_run_count
+      and profile_timed_run_count runs
+      <font:monospaced>request_timing</font>;
+      note right
+        The worker runs it as diagram 4.1 draws the timing worker's
+        part: after the marker kernel, between cudaProfilerStart and
+        cudaProfilerStop, which only that part is profiled in.
+        A row that did not run is passed over.
+      end note
+    repeat while (rows left, and the worker did not crash?) is ([yes]) not ([no])
+    if (the worker crashed?) then ([yes])
+      :Print that the session's settings keep no profile
+      <font:monospaced>print_unprofiled_settings</font>;
+      note right: crashed, or no answer within profile_reply_seconds
+    else ([no])
+      :Stop the profile worker
+      <font:monospaced>stop_timing_worker</font>;
+      note right: ncu writes build/~<kernel>/profile.csv as it ends
+      :Read each setting's metrics, from its longest kernel
+      <font:monospaced>read_setting_metric_values</font>;
+      note right: the marker kernels tell one setting's kernels from the next
+      if (as many settings as were sent?) then ([yes])
+        :Add each setting's profile to its row
+        <font:monospaced>add_profile_fields</font>;
+        note right
+          the profiled numbers, the smallest limit on the blocks
+          an SM runs at once and the resource that sets it,
+          and how full the last wave is
+        end note
+      else ([no])
+        :Print that the session's settings keep no profile
+        <font:monospaced>print_unprofiled_settings</font>;
+      endif
+    endif
+  repeat while (rows left?) is ([yes]) not ([no])
+  stop
+}
 @enduml

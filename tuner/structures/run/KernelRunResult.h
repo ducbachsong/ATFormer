@@ -4,10 +4,8 @@
 
 #include <cstddef>
 #include <string>
-#include <vector>
 
 #include "../Enums.h"
-#include "KernelSetting.h"
 
 namespace tuner {
 
@@ -17,6 +15,14 @@ class KernelRunResult {
   RunStatus status_ = RunStatus::not_run;  // How the run ended; not_run until it runs.
   double milliseconds_ = 0.0;  // How long the run took on the GPU; 0 when it did not run.
   double tflops_ = 0.0;  // Trillions of operations a second the run reached.
+  // The GPU's state right after the run, as NVML reads it; known only for a run that ran.
+  bool has_gpu_state_ = false;  // Whether the numbers below and the throttle reason were read.
+  double sm_clock_mhz_ = 0.0;  // The SMs' clock.
+  double memory_clock_mhz_ = 0.0;  // The memory's clock.
+  double power_watts_ = 0.0;  // The power the GPU drew.
+  double power_cap_watts_ = 0.0;  // The power the GPU may draw at most.
+  double temperature_celsius_ = 0.0;  // The GPU's temperature.
+  std::string throttle_reason_;  // Why the GPU held its clocks back, the worst reason, as dictionary.json names it.
 
  public:
   RunStatus get_status() const { return status_; }
@@ -25,29 +31,32 @@ class KernelRunResult {
   void set_milliseconds(double milliseconds) { milliseconds_ = milliseconds; }
   double get_tflops() const { return tflops_; }
   void set_tflops(double tflops) { tflops_ = tflops; }
-
-  /// Returns one setting's result: puts the setting into the kernel's input, runs it several times, and adds its speed.
-  ///
-  ///   kernel_input     what the kernel runs on; it takes the setting's sizes and knobs
-  ///   knob_names       the knobs' names, as the settings file's first line gives them
-  ///   kernel_setting   the setting to time
-  template <typename Input>
-  static KernelRunResult time_kernel_setting(Input& kernel_input, const std::vector<std::string>& knob_names, const KernelSetting& kernel_setting) {
-    // A template, so set_kernel_setting and run_kernel_several_times come from the run file the program includes.
-    const std::vector<int>& knob_values = kernel_setting.get_knob_values();
-    set_kernel_setting(kernel_input, knob_names, knob_values);
-    KernelRunResult kernel_run_result = run_kernel_several_times(kernel_input);
-    const std::size_t m = kernel_input.get_m();
-    const std::size_t n = kernel_input.get_n();
-    const std::size_t k = kernel_input.get_k();
-    kernel_run_result.set_speed(m, n, k);
-    return kernel_run_result;
-  }
+  bool has_gpu_state() const { return has_gpu_state_; }
+  void set_has_gpu_state(bool has_gpu_state) { has_gpu_state_ = has_gpu_state; }
+  double get_sm_clock_mhz() const { return sm_clock_mhz_; }
+  void set_sm_clock_mhz(double sm_clock_mhz) { sm_clock_mhz_ = sm_clock_mhz; }
+  double get_memory_clock_mhz() const { return memory_clock_mhz_; }
+  void set_memory_clock_mhz(double memory_clock_mhz) { memory_clock_mhz_ = memory_clock_mhz; }
+  double get_power_watts() const { return power_watts_; }
+  void set_power_watts(double power_watts) { power_watts_ = power_watts; }
+  double get_power_cap_watts() const { return power_cap_watts_; }
+  void set_power_cap_watts(double power_cap_watts) { power_cap_watts_ = power_cap_watts; }
+  double get_temperature_celsius() const { return temperature_celsius_; }
+  void set_temperature_celsius(double temperature_celsius) { temperature_celsius_ = temperature_celsius; }
+  const std::string& get_throttle_reason() const { return throttle_reason_; }
+  void set_throttle_reason(const std::string& throttle_reason) { throttle_reason_ = throttle_reason; }
 
   /// Returns whether the kernel ran to the end, so its numbers can be used.
   bool has_run() const {
     const RunStatus status = get_status();
     return status == RunStatus::ran;
+  }
+
+  /// Returns whether the setting failed through its own fault: its copy could not be built, or it crashed the GPU, hung
+  /// or could not launch. Such a setting is trained on with 0 TFLOP/s, while one that ran too slow is skipped.
+  bool has_failed() const {
+    const RunStatus status = get_status();
+    return status == RunStatus::compile_failed || status == RunStatus::launch_failed || status == RunStatus::crashed;
   }
 
   /// Adds the run's speed from its milliseconds: the tflops it reached. A run that did not run keeps it at 0.

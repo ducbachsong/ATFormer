@@ -7,8 +7,8 @@
 namespace tuner {
 
 /// What one block's forward keeps for its backward, in the order the forward writes it. Each block has its own, since
-/// the backward runs the blocks in reverse and needs every block's at once. Below, tokens is knob_count + 1: a token
-/// for each knob and the summary token.
+/// the backward runs the blocks in reverse and needs every block's at once. Below, tokens is a row's tokens: the
+/// kernel's, one for each knob and one for each field.
 class CostModelBlockActivations {
  private:
   Tensor ln1_output_;  // {settings, tokens, embedding_dim} bfloat16: the first layer norm's output, the qkv product's input.

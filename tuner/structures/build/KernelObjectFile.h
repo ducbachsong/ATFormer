@@ -13,6 +13,7 @@
 #include <thread>
 #include <vector>
 
+#include "../../config.h"
 #include "../run/KernelRunResult.h"
 #include "KernelCopyBuildResult.h"
 
@@ -109,6 +110,31 @@ class KernelObjectFile {
     // The standard library gives 0 when it cannot tell; one at a time still works.
     const std::size_t count = std::thread::hardware_concurrency();
     return count == 0 ? 1 : count;
+  }
+
+  /// Returns the file name, without its extension, that a copy's object file and log share: its compiled knobs' values
+  /// joined by "_".
+  ///
+  ///   compiled_values   one value for each compiled knob
+  static std::string make_file_stem_from_compiled_values(const std::vector<int>& compiled_values) {
+    std::string file_stem;
+    for (std::size_t index = 0; index < compiled_values.size(); ++index) {
+      const std::string separator = index == 0 ? "" : "_";
+      const int compiled_value = compiled_values[index];
+      const std::string value_text = std::to_string(compiled_value);
+      file_stem += separator + value_text;
+    }
+    return file_stem;
+  }
+
+  /// Returns the path of a copy's log, everything nvcc and ptxas printed while building it, in the kernel's folder.
+  ///
+  ///   kernel_name       the kernel's name in kernels_build_config.json
+  ///   compiled_values   one value for each compiled knob, which name the copy
+  ///   build_folder      where the build puts each kernel's folder; default_build_folder when not given
+  static std::string make_log_path(const std::string& kernel_name, const std::vector<int>& compiled_values, const std::string& build_folder = default_build_folder) {
+    const std::string file_stem = make_file_stem_from_compiled_values(compiled_values);
+    return build_folder + "/" + kernel_name + "/" + file_stem + log_extension;
   }
 };
 

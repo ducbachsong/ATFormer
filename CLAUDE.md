@@ -60,8 +60,9 @@ when they are next rewritten.
   files, one for each kernel (`attention_output_8bit_baseline_run.cuh`). No folder is named for a vague kind
   (`helpers/`, `utils/`, `lib/`). Data files never sit beside code.
 - Facts about the kernels live in data, not in code, and in two files. `configs/kernels_build_config.json` holds what
-  each kernel runs and its knobs: its `file`, its entry `function`, which the tuner times, its `entry` structure, and
-  each knob's `run_type` (`compiled` or `launched`). `configs/data_set_config.json` holds each knob's `values`:
+  each kernel runs and its knobs: its `file`, its entry `function`, which the tuner times, its `entry` structure, the
+  bytes of each value it reads and writes (`input_value_bytes`, `output_value_bytes`), and each knob's `run_type`
+  (`compiled` or `launched`). `configs/data_set_config.json` holds each knob's `values`:
   `data_set.h` writes the data set from it, each knob's value picked by its probability, a Gaussian over its values'
   places in its list. The builder builds one copy for every combination of the compiled knobs' values, or, with
   `build_mode` `data_set` in `config.h`, groups the data set's settings by their compiled knobs' values and builds one
@@ -83,14 +84,30 @@ when they are next rewritten.
   copy file, `build/<kernel>/kernel_copy.cu`, which lists the kernel's compiled knobs' macros in that order
   (`add_kernel_copy<KNOB_ROW_GROUPS, ...>`); each build reads the kernel's flags (`--options-file`) and builds it once
   for each combination of the compiled knobs `build_mode` asks for, each into an object file (`nvcc -c`) that adds
-  its copy to the run file's table. The tuning program, `train_cost_model.cu`, is linked with the same flags, so it
+  its copy to the run file's table. The timing program, `time_kernel_settings.cu`, is linked with the same flags, so it
   names no kernel itself.
+- The training program never runs the tuned kernel: it runs the kernel's timing program as a worker, a process of its
+  own that it sends each setting to and reads its time back from, one line at a time through two pipes
+  (`timing_worker.h`). A kernel that crashes the GPU breaks the CUDA context of the process that ran it for good, so
+  only the worker is lost: the training program sees it stop answering, or answer `crashed`, and starts a new one.
+  `train_cost_model.cu` is built on its own, with no kernel's flags.
+- The timing worker answers each setting with how its run ended and the GPU's state right after it, read through NVML
+  (`gpu_state.h`): its clocks, power, power cap, temperature and the worst reason it holds its clocks back.
+- Once a batch is timed, every setting in it that ran is profiled: a second worker, the same timing program run under
+  Nsight Compute (`ncu`, `kernel_profile.h`), runs it once more, and what ncu measured for its longest kernel goes into
+  its row. ncu profiles only between `cudaProfilerStart` and `cudaProfilerStop`, and the timing program runs an empty
+  marker kernel (`mark_setting_kernel`) before each setting's runs there, so ncu's CSV tells the settings apart. Which
+  metric each of `dictionary.json`'s numbers is read from lives in a third file, `configs/profile_config.json`, and
+  `make test` checks that each name in it has its token. A setting that crashes the profile worker leaves the settings
+  of its session without a profile.
+- Each copy's log holds ptxas's report (`-Xptxas -v`), and `compile_log.h` reads the copy's registers, spills, stack,
+  static shared memory and constant memory from it, for its main kernel function, the one with the most registers.
 - No warmup data set, no rounds and no training set: `data_set.h` writes `data_set_settings` different combinations of
   the knobs' values, each knob's value picked at random by a Gaussian over its values' places in its list, centered on
   the list's middle with the places' own spread, from a new seed each run, and each training step times the data set's
   next rows until `batch_settings` of them have run, then trains the model one step on them, on a warmup and cosine
   learning-rate schedule. The steps' number follows Chinchilla's rule: the model's parameters x `tokens_per_parameter`,
-  a setting `knob_count + 1` tokens. Every setting is used for one step only. The model picks no settings while it
+  a setting its row's tokens. Every setting is used for one step only. The model picks no settings while it
   trains: the tuning trains the model and logs its losses, and on the validation batch it logs how close to the FP8 peak
   the setting the model ranks first comes, beside the batch's best and median.
 - The validation batch is timed once, before the training, at a shape the model never trains on, and the model's loss on
@@ -102,11 +119,32 @@ when they are next rewritten.
   (log2(size) - `size_log2_mean`) / `size_log2_spread`, times the knob's learned row of `value_weight`, added to its
   table row (`token_embedding.cuh`). Every shape trains the same two rows, so a size never trained on still lands
   between the sizes beside it. A learned row for each size would leave it random.
+- Every token in `dictionary.json` goes into the model's rows: as an input the model reads, or as a hidden token whose
+  value the model predicts and is trained on. A token no row can hold is deleted. A kernel in the configs counts, with
+  its knobs' values, though it is not tuned yet: its rows hold them once it is. A field
+  known before a run is an input, as the knobs are, which are always inputs; a field known only after a run is hidden.
+- A row is the kernel's token, the knobs' tokens, then one token for each field `dictionary.json` names: the input
+  categories and numbers, then the hidden ones (`Tokenizer.h`). An input with no value goes in as its hidden token, a
+  category, or as 0, a number. A hidden field goes in as its token id alone, and the model's output at that token is its
+  prediction: a number from the score head, a category's logits from the category head. A number goes in as
+  (log2(1 + number) - mean) / spread, its mean and spread over the first training batch, saved in the model's
+  `config.json`; a number that never moves keeps spread 1.
+- The loss is one number with one backward: each hidden number's squared error and each hidden category's cross
+  entropy, each field's mean over the settings that know it, times its weight. The speed, `speed_field_name`, the
+  TFLOP/s, weighs `speed_loss_weight`, and the other hidden fields share `other_fields_loss_weight` evenly, so they help
+  the model learn how a kernel runs without outweighing its speed. The validation ranks its settings by the model's
+  prediction at the speed's token.
 - Every timing is taken with the GPU's SM clock left free, as the GPU runs in use: the clock moves with power and heat,
-  and a setting's time moves a little with it; that noise is accepted. Scores compare with the FP8 peak at the GPU's top
-  SM clock. A setting whose warmup run takes longer than `max_run_milliseconds` is skipped, timed no more and not
-  trained on. A setting whose copy was not built is skipped too: `run_kernel_once` returns it as `compile_failed`,
-  so a copy nvcc could not build never stops the tuning.
+  and a setting's time moves a little with it; that noise is accepted. TFLOP/s compare with the FP8 peak at the GPU's top
+  SM clock. A training setting is timed with one run (`train_warmup_run_count`, `train_timed_run_count`), and a
+  validation setting with several, since it is timed once and measured all through the training; the worker runs each
+  copy once untimed before its first setting, so no time counts the copy's loading. A setting with a run longer than
+  `max_run_milliseconds` is skipped, timed no more and not trained on.
+- A setting whose copy was not built (`run_kernel_once` returns it as `compile_failed`), that crashes the GPU, hangs (no
+  answer within `worker_reply_seconds`) or fails to launch is data, not an error: the model trains on it with its
+  status and 0 TFLOP/s, and no milliseconds, so it learns to rank such settings last, and a copy nvcc could not build
+  never stops the tuning. A crash is taken to come from the copy, so the training program remembers each copy that
+  crashed and counts its later settings as crashed without running them.
 - A knob is never fixed in code: compiled knobs come from the build (`-DKNOB_...`); launched knobs the built program
   reads from the data set's rows, which `data_set_config.json`'s values made, with no command-line arguments.
 - `data_set_config.json` holds each value exactly as the kernel takes it, so no code translates it: `blocks` 2 is two
