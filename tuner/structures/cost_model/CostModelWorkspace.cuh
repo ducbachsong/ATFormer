@@ -1,4 +1,4 @@
-// CostModelWorkspace.cuh: the buffers the cost model's blocks and heads share, used only inside one call.
+// CostModelWorkspace.cuh: the buffers the cost model's blocks and head share, used only inside one call.
 #ifndef TUNER_STRUCTURES_COST_MODEL_COST_MODEL_WORKSPACE_CUH
 #define TUNER_STRUCTURES_COST_MODEL_COST_MODEL_WORKSPACE_CUH
 
@@ -7,9 +7,8 @@
 
 namespace tuner {
 
-/// The buffers the blocks and the heads share. What is in them is used only inside one call and written over by the
-/// next, so one set is enough for all of them. Below, tokens is a row's tokens and categories the hidden categories'
-/// values.
+/// The buffers the blocks and the head share. What is in them is used only inside one call and written over by the
+/// next, so one set is enough for all of them. Below, tokens is a row's tokens and categories the knobs' values.
 class CostModelWorkspace {
  private:
   // The forward's.
@@ -23,7 +22,6 @@ class CostModelWorkspace {
   Linear8bitWorkspace mlp_down_linear_;
   Linear8bitWorkspace readout_linear_;  // The readout's linear layer, which runs once, after the last block.
   // The loss's.
-  Tensor scores_grad_;  // {settings x tokens} float: how the loss changes with each score.
   Tensor category_logits_grad_;  // {settings x tokens, categories} float: how the loss changes with each logit.
   Tensor loss_;  // {1} float: the batch's loss.
   // The backward's, in the order it writes them.
@@ -55,8 +53,6 @@ class CostModelWorkspace {
   void set_mlp_down_linear(const Linear8bitWorkspace& mlp_down_linear) { mlp_down_linear_ = mlp_down_linear; }
   const Linear8bitWorkspace& get_readout_linear() const { return readout_linear_; }
   void set_readout_linear(const Linear8bitWorkspace& readout_linear) { readout_linear_ = readout_linear; }
-  const Tensor& get_scores_grad() const { return scores_grad_; }
-  void set_scores_grad(const Tensor& scores_grad) { scores_grad_ = scores_grad; }
   const Tensor& get_category_logits_grad() const { return category_logits_grad_; }
   void set_category_logits_grad(const Tensor& category_logits_grad) { category_logits_grad_ = category_logits_grad; }
   const Tensor& get_loss() const { return loss_; }

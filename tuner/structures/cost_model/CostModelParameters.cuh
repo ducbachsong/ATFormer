@@ -11,8 +11,8 @@
 namespace tuner {
 
 /// The whole cost model's parameters, all bfloat16, in the order a setting passes through them: the embedding table
-/// and value_weight, the blocks, the final layer norm, the readout, then the score head and the category head. The
-/// gradients have the same shapes, so they are held in one of these too.
+/// and value_weight, the blocks, the final layer norm, the readout, then the category head. The gradients have the same
+/// shapes, so they are held in one of these too.
 class CostModelParameters {
  private:
   Tensor embedding_table_;  // {vocab_size, embedding_dim}: one row for each token id, which no two knobs share.
@@ -22,13 +22,10 @@ class CostModelParameters {
   std::vector<CostModelBlockParameters> blocks_;  // block_count of them, run one after another.
   Tensor lnf_weight_;  // {embedding_dim}: the final layer norm, on every token's row after the last block.
   Tensor lnf_bias_;  // {embedding_dim}
-  // The readout, which both heads read: a linear layer with a GELU.
+  // The readout, which the head reads: a linear layer with a GELU.
   Tensor readout_weight_;  // {embedding_dim, embedding_dim}
   Tensor readout_bias_;  // {embedding_dim}
-  // The score head, which predicts a hidden number: each value times its weight, added up, plus the bias.
-  Tensor score_weight_;  // {embedding_dim}
-  Tensor score_bias_;  // {4}: only value 0 is used; AdamW steps a tensor 4 values at a time.
-  // The category head, which predicts a hidden category: a logit for each value of each hidden category.
+  // The category head, which chooses a hidden knob's value: a logit for each value of each knob.
   Tensor category_weight_;  // {categories, embedding_dim}
   Tensor category_bias_;  // {categories, rounded up to a multiple of 4}: AdamW steps a tensor 4 values at a time.
 
@@ -49,10 +46,6 @@ class CostModelParameters {
   void set_readout_weight(const Tensor& readout_weight) { readout_weight_ = readout_weight; }
   const Tensor& get_readout_bias() const { return readout_bias_; }
   void set_readout_bias(const Tensor& readout_bias) { readout_bias_ = readout_bias; }
-  const Tensor& get_score_weight() const { return score_weight_; }
-  void set_score_weight(const Tensor& score_weight) { score_weight_ = score_weight; }
-  const Tensor& get_score_bias() const { return score_bias_; }
-  void set_score_bias(const Tensor& score_bias) { score_bias_ = score_bias; }
   const Tensor& get_category_weight() const { return category_weight_; }
   void set_category_weight(const Tensor& category_weight) { category_weight_ = category_weight; }
   const Tensor& get_category_bias() const { return category_bias_; }

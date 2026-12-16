@@ -11,19 +11,17 @@
 namespace tuner {
 
 /// What the whole model's forward and loss read, and what the forward keeps for its backward, for one batch of
-/// settings, in the order the forward writes it. Below, tokens is a row's tokens and categories the hidden categories'
-/// values.
+/// settings, in the order the forward writes it. Below, tokens is a row's tokens and categories the knobs' values.
 class CostModelActivations {
  private:
   Tensor token_ids_;  // {settings, tokens} int: the forward's input, each setting's token ids.
   // {settings, tokens} float: the forward's input too, a number's normalized value, 0 for a token whose id says it all.
   Tensor token_values_;
-  // The loss's inputs, {settings x tokens} each: at each hidden number, its normalized real value and its loss scale;
-  // at each hidden category, its real value's row in the category head and its loss scale. A scale is the field's
-  // weight over the batch's count of rows that know it, and 0 at every other token.
-  Tensor real_values_;  // float
-  Tensor value_loss_scales_;  // float
+  // The loss's inputs, {settings x tokens} each: at each hidden knob, its real value's row in the category head, the
+  // row of its knob's first value, how many values its knob has, and its loss scale; 0 at every other token.
   Tensor real_category_rows_;  // int
+  Tensor first_category_rows_;  // int
+  Tensor category_row_counts_;  // int
   Tensor category_loss_scales_;  // float
   // {settings, tokens, embedding_dim} bfloat16: each token's row from the table, plus its value times its row of
   // value_weight, the first block's input.
@@ -35,20 +33,19 @@ class CostModelActivations {
   Tensor lnf_rstd_;  // {settings, tokens} float
   Tensor readout_input_;  // {settings x tokens, embedding_dim} bfloat16: the readout's GELU input.
   Tensor readout_hidden_;  // {settings x tokens, embedding_dim} bfloat16: the readout's GELU output.
-  Tensor scores_;  // {settings x tokens} float: each token's score, at a hidden number its predicted value.
-  Tensor category_logits_;  // {settings x tokens, categories} float: at a hidden category, its value's logits.
+  Tensor category_logits_;  // {settings x tokens, categories} float: at a hidden knob, its knob's values' logits.
 
  public:
   const Tensor& get_token_ids() const { return token_ids_; }
   void set_token_ids(const Tensor& token_ids) { token_ids_ = token_ids; }
   const Tensor& get_token_values() const { return token_values_; }
   void set_token_values(const Tensor& token_values) { token_values_ = token_values; }
-  const Tensor& get_real_values() const { return real_values_; }
-  void set_real_values(const Tensor& real_values) { real_values_ = real_values; }
-  const Tensor& get_value_loss_scales() const { return value_loss_scales_; }
-  void set_value_loss_scales(const Tensor& value_loss_scales) { value_loss_scales_ = value_loss_scales; }
   const Tensor& get_real_category_rows() const { return real_category_rows_; }
   void set_real_category_rows(const Tensor& real_category_rows) { real_category_rows_ = real_category_rows; }
+  const Tensor& get_first_category_rows() const { return first_category_rows_; }
+  void set_first_category_rows(const Tensor& first_category_rows) { first_category_rows_ = first_category_rows; }
+  const Tensor& get_category_row_counts() const { return category_row_counts_; }
+  void set_category_row_counts(const Tensor& category_row_counts) { category_row_counts_ = category_row_counts; }
   const Tensor& get_category_loss_scales() const { return category_loss_scales_; }
   void set_category_loss_scales(const Tensor& category_loss_scales) { category_loss_scales_ = category_loss_scales; }
   const Tensor& get_tokens() const { return tokens_; }
@@ -71,8 +68,6 @@ class CostModelActivations {
   void set_readout_input(const Tensor& readout_input) { readout_input_ = readout_input; }
   const Tensor& get_readout_hidden() const { return readout_hidden_; }
   void set_readout_hidden(const Tensor& readout_hidden) { readout_hidden_ = readout_hidden; }
-  const Tensor& get_scores() const { return scores_; }
-  void set_scores(const Tensor& scores) { scores_ = scores; }
   const Tensor& get_category_logits() const { return category_logits_; }
   void set_category_logits(const Tensor& category_logits) { category_logits_ = category_logits; }
 };

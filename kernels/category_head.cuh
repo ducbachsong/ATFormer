@@ -1,9 +1,10 @@
-// category_head.cuh: the cost model's other last step, beside the score head, and its backward. It turns each token's
-// readout GELU output into one logit for each value of each hidden category: a sum of each value times the category
-// value's row of weights, plus its bias, in float. At a hidden category's token, the softmax of the logits is the
-// model's prediction of the category's value; the loss leaves every other token's logits out.
+// category_head.cuh: the cost model's last step, and its backward. The readout's linear layer and GELU run before it as
+// one 8-bit product (gelu_8bit.cuh); this file turns each token's GELU output into one logit for each value of each
+// knob: a sum of each value times the knob value's row of weights, plus its bias, in float. At a hidden knob's token,
+// the softmax of its own knob's logits is the model's choice of the knob's value; the loss leaves every other token's
+// logits out.
 //
-// Below, rows is every setting's tokens together, and categories the hidden categories' values, one after another.
+// Below, rows is every setting's tokens together, and categories the knobs' values, one knob's after another's.
 //
 //     tensor                                       type in memory   shape
 //     readout_input, readout_input_grad            bfloat16         {rows, embedding_dim}: the GELU's input
@@ -59,10 +60,9 @@ inline void category_head_forward(const Tensor& category_logits, const Tensor& r
   cudaCheck(launch_status);
 }
 
-/// Adds the logits' part of the GELU input's gradient onto readout_input_grad, which the score head wrote, and writes
-/// the gradients of category_weight and category_bias over.
+/// Writes the gradient of the readout's GELU input, and the gradients of category_weight and category_bias.
 ///
-///   readout_input_grad     {rows, embedding_dim} bfloat16: added onto
+///   readout_input_grad     {rows, embedding_dim} bfloat16: written
 ///   category_weight_grad   {categories, embedding_dim} bfloat16: written
 ///   category_bias_grad     bfloat16: its first categories values written
 ///   category_logits_grad   {rows, categories} float
@@ -119,10 +119,10 @@ static __global__ void category_head_forward_kernel(float* category_logits, cons
   if (lane == 0) category_logits[logit_index] = sum + __bfloat162float(category_bias[category]);
 }
 
-/// Adds one value of the GELU input's gradient: the sum over the category values of category_logits_grad x
+/// Writes one value of the GELU input's gradient: the sum over the category values of category_logits_grad x
 /// category_weight, times the GELU's slope at its input; one thread for each value.
 ///
-///   readout_input_grad                {rows, embedding_dim}: added onto
+///   readout_input_grad                {rows, embedding_dim}: written
 ///   category_logits_grad              {rows, category_count}
 ///   readout_input                     {rows, embedding_dim}
 ///   category_weight                   {category_count, embedding_dim}
@@ -140,8 +140,7 @@ static __global__ void category_head_input_grad_kernel(nv_bfloat16* readout_inpu
     hidden_gradient += logit_gradient * weight;
   }
   const float slope = gelu_slope(__bfloat162float(readout_input[value_index]));
-  const float score_head_part = __bfloat162float(readout_input_grad[value_index]);
-  readout_input_grad[value_index] = __float2bfloat16(score_head_part + hidden_gradient * slope);
+  readout_input_grad[value_index] = __float2bfloat16(hidden_gradient * slope);
 }
 
 /// Writes one weight's gradient, the sum over the rows of category_logits_grad x readout_hidden, or one bias's, the sum

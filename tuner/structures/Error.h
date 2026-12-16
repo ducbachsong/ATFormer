@@ -21,7 +21,6 @@ constexpr const char* not_found = "not found";
 constexpr const char* cuda_failed = "a CUDA call failed";
 constexpr const char* nvml_failed = "an NVML call failed";
 constexpr const char* command_failed = "a command failed";
-constexpr const char* wrong_count = "wrong number of values (what for, how many it needs, how many it got)";
 }  // namespace error_message
 
 /// An error the tuner reports: one of error_message's messages, then the details of this case.

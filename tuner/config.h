@@ -148,13 +148,6 @@ constexpr std::size_t block_count = 3;
 // about -1.5 to 1.2, near 0, where a learned row times the value neither vanishes nor swamps the knob's own row.
 constexpr float size_log2_mean = 12.0f;
 constexpr float size_log2_spread = 2.0f;
-// The hidden field the model is tuned for: the setting's speed. The validation ranks settings by it.
-constexpr const char* speed_field_name = "tflops";
-// How much each hidden field's loss counts in the one loss the model trains on. The speed counts most; the other hidden
-// fields share other_fields_loss_weight evenly, so they help the model learn how a kernel runs without outweighing the
-// speed, however many of them there are.
-constexpr float speed_loss_weight = 1.0f;
-constexpr float other_fields_loss_weight = 0.5f;
 // The spread of the random numbers the parameters start with: small, so no token outweighs the others before training.
 constexpr float init_std = 0.02f;
 // The random generator's start for the cost model's first parameters, so the same model is made every time.
@@ -174,25 +167,38 @@ constexpr float adamw_eps = 1e-8f;
 constexpr float adamw_weight_decay = 0.01f;
 // The norm all the gradients together are clipped to before a step, so one large gradient cannot throw the model off.
 constexpr float max_gradient_norm = 1.0f;
-// A batch: this many settings that ran, the data set's next rows, timed just before the step that trains on them. The
-// 8-bit products take rows in multiples of 16, so this must be one too.
+// A batch: this many settings, timed just before the step that trains on them: in the pretraining, the data set's next
+// rows that ran; in GRPO, the settings the model filled in. The 8-bit products take rows in multiples of 16, so this
+// must be one too.
 constexpr std::size_t batch_settings = 256;
-// The random generator's start for picking the validation shape, so every run measures its loss at the same shape.
+// The random generator's start for the training's random choices: which knobs and fields each pretraining row hides,
+// which knobs each GRPO group hides, and the values the model's sampling writes. A fixed start makes every run choose
+// the same.
+constexpr unsigned train_seed = 7;
+// The random generator's start for picking the validation shapes, so every run measures the model at the same shapes.
 constexpr unsigned validation_seed = 5;
+// How many shapes the validation measures the model at, each one the model never trains on.
+constexpr std::size_t validation_shape_count = 10;
 // Every size in data_set_config.json is a multiple of this. A validation size is one too, so the kernels take it the
 // way they take the listed ones.
 constexpr int size_multiple = 64;
-// Training steps between two measures of the model's loss on the validation batch.
+// Steps, of either stage, between two validations.
 constexpr int validation_every = 100;
-// What the validation settings are, in the error when too few of them run.
-constexpr const char* validation_batch_name = "validation batch";
 // Chinchilla's rule (Hoffmann et al., 2022): a model trains best on about this many tokens for each of its parameters.
-// The training's steps come from it and the model's size.
+// The pretraining's steps come from it and the model's size.
 constexpr std::size_t tokens_per_parameter = 20;
-// The learning rate's schedule: a straight line up to adamw_learning_rate over the first warmup_steps steps, then half
-// a cosine down to min_learning_rate at the last step.
+// The pretraining's learning rate: a straight line up to adamw_learning_rate over the first warmup_steps steps, then
+// half a cosine down to min_learning_rate at its last step.
 constexpr int warmup_steps = 200;
 constexpr float min_learning_rate = 0.0f;
+// The second stage, GRPO (Shao et al., 2024): each group is one data set setting with some of its knobs hidden, which
+// the model fills in grpo_group_settings times; the group's settings are timed and compared, so batch_settings must be
+// a multiple of grpo_group_settings. Its learning rate follows the same shape as the pretraining's, over grpo_steps
+// steps, up to grpo_learning_rate: smaller, so the rewards' noise does not undo what the pretraining taught.
+constexpr int grpo_steps = 300;
+constexpr std::size_t grpo_group_settings = 4;
+constexpr int grpo_warmup_steps = 20;
+constexpr float grpo_learning_rate = 1e-4f;
 
 //===----------------------------------------------------------------------===//
 // Timing a setting
@@ -200,13 +206,14 @@ constexpr float min_learning_rate = 0.0f;
 
 // The seed of a kernel's random inputs, so every run times the kernel on the same values.
 constexpr std::uint64_t input_seed = 0;
-// How each training setting is timed: one run, its time kept as it is. The run is noisier than a mean of several, but
-// timing is nearly all of a training step's time, and a million settings average the noise out. A copy's first launch
-// in a timing worker loads its code onto the GPU, so the worker runs each copy once untimed before its first setting.
+// How each training setting is timed, in both stages: one run, its time kept as it is. The run is noisier than a mean
+// of several, but timing is nearly all of a training step's time, and a million settings average the noise out. A
+// copy's first launch in a timing worker loads its code onto the GPU, so the worker runs each copy once untimed before
+// its first setting.
 constexpr int train_warmup_run_count = 0;
 constexpr int train_timed_run_count = 1;
 // How each validation setting is timed: runs not counted, then runs whose mean is the setting's time. The validation
-// batch is timed only once, and its scores are what the model is judged by, so it is timed with care.
+// has only one setting for each shape, and its speed is what the model is judged by, so it is timed with care.
 constexpr int validation_warmup_run_count = 3;
 constexpr int validation_timed_run_count = 10;
 // A setting with a run longer than this is skipped: timed no more and not trained on. A few settings, such as a product
@@ -351,7 +358,6 @@ constexpr const char* model_layer_norm_epsilon_key = "layer_norm_epsilon";
 constexpr const char* model_size_log2_mean_key = "size_log2_mean";
 constexpr const char* model_size_log2_spread_key = "size_log2_spread";
 constexpr const char* model_row_tokens_key = "row_tokens";
-constexpr const char* model_speed_field_key = "speed_field";
 constexpr const char* model_peak_fp8_tflops_key = "peak_fp8_tflops";
 // Each number's mean and spread, after log2(1 + number), from the first training batch: a number goes in as
 // (log2(1 + number) - mean) / spread.
@@ -397,17 +403,19 @@ constexpr const char* launched_text = "launched";
 // value it writes, from which a setting's least traffic to memory is worked out.
 constexpr const char* input_value_bytes_key = "input_value_bytes";
 constexpr const char* output_value_bytes_key = "output_value_bytes";
-// The keys of the parts of dictionary.json that hold token ids, and of the two sides of its categories and numbers: the
-// inputs the model reads and the hidden fields it predicts.
+// The keys of the parts of dictionary.json that hold token ids, and of the two sides of its categories and numbers:
+// the fields known before a run and those known only after one.
 constexpr const char* dictionary_kernel_key = "kernel";
 constexpr const char* dictionary_knobs_key = "knobs";
 constexpr const char* dictionary_categories_key = "categories";
 constexpr const char* dictionary_numbers_key = "numbers";
 constexpr const char* dictionary_input_key = "input";
 constexpr const char* dictionary_hidden_key = "hidden";
-// The value of a category whose row does not show the real one: always for a hidden category, and for an input
-// category whose value was not measured.
+// The name of the token that stands in for a knob, a category or a number whose row does not show its value: one the
+// row hides, or one the setting has no value for.
 constexpr const char* hidden_value_text = "hidden";
+// The key of a number's token that goes in with the number's value.
+constexpr const char* number_value_key = "value";
 // dictionary.json's categories the tuner fills itself, and roofline_bound's two values.
 constexpr const char* status_key = "status";
 constexpr const char* throttle_reason_key = "throttle_reason";

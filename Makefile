@@ -7,10 +7,12 @@
 #                 the compiled knobs; data_set: one for each group of the data set's settings with the same compiled
 #                 knobs), and link the kernel's timing program, build/<kernel>/<kernel>
 #   make relink   link the timing program again, after a change to tools/time_kernel_settings.cu only
-#   make train    build the training program, build/train_cost_model, if it changed, and run it: it times settings
-#                 through the timing program, run as a worker, profiles those that ran through the same program under
-#                 Nsight Compute, and trains the cost model, saving models/<kernel>/
-#   make test     check configs/dictionary.json: every knob value has a token id, every token is used, no id gap
+#   make train    build the training program, build/train_cost_model, if it changed, and run it: it pretrains the
+#                 cost model to fill in hidden knobs on the data set's settings, timed through the timing program, run
+#                 as a worker, and profiled through the same program under Nsight Compute; then trains it with GRPO on
+#                 settings it fills in itself, timed the same way; saving models/<kernel>/
+#   make test     check configs/dictionary.json: every knob value has a token id, every knob, category and number has
+#                 a hidden token, every token is used, no id gap
 #   make clean    delete build/
 
 CXX ?= g++

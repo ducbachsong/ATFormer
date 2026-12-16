@@ -1,10 +1,11 @@
 @startuml 4_train_cost_model_activity_diagram
-' 4_train_cost_model_activity_diagram.puml: the UML 2.5 activity of make train, tools/train_cost_model.cu: it times the
-' data set's settings a batch at a time, through the kernel's timing program run as a worker, profiles the batch's
-' settings that ran through the same program run under Nsight Compute, makes each setting's row, trains the cost model
-' one step on each batch, and saves it. Profiling the rows that ran is an activity of its own, drawn in the frame below,
-' because the validation batch, the first training batch and every later one all run it. Each action names the function
-' that does it, and the notes name the files.
+' 4_train_cost_model_activity_diagram.puml: the UML 2.5 activity of make train, tools/train_cost_model.cu: it pretrains
+' the cost model to fill in hidden knobs, on the data set's settings timed a batch at a time through the kernel's
+' timing program run as a worker, their rows made and those that ran profiled through the same program under Nsight
+' Compute; then it trains the model with GRPO, on settings the model fills in itself and the worker times; and it
+' validates and saves it. Profiling the rows that ran, filling in hidden knobs and validating the model are activities
+' of their own, drawn in the frames below, because several steps run them. Each action names the function that does
+' it, and the notes name the files.
 '
 ' Render it with: plantuml -tsvg docs/4_train_cost_model_activity_diagram.puml
 
@@ -17,16 +18,18 @@ note right
   reads the first line of data/~<kernel>.csv
   and configs/dictionary.json
 end note
-:Work out a row's tokens, the hidden categories' values
-and the place of the speed's token
-<font:monospaced>count_row_tokens, count_category_rows, find_field_place</font>;
+:Work out a row's tokens, the knobs the model fills in
+and the category head's rows, one for each knob value
+<font:monospaced>count_row_tokens, list_fillable_knob_names, count_category_rows</font>;
+note right: every knob but the sizes m, n and k
 :Read the GPU's numbers and its FP8 peak at the top SM clock
 <font:monospaced>read_machine_numbers</font>;
 note right: SMs, L2, top SM clock, memory bandwidth, driver and CUDA versions
-:Make the model, its AdamW state and one batch's buffers
+:Make the model, its AdamW state, and the buffers of a batch
+and of a GRPO step's rows, one row for each choice
 <font:monospaced>make_cost_model_train_state, make_cost_model_activations,
 make_cost_model_workspace</font>;
-:Work out the number of steps
+:Work out the pretraining's steps
 <font:monospaced>compute_train_steps</font>;
 note right: Chinchilla's rule: parameters x tokens_per_parameter / a row's tokens
 :Print the training setup
@@ -47,37 +50,25 @@ note right
   reads configs/profile_config.json: ncu, its metrics,
   and build/~<kernel>/profile.csv for its CSV
 end note
-:Pick the validation shape
-<font:monospaced>make_validation_shape</font>;
-note right: sizes from outside data_set_config.json's lists
-:Time the validation batch and make its rows
-<font:monospaced>time_validation_settings, make_kernel_setting_row</font>;
-note right
-  Each setting at the validation shape, with validation_warmup_run_count
-  and validation_timed_run_count runs, as diagram 4.1 draws it. A row
-  holds the setting's knobs, how its run ended, the GPU's state, its
-  copy's numbers from ptxas's report in build/~<kernel>/~<stem>.log,
-  its product's numbers and the GPU's.
-end note
-:Profile the validation rows that ran;
-note right: Profile the rows that ran is the activity in the frame below
-:Open the data set
-<font:monospaced>open_settings_file</font>;
-:Time the first training batch and profile its rows that ran
+:Read every data set setting
+<font:monospaced>open_settings_file, take_next_settings</font>;
+note right: data/~<kernel>.csv: GRPO's groups start from these
+:Pick the validation shapes
+<font:monospaced>make_validation_shapes, make_validation_shape</font>;
+note right: validation_shape_count shapes, sizes from outside data_set_config.json's lists
+:Time the first pretraining batch and profile its rows that ran
 <font:monospaced>time_train_batch</font>;
 note right
-  as the loop below does it; Profile the rows that
-  ran is the activity in the frame below
+  as the pretraining loop below does it; Profile the rows
+  that ran is the activity in the frame below
 end note
 :Work out each number's mean and spread over the first batch
 <font:monospaced>make_number_statistics</font>;
 note right
-  every number goes into the model as
+  every shown number goes into the model as
   (log2(1 + number) - mean) / spread, for the
-  whole training, the validation batch's included
+  whole training
 end note
-:Lay out the validation rows as the model reads them
-<font:monospaced>make_train_batch</font>;
 :Make the model's config
 <font:monospaced>make_model_config</font>;
 repeat
@@ -89,7 +80,11 @@ repeat
       Each setting is timed as diagram 4.1 draws it, with
       train_warmup_run_count and train_timed_run_count runs.
       One that ran or failed is kept; one that ran too slow
-      is dropped, and the next row is read in its place.
+      is dropped, and the next row is read in its place. A
+      row holds the setting's knobs, how its run ended, the
+      GPU's state, its copy's numbers from ptxas's report in
+      build/~<kernel>/~<stem>.log, its product's numbers and
+      the GPU's.
     end note
     :Profile the batch's rows that ran;
     note right: Profile the rows that ran is the activity in the frame below
@@ -99,27 +94,26 @@ repeat
     break
   else ([no])
   endif
-  :Lay out the batch's rows as the model reads them
-  <font:monospaced>make_train_batch, make_loss_scales</font>;
+  :Hide part of each row and lay the rows out as the model reads them
+  <font:monospaced>make_train_batch, pick_hidden_names, lay_out_train_batch</font>;
   note right
-    every row's tokens; at each hidden field its real value,
-    and its loss scale: its weight over the rows that know it
+    each row draws two chances from 0 to 1: one hides each knob
+    but the sizes, the other each field; a hidden one goes in as
+    its hidden token. Each hidden knob's real value is what the
+    loss compares the model's choice with.
   end note
   :Train the model one step
   <font:monospaced>train_cost_model_step</font>;
   note right
-    copy the batch to the GPU, the learning rate, forward,
-    one loss over every hidden field, backward, AdamW
+    copy the batch to the GPU, the pretraining's learning rate,
+    forward, the mean cross entropy at the hidden knobs,
+    backward, AdamW
   end note
   :Print the step
   <font:monospaced>print_train_step</font>;
   if (a validation step?) then ([yes])
-    :Measure and print the validation loss, and the model's pick
-    <font:monospaced>measure_validation_loss, make_validation_result</font>;
-    note right
-      the pick: the setting with the highest predicted
-      TFLOP/s, beside the batch's best and median
-    end note
+    :Validate the model;
+    note right: Validate the model is the activity in the frame below
   else ([no])
   endif
   if (a save step?) then ([yes])
@@ -127,7 +121,54 @@ repeat
     <font:monospaced>save_cost_model</font>;
   else ([no])
   endif
-repeat while (steps left?) is ([yes]) not ([no])
+repeat while (pretraining steps left?) is ([yes]) not ([no])
+repeat
+  :Make the step's groups
+  <font:monospaced>make_grpo_settings, pick_grpo_hidden_knob_names</font>;
+  note right
+    batch_settings / grpo_group_settings groups: each one data
+    set setting picked at random, a random share of its knobs
+    hidden (at least one), the same in each of its settings
+  end note
+  :Fill in their hidden knobs, each value drawn by the model's chances;
+  note right: Fill in hidden knobs is the activity in the frame below
+  :Time the settings
+  <font:monospaced>time_filled_kernel_settings</font>;
+  note right
+    each as diagram 4.1 draws it, with train_warmup_run_count and
+    train_timed_run_count runs; 0 TFLOP/s for one that did not run
+  end note
+  :Work out each setting's advantage
+  <font:monospaced>make_grpo_advantages</font>;
+  note right: its TFLOP/s over the FP8 peak, less its group's mean
+  :Lay out a row for each choice the model made
+  <font:monospaced>make_grpo_batch</font>;
+  note right
+    the setting as it stood when the model chose the knob, every
+    field hidden; the loss at that knob alone, scaled by the
+    setting's advantage
+  end note
+  :Train the model one step
+  <font:monospaced>train_cost_model_step</font>;
+  note right
+    on the GRPO step's buffers, with GRPO's learning rate;
+    the steps go on counting from the pretraining's
+  end note
+  :Print the step
+  <font:monospaced>compute_mean_peak_percent, print_grpo_step</font>;
+  if (a validation step?) then ([yes])
+    :Validate the model;
+    note right: Validate the model is the activity in the frame below
+  else ([no])
+  endif
+  if (a save step?) then ([yes])
+    :Save the model
+    <font:monospaced>save_cost_model</font>;
+  else ([no])
+  endif
+repeat while (GRPO steps left?) is ([yes]) not ([no])
+:Validate the model;
+note right: Validate the model is the activity in the frame below; it times, so it runs before the worker stops
 :Stop the timing worker
 <font:monospaced>stop_timing_worker</font>;
 note right: closes its input, which it reads as the end of its work
@@ -137,9 +178,52 @@ note right
   writes models/~<kernel>/model.safetensors,
   config.json and dictionary.json
 end note
-:Measure and print the validation loss, and the model's pick
-<font:monospaced>measure_validation_loss, make_validation_result</font>;
 stop
+
+group act Validate the model: run_validation {
+  start
+  :Make a setting for each validation shape, every knob but the sizes hidden
+  <font:monospaced>make_setting_at_shape</font>;
+  note right: the first data set setting's values stand in for the hidden knobs
+  :Fill in their hidden knobs, each its likeliest value;
+  note right: Fill in hidden knobs is the activity in the frame below
+  :Time the settings
+  <font:monospaced>time_filled_kernel_settings</font>;
+  note right
+    each as diagram 4.1 draws it, with validation_warmup_run_count
+    and validation_timed_run_count runs
+  end note
+  :Print how close to the FP8 peak they come, their mean
+  <font:monospaced>compute_mean_peak_percent, print_validation_result</font>;
+  stop
+}
+
+group act Fill in hidden knobs: fill_knobs_by_sampling, fill_knobs_by_likeliest_values {
+  start
+  repeat
+    :Lay out each setting as it stands, its hidden knobs and every field hidden
+    <font:monospaced>make_fill_batch</font>;
+    :Run the model over them
+    <font:monospaced>copy_train_batch, run_forward</font>;
+    :Find each setting's hidden knob the model is surest of, with its chances
+    <font:monospaced>compute_next_knob_distributions, make_knob_distribution</font>;
+    note right
+      the softmax over each hidden knob's own values;
+      the surest knob is the one whose likeliest value
+      has the highest chance
+    end note
+    if (which run?) then ([GRPO])
+      :Draw its value by the chances
+      <font:monospaced>sample_knob_value</font>;
+    else ([validation])
+      :Take its likeliest value
+      <font:monospaced>pick_likeliest_knob_value</font>;
+    endif
+    :Write the value into the setting; the knob is hidden no more
+    <font:monospaced>fill_knob</font>;
+  repeat while (a setting still has a hidden knob?) is ([yes]) not ([no])
+  stop
+}
 
 group act Profile the rows that ran: profile_kernel_setting_rows {
   start

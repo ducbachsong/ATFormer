@@ -1,19 +1,34 @@
 // train_cost_model.cu: the program that tunes one kernel on the GPU, and its cost model, a small transformer that
-// predicts how fast a setting runs and how it runs, with everything that trains it.
+// writes a fast setting for a shape, one knob at a time, with everything that trains it.
 //
-// Each training step times the data set's next rows, which data_set.h wrote in a random order, until
-// batch_settings of them are timed, profiles those that ran, then trains the model one step on them. Every setting is
-// used for one step only.
+// It trains the model in two stages, as a language model is first pretrained on text and then taught to answer.
+//
+// The pretraining teaches the model to fill in knobs. Each step times the data set's next rows, which data_set.h wrote
+// in a random order, until batch_settings of them are timed, profiles those that ran, then trains the model one step
+// on them. Each row draws two chances, each from 0 to 1: one hides each of its knobs but the sizes at random, the other
+// each of its fields, so the model learns to fill a knob in from whatever the row still shows. The loss is the cross
+// entropy of the model's choice at each hidden knob. Every setting is used for one step only; the steps' number follows
+// Chinchilla's rule.
+//
+// GRPO then teaches it to fill knobs in with fast values. Each step makes groups of grpo_group_settings settings: a
+// group starts from one data set setting picked at random, hides a random share of its knobs and all its fields, and
+// the model fills the hidden knobs in, once for each setting of the group, by sampling its choices. The settings are
+// timed, and each one's reward is its TFLOP/s over the FP8 peak; a setting faster than its group's mean has its choices
+// made more likely, a slower one less. Each choice is trained on the row as it stood when the model made it.
+//
+// The model fills knobs in one at a time: at each pass it writes the hidden knob whose likeliest value it is surest of,
+// so a knob that depends on another, as in_flight does on stages, is written once the other is.
 //
 // It never runs the tuned kernel itself: a timing worker does, the kernel's timing program
 // (time_kernel_settings.cu, linked with every built copy) run as a process of its own, which this program sends each
 // setting to and reads its time and the GPU's state back from (timing_worker.h). A setting that crashes the GPU breaks
-// the CUDA context of the process that ran it, so only the worker is lost: the setting is trained on as a failure, and
-// a new worker starts. A setting whose copy was not built, or that fails to launch, is trained on as a failure too,
-// at 0 TFLOP/s, so the model learns to rank such settings last; one that ran too slow is skipped.
+// the CUDA context of the process that ran it, so only the worker is lost: the setting counts as a failure, and a new
+// worker starts. A setting whose copy was not built, or that fails to launch, is a failure too: the pretraining trains
+// on it, and GRPO rewards it 0. One that ran too slow is skipped by the pretraining, and rewarded 0 by GRPO.
 //
-// Once a batch is timed, a profile worker, the same timing program run under Nsight Compute (kernel_profile.h), runs
-// each setting that ran once more and measures how it used the GPU: its memory traffic, its occupancy, its stalls.
+// Once a pretraining batch is timed, a profile worker, the same timing program run under Nsight Compute
+// (kernel_profile.h), runs each setting that ran once more and measures how it used the GPU: its memory traffic, its
+// occupancy, its stalls. GRPO hides every field, so it profiles nothing.
 //
 // Every save_model_every steps, and once more when the training ends, it saves the model to models/<kernel>/, as
 // Hugging Face keeps a model: model.safetensors holds every parameter by name, in bfloat16 (the safetensors format: an
@@ -31,12 +46,12 @@
 //     blocks.<b>.mlp_down.weight, .bias      {embedding_dim, 4 x embedding_dim}, {embedding_dim}
 //     lnf.weight, .bias                      {embedding_dim}
 //     readout.weight, .bias                  {embedding_dim, embedding_dim}, {embedding_dim}
-//     score.weight, .bias                    {embedding_dim}, {4}: only the first bias value is used
 //     category.weight, .bias                 {categories, embedding_dim}, {categories rounded up to a multiple of 4}
 //
-// Before the training it picks a validation shape at random, its sizes from outside data_set_config.json's lists, so
-// the model has never trained on it. It times and profiles one batch of settings at that shape, and prints the model's
-// loss on it every validation_every steps and once more when the training ends.
+// Before the training it picks validation_shape_count validation shapes at random, their sizes from outside
+// data_set_config.json's lists, so the model never trains on them. Every validation_every steps of either stage, and
+// once more when the training ends, the model fills in every knob of a setting for each shape, its likeliest value
+// each time, and those settings are timed: it prints how close to the FP8 peak they come, their mean over the shapes.
 //
 // It times with the GPU's SM clock left free, as the GPU runs in use: a setting's time moves a little with the clock,
 // which moves with power and heat, and the model learns through that noise. Each training setting is timed with one
@@ -47,27 +62,23 @@
 //
 // The model is built like main's model_8bit.cuh: every matrix product runs in 8 bits (FP8 E4M3) on the H100's tensor
 // cores, while the parameters, their gradients and the activations stay in bfloat16. A setting goes in as one row of
-// tokens (Tokenizer.h): one for the kernel, one for each knob, then one for each field dictionary.json names. The
-// inputs, the knobs and the fields known before a run, such as what ptxas reported for the setting's copy, go in with
-// their values. The hidden fields, known only after a run, such as its TFLOP/s, the GPU's state and its profile, go in
-// as their token id alone, and the model predicts their values. A token read by its value has a token id for each
-// value; a size or a number has one token id, with its normalized value times a learned row added to its row
-// (token_embedding.cuh). The transformer's blocks let every token look at every other one, so the model can learn how
-// the knobs work together. Every token's row comes out of the blocks: the score head turns it into a predicted number,
-// and the category head into the logits of every hidden category's values.
+// tokens (Tokenizer.h): one for the kernel, one for each knob, then one for each field dictionary.json names. A shown
+// knob or category goes in as its value's token id; a size and a shown number as one token id each, with the
+// normalized value times a learned row added to its row (token_embedding.cuh). A hidden knob or field goes in as its
+// hidden token, whose id says only which one it is. The transformer's blocks let every token look at every other one,
+// so the model can learn how the knobs work together. Every token's row comes out of the blocks, and the category head
+// turns it into a logit for each value of each knob; at a hidden knob, the softmax over its own knob's values is the
+// model's choice.
 //
-// Each training step takes a batch of timed settings picked at random, whatever their shape. Its loss is one number:
-// the squared error of each hidden number's prediction and the cross entropy of each hidden category's logits, each
-// field's mean over the settings that know it, times its weight: speed_loss_weight for the TFLOP/s, which ranks the
-// settings, and other_fields_loss_weight shared by the others, which help the model learn how a setting runs.
-//
-// Below, tokens is a row's tokens and categories the hidden categories' values.
+// Below, tokens is a row's tokens and categories the knobs' values. A batch's rows are the settings in the
+// pretraining and in a pass that fills knobs in, and in GRPO's step one row for each choice the model made.
 //
 //     tensor                                 type in memory                  shape
 //     token_ids                              int                             {settings, tokens}
 //     token_values                           float                           {settings, tokens}
-//     real_values, value_loss_scales         float                           {settings x tokens}
 //     real_category_rows                     int                             {settings x tokens}
+//     first_category_rows                    int                             {settings x tokens}
+//     category_row_counts                    int                             {settings x tokens}
 //     category_loss_scales                   float                           {settings x tokens}
 //     embedding_table, value_weight          bfloat16                        {vocab_size, embedding_dim}
 //     tokens, block outputs, layer norms     bfloat16                        {settings, tokens, embedding_dim}
@@ -76,7 +87,6 @@
 //     attention probabilities                float                           {settings, heads, tokens, tokens}
 //     mlp_up_output, gelu_output             bfloat16                        {settings, tokens, 4 x embedding_dim}
 //     readout_input, readout_hidden          bfloat16                        {settings x tokens, embedding_dim}
-//     scores, scores_grad                    float                           {settings x tokens}
 //     category_logits, its gradient          float                           {settings x tokens, categories}
 //     loss                                   float                           {1}
 //     parameters, gradients                  bfloat16                        each tensor its own shape
@@ -92,6 +102,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <random>
 #include <set>
@@ -110,9 +121,7 @@
 #include "../kernels/grad_norm.cuh"
 #include "../kernels/layer_norm.cuh"
 #include "../kernels/linear_8bit.cuh"
-#include "../kernels/mse_loss.cuh"
 #include "../kernels/residual.cuh"
-#include "../kernels/score_head.cuh"
 #include "../kernels/token_embedding.cuh"
 #include "../third_party/json.hpp"
 #include "../tuner/config.h"
@@ -142,6 +151,8 @@
 #include "../tuner/structures/cost_model/NumberStatistic.h"
 #include "../tuner/structures/cost_model/RowToken.h"
 #include "../tuner/structures/cost_model/Tokenizer.h"
+#include "../tuner/structures/train/FilledKernelSetting.h"
+#include "../tuner/structures/train/KnobDistribution.h"
 #include "../tuner/structures/train/TrainStepResult.h"
 #include "../tuner/structures/train/TrainBatch.h"
 #include "../tuner/structures/train/ValidationResult.h"
@@ -150,17 +161,17 @@ namespace tuner {
 
 // The learning rate's cosine needs it.
 constexpr float pi = 3.14159265f;
+// A GRPO step's settings are whole groups.
+static_assert(batch_settings % grpo_group_settings == 0, "batch_settings must be a multiple of grpo_group_settings");
 // AdamW steps a tensor 4 values at a time, so a bias with fewer values is padded to a multiple of 4.
 constexpr std::size_t adamw_value_multiple = 4;
-// The score bias's values: only the first is used.
-constexpr std::size_t score_bias_size = adamw_value_multiple;
 // The CUDA call that copies a tensor's values to the CPU for a save, named in its error.
 constexpr const char* cuda_copy_name = "cudaMemcpy";
 // The names a save gives the model's tensors, in list_tensors' order. Each block's names follow blocks.<b>.
 constexpr std::array<const char*, 2> embedding_tensor_names = {"embedding_table", "value_weight"};
 constexpr const char* block_name_prefix = "blocks.";
 constexpr std::array<const char*, 12> block_tensor_names = {"ln1.weight", "ln1.bias", "qkv.weight", "qkv.bias", "attention_out.weight", "attention_out.bias", "ln2.weight", "ln2.bias", "mlp_up.weight", "mlp_up.bias", "mlp_down.weight", "mlp_down.bias"};
-constexpr std::array<const char*, 8> head_tensor_names = {"lnf.weight", "lnf.bias", "readout.weight", "readout.bias", "score.weight", "score.bias", "category.weight", "category.bias"};
+constexpr std::array<const char*, 6> head_tensor_names = {"lnf.weight", "lnf.bias", "readout.weight", "readout.bias", "category.weight", "category.bias"};
 
 CostModelTrainState make_cost_model_train_state(std::size_t vocab_size, std::size_t category_count);
 CostModelParameters make_cost_model_parameters(std::size_t vocab_size, std::size_t category_count);
@@ -172,10 +183,10 @@ CostModelActivations make_cost_model_activations(std::size_t settings, std::size
 CostModelWorkspace make_cost_model_workspace(std::size_t settings, std::size_t token_count, std::size_t category_count);
 std::size_t count_parameters(const CostModelParameters& cost_model_parameters);
 int compute_train_steps(std::size_t parameter_count, std::size_t token_count);
-void print_training_setup(const std::string& settings_path, std::size_t knob_count, std::size_t token_count, std::size_t vocab_size, std::size_t parameter_count, int train_steps, const std::map<std::string, double>& machine_numbers);
+void print_training_setup(const std::string& settings_path, std::size_t knob_count, std::size_t fillable_knob_count, std::size_t token_count, std::size_t vocab_size, std::size_t category_count, std::size_t parameter_count, int train_steps, const std::map<std::string, double>& machine_numbers);
+std::vector<std::vector<int>> make_validation_shapes(const KernelBuildConfig& kernel_build_config, std::mt19937& validation_generator);
 std::vector<int> make_validation_shape(const KernelBuildConfig& kernel_build_config, std::mt19937& validation_generator);
 int pick_unlisted_size(const std::vector<int>& listed_sizes, std::mt19937& validation_generator);
-std::vector<KernelSettingRow> time_validation_settings(TimingWorker& timing_worker, std::set<std::vector<int>>& crashed_compiled_values, const std::vector<std::size_t>& compiled_knob_places, const std::vector<std::string>& knob_names, const KernelBuildConfig& kernel_build_config, const std::map<std::string, double>& machine_numbers, const std::string& settings_path, const std::vector<int>& validation_shape);
 KernelRunResult time_kernel_setting(TimingWorker& timing_worker, std::set<std::vector<int>>& crashed_compiled_values, const std::vector<std::size_t>& compiled_knob_places, const KernelSetting& kernel_setting, int warmup_run_count, int timed_run_count);
 void print_crashed_setting(const KernelSetting& kernel_setting, const std::vector<int>& compiled_values);
 std::string join_values(const std::vector<int>& values, const char* separator);
@@ -185,11 +196,12 @@ void print_unprofiled_settings(std::size_t sent_count, std::size_t profiled_coun
 std::string make_model_folder();
 nlohmann::ordered_json make_model_config(const std::vector<std::string>& knob_names, std::size_t vocab_size, std::size_t token_count, double peak_fp8_tflops, const std::map<std::string, NumberStatistic>& number_statistics);
 std::vector<KernelSettingRow> time_train_batch(TimingWorker& timing_worker, std::set<std::vector<int>>& crashed_compiled_values, const std::vector<std::size_t>& compiled_knob_places, const std::vector<std::string>& knob_names, const KernelBuildConfig& kernel_build_config, const std::map<std::string, double>& machine_numbers, std::ifstream& settings_file);
-TrainBatch make_train_batch(const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::vector<KernelSettingRow>& kernel_setting_rows, const std::map<std::string, NumberStatistic>& number_statistics);
-std::vector<float> make_loss_scales(const std::vector<std::vector<RowToken>>& all_row_tokens, const std::vector<float>& loss_weights);
-TrainStepResult train_cost_model_step(const CostModelTrainState& cost_model_train_state, const CostModelActivations& activations, const CostModelWorkspace& workspace, const TrainBatch& train_batch, int step_number, int train_steps);
+TrainBatch make_train_batch(const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::vector<KernelSettingRow>& kernel_setting_rows, const std::map<std::string, NumberStatistic>& number_statistics, std::mt19937& train_generator);
+std::set<std::string> pick_hidden_names(const std::vector<std::string>& names, double hide_chance, std::mt19937& train_generator);
+TrainBatch lay_out_train_batch(const std::vector<std::vector<RowToken>>& all_row_tokens, const std::vector<std::vector<float>>& all_loss_scales, std::size_t row_count, std::size_t token_count);
+TrainStepResult train_cost_model_step(const CostModelTrainState& cost_model_train_state, const CostModelActivations& activations, const CostModelWorkspace& workspace, const TrainBatch& train_batch, int step_number, float learning_rate);
 void copy_train_batch(const CostModelActivations& activations, const TrainBatch& train_batch);
-float make_learning_rate(int step_number, int train_steps);
+float make_learning_rate(int stage_step_number, int stage_steps, int stage_warmup_steps, float peak_learning_rate);
 TrainStepResult run_train_step(const CostModelParameters& cost_model_parameters, const CostModelParameters& gradients, const CostModelAdamWState& cost_model_adamw_state, const CostModelActivations& activations, const CostModelWorkspace& workspace, int step_number, float learning_rate);
 void run_forward(const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace);
 void run_block_forward(const Tensor& output, const Tensor& input, const CostModelBlockParameters& block, const CostModelBlockActivations& block_activations, const CostModelWorkspace& workspace);
@@ -198,11 +210,26 @@ void run_backward(const CostModelParameters& gradients, const CostModelParameter
 void run_block_backward(const Tensor& input_grad, const CostModelBlockParameters& block_gradients, const Tensor& output_grad, const Tensor& input, const CostModelBlockParameters& block, const CostModelBlockActivations& block_activations, const CostModelWorkspace& workspace);
 void run_adamw_step(const CostModelAdamWState& cost_model_adamw_state, int step_number, float learning_rate);
 void print_train_step(const TrainStepResult& train_step_result, int step_number);
-float measure_validation_loss(const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace, const TrainBatch& validation_train_batch);
-float run_validation_step(const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace);
-ValidationResult make_validation_result(const CostModelActivations& activations, const TrainBatch& validation_train_batch, float validation_loss, std::size_t speed_place, double peak_fp8_tflops);
+std::vector<FilledKernelSetting> make_grpo_settings(const std::vector<KernelSetting>& data_set_kernel_settings, const std::vector<std::string>& fillable_knob_names, std::mt19937& train_generator);
+std::vector<std::string> pick_grpo_hidden_knob_names(const std::vector<std::string>& fillable_knob_names, std::mt19937& train_generator);
+void fill_knobs_by_sampling(std::vector<FilledKernelSetting>& filled_kernel_settings, const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::map<std::string, NumberStatistic>& number_statistics, const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace, std::mt19937& train_generator);
+void fill_knobs_by_likeliest_values(std::vector<FilledKernelSetting>& filled_kernel_settings, const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::map<std::string, NumberStatistic>& number_statistics, const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace);
+bool has_hidden_knobs(const std::vector<FilledKernelSetting>& filled_kernel_settings);
+std::vector<KnobDistribution> compute_next_knob_distributions(const std::vector<FilledKernelSetting>& filled_kernel_settings, const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::map<std::string, NumberStatistic>& number_statistics, const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace);
+TrainBatch make_fill_batch(const std::vector<FilledKernelSetting>& filled_kernel_settings, const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::map<std::string, NumberStatistic>& number_statistics);
+KnobDistribution make_knob_distribution(const std::vector<float>& category_logits, std::size_t logits_offset, const std::string& knob_name, const Tokenizer& tokenizer);
+std::size_t find_knob_index(const std::vector<std::string>& knob_names, const std::string& knob_name);
+int sample_knob_value(const KnobDistribution& knob_distribution, const Tokenizer& tokenizer, std::mt19937& train_generator);
+int pick_likeliest_knob_value(const KnobDistribution& knob_distribution, const Tokenizer& tokenizer);
+void fill_knob(FilledKernelSetting& filled_kernel_setting, const std::string& knob_name, int knob_value, const std::vector<std::string>& knob_names);
+std::vector<double> time_filled_kernel_settings(TimingWorker& timing_worker, std::set<std::vector<int>>& crashed_compiled_values, const std::vector<std::size_t>& compiled_knob_places, const std::vector<FilledKernelSetting>& filled_kernel_settings, int warmup_run_count, int timed_run_count);
+std::vector<float> make_grpo_advantages(const std::vector<double>& setting_tflops, double peak_fp8_tflops);
+TrainBatch make_grpo_batch(const std::vector<FilledKernelSetting>& filled_kernel_settings, const std::vector<float>& grpo_advantages, const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::map<std::string, NumberStatistic>& number_statistics, std::size_t row_count);
+float compute_mean_peak_percent(const std::vector<double>& setting_tflops, double peak_fp8_tflops);
 float convert_tflops_to_peak_percent(double tflops, double peak_fp8_tflops);
-void print_validation_loss(const std::vector<int>& validation_shape, const ValidationResult& validation_result, int step_number);
+void print_grpo_step(const TrainStepResult& train_step_result, float mean_peak_percent, int step_number);
+ValidationResult run_validation(const std::vector<std::vector<int>>& validation_shapes, const KernelSetting& stand_in_kernel_setting, const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::vector<std::string>& fillable_knob_names, const std::map<std::string, NumberStatistic>& number_statistics, const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace, TimingWorker& timing_worker, std::set<std::vector<int>>& crashed_compiled_values, const std::vector<std::size_t>& compiled_knob_places, double peak_fp8_tflops);
+void print_validation_result(const ValidationResult& validation_result, int step_number);
 void save_cost_model(const CostModelParameters& cost_model_parameters, const nlohmann::ordered_json& model_config_json, const std::string& model_folder, int step_number);
 std::vector<std::string> list_tensor_names(std::size_t saved_block_count);
 void write_safetensors(const std::vector<Tensor>& tensors, const std::vector<std::string>& tensor_names, const std::string& path);
@@ -224,24 +251,29 @@ int main() {
     const Tokenizer tokenizer;
     const std::vector<std::string> knob_names = KernelSetting::get_all_knob_names(settings_path);
     const std::size_t knob_count = knob_names.size();
+    const std::vector<std::string> fillable_knob_names = tokenizer.list_fillable_knob_names(knob_names);
+    const std::size_t fillable_knob_count = fillable_knob_names.size();
     const std::size_t vocab_size = tokenizer.get_vocab_size();
-    // A row is the kernel's token, the knobs' and the fields'; the category head has a row for each value of each
-    // hidden category. The model's prediction of a setting's TFLOP/s comes out at the speed field's token.
+    // A row is the kernel's token, the knobs' and the fields'; the category head has a row for each value of each knob.
     const std::size_t token_count = tokenizer.count_row_tokens(knob_count);
     const std::size_t category_count = tokenizer.count_category_rows();
-    const std::size_t speed_place = tokenizer.find_field_place(knob_count, speed_field_name);
+    // A GRPO step trains on one row for each choice the model made: at most one for each fillable knob of each setting.
+    const std::size_t grpo_rows = batch_settings * fillable_knob_count;
     // The GPU's numbers go into every row, and every timed setting is compared with its FP8 peak at its top SM clock.
     const std::map<std::string, double> machine_numbers = read_machine_numbers();
     const double peak_fp8_tflops = machine_numbers.at(peak_fp8_tflops_key);
 
-    // The model, and the buffers of one batch, made once: every training step uses them.
+    // The model, and the buffers of one batch, made once: every step uses them. A GRPO step's rows need buffers of
+    // their own, since there are more of them.
     const CostModelTrainState cost_model_train_state = make_cost_model_train_state(vocab_size, category_count);
     const CostModelParameters& cost_model_parameters = cost_model_train_state.get_cost_model_parameters();
     const CostModelActivations activations = make_cost_model_activations(batch_settings, token_count, category_count);
     const CostModelWorkspace workspace = make_cost_model_workspace(batch_settings, token_count, category_count);
+    const CostModelActivations grpo_activations = make_cost_model_activations(grpo_rows, token_count, category_count);
+    const CostModelWorkspace grpo_workspace = make_cost_model_workspace(grpo_rows, token_count, category_count);
     const std::size_t parameter_count = count_parameters(cost_model_parameters);
     const int train_steps = compute_train_steps(parameter_count, token_count);
-    print_training_setup(settings_path, knob_count, token_count, vocab_size, parameter_count, train_steps, machine_numbers);
+    print_training_setup(settings_path, knob_count, fillable_knob_count, token_count, vocab_size, category_count, parameter_count, train_steps, machine_numbers);
 
     // The settings are timed by a worker, the kernel's timing program run as a process of its own, which makes the
     // kernel's inputs once at the largest shape any setting takes.
@@ -252,28 +284,32 @@ int main() {
     TimingWorker timing_worker = start_timing_worker(timing_command, worker_reply_seconds);
     // The copies that crashed, by their compiled knobs' values: their later settings count as crashed without a run.
     std::set<std::vector<int>> crashed_compiled_values;
-    // The settings that ran are profiled by a second worker, the same timing program run under Nsight Compute.
+    // The pretraining's settings that ran are profiled by a second worker, the same timing program run under Nsight
+    // Compute.
     const ProfileConfig profile_config = ProfileConfig::read_profile_config();
     const std::string profile_log_path = make_profile_log_path(built_kernel_name);
     const std::vector<std::string> profile_command = make_profile_command(timing_program_path, profile_config, profile_log_path);
 
-    // The validation batch, timed and profiled once before the training at a shape the model never trains on. The
-    // model's loss on it is measured every validation_every steps and once more at the end, which costs no new timing.
+    // Every data set setting: each GRPO group starts from one. The validation hides every knob but the sizes, so the
+    // first one's values only stand in for the knobs until the model fills them in.
+    std::ifstream data_set_file = KernelSetting::open_settings_file(settings_path);
+    const std::vector<KernelSetting> data_set_kernel_settings = KernelSetting::take_next_settings(data_set_file, data_set_settings);
+    if (data_set_kernel_settings.empty()) throw Error(error_message::not_found, settings_path);
+    const KernelSetting& stand_in_kernel_setting = data_set_kernel_settings[0];
+    // The validation shapes, picked once, at sizes the data set does not list.
     std::mt19937 validation_generator(validation_seed);
-    const std::vector<int> validation_shape = make_validation_shape(kernel_build_config, validation_generator);
-    std::vector<KernelSettingRow> validation_kernel_setting_rows = time_validation_settings(timing_worker, crashed_compiled_values, compiled_knob_places, knob_names, kernel_build_config, machine_numbers, settings_path, validation_shape);
-    profile_kernel_setting_rows(validation_kernel_setting_rows, profile_command, profile_log_path, profile_config);
+    const std::vector<std::vector<int>> validation_shapes = make_validation_shapes(kernel_build_config, validation_generator);
+    std::mt19937 train_generator(train_seed);
 
-    // The first training batch is timed before the steps: every number goes into the model as its distance from its
-    // mean over this batch, in its spreads, for the whole training, the validation batch's included.
+    // The first pretraining batch is timed before the steps: every number goes into the model as its distance from its
+    // mean over this batch, in its spreads, for the whole training.
     std::ifstream settings_file = KernelSetting::open_settings_file(settings_path);
     std::vector<KernelSettingRow> train_kernel_setting_rows = time_train_batch(timing_worker, crashed_compiled_values, compiled_knob_places, knob_names, kernel_build_config, machine_numbers, settings_file);
     profile_kernel_setting_rows(train_kernel_setting_rows, profile_command, profile_log_path, profile_config);
     const std::map<std::string, NumberStatistic> number_statistics = tokenizer.make_number_statistics(train_kernel_setting_rows);
-    const TrainBatch validation_train_batch = make_train_batch(tokenizer, knob_names, validation_kernel_setting_rows, number_statistics);
 
-    // Each step trains on settings of its own: the data set's next rows, which data_set.h made random. AdamW
-    // counts its steps from 1: its first step divides by 1 - beta^step, which is 0 at step 0.
+    // The pretraining: each step trains on settings of its own, the data set's next rows, which data_set.h made random.
+    // AdamW counts its steps from 1: its first step divides by 1 - beta^step, which is 0 at step 0.
     const std::string model_folder = make_model_folder();
     const nlohmann::ordered_json model_config_json = make_model_config(knob_names, vocab_size, token_count, peak_fp8_tflops, number_statistics);
     int trained_steps = 0;
@@ -286,15 +322,15 @@ int main() {
       // A batch short of batch_settings means the data set ran out: every setting in it is timed.
       const bool is_batch_full = train_kernel_setting_rows.size() == batch_settings;
       if (!is_batch_full) break;
-      const TrainBatch train_batch = make_train_batch(tokenizer, knob_names, train_kernel_setting_rows, number_statistics);
-      const TrainStepResult train_step_result = train_cost_model_step(cost_model_train_state, activations, workspace, train_batch, step_number, train_steps);
+      const TrainBatch train_batch = make_train_batch(tokenizer, knob_names, train_kernel_setting_rows, number_statistics, train_generator);
+      const float learning_rate = make_learning_rate(step_number, train_steps, warmup_steps, adamw_learning_rate);
+      const TrainStepResult train_step_result = train_cost_model_step(cost_model_train_state, activations, workspace, train_batch, step_number, learning_rate);
       print_train_step(train_step_result, step_number);
       trained_steps = step_number;
       const bool is_validation_step = step_number % validation_every == 0;
       if (is_validation_step) {
-        const float validation_loss = measure_validation_loss(cost_model_parameters, activations, workspace, validation_train_batch);
-        const ValidationResult validation_result = make_validation_result(activations, validation_train_batch, validation_loss, speed_place, peak_fp8_tflops);
-        print_validation_loss(validation_shape, validation_result, step_number);
+        const ValidationResult validation_result = run_validation(validation_shapes, stand_in_kernel_setting, tokenizer, knob_names, fillable_knob_names, number_statistics, cost_model_parameters, activations, workspace, timing_worker, crashed_compiled_values, compiled_knob_places, peak_fp8_tflops);
+        print_validation_result(validation_result, step_number);
       }
       const bool is_save_step = step_number % save_model_every == 0;
       if (is_save_step) {
@@ -302,14 +338,41 @@ int main() {
         print_saved_model(model_folder, step_number);
       }
     }
-    // Nothing more is timed.
+
+    // GRPO: each step the model fills in the settings of its groups, which are timed and compared. Its steps go on
+    // counting from the pretraining's, so AdamW keeps correcting its moments as one run.
+    const int pretrained_steps = trained_steps;
+    for (int grpo_step_number = 1; grpo_step_number <= grpo_steps; ++grpo_step_number) {
+      const int step_number = pretrained_steps + grpo_step_number;
+      std::vector<FilledKernelSetting> grpo_kernel_settings = make_grpo_settings(data_set_kernel_settings, fillable_knob_names, train_generator);
+      fill_knobs_by_sampling(grpo_kernel_settings, tokenizer, knob_names, number_statistics, cost_model_parameters, activations, workspace, train_generator);
+      const std::vector<double> setting_tflops = time_filled_kernel_settings(timing_worker, crashed_compiled_values, compiled_knob_places, grpo_kernel_settings, train_warmup_run_count, train_timed_run_count);
+      const std::vector<float> grpo_advantages = make_grpo_advantages(setting_tflops, peak_fp8_tflops);
+      const TrainBatch grpo_batch = make_grpo_batch(grpo_kernel_settings, grpo_advantages, tokenizer, knob_names, number_statistics, grpo_rows);
+      const float learning_rate = make_learning_rate(grpo_step_number, grpo_steps, grpo_warmup_steps, grpo_learning_rate);
+      const TrainStepResult train_step_result = train_cost_model_step(cost_model_train_state, grpo_activations, grpo_workspace, grpo_batch, step_number, learning_rate);
+      const float mean_peak_percent = compute_mean_peak_percent(setting_tflops, peak_fp8_tflops);
+      print_grpo_step(train_step_result, mean_peak_percent, step_number);
+      trained_steps = step_number;
+      const bool is_validation_step = step_number % validation_every == 0;
+      if (is_validation_step) {
+        const ValidationResult validation_result = run_validation(validation_shapes, stand_in_kernel_setting, tokenizer, knob_names, fillable_knob_names, number_statistics, cost_model_parameters, activations, workspace, timing_worker, crashed_compiled_values, compiled_knob_places, peak_fp8_tflops);
+        print_validation_result(validation_result, step_number);
+      }
+      const bool is_save_step = step_number % save_model_every == 0;
+      if (is_save_step) {
+        save_cost_model(cost_model_parameters, model_config_json, model_folder, step_number);
+        print_saved_model(model_folder, step_number);
+      }
+    }
+
+    // The last validation times its settings too, so it runs before the worker stops.
+    const ValidationResult final_validation_result = run_validation(validation_shapes, stand_in_kernel_setting, tokenizer, knob_names, fillable_knob_names, number_statistics, cost_model_parameters, activations, workspace, timing_worker, crashed_compiled_values, compiled_knob_places, peak_fp8_tflops);
+    print_validation_result(final_validation_result, trained_steps);
     stop_timing_worker(timing_worker);
-    // The last steps since the last save and the last validation, or every step when the data set ran out early.
+    // The last steps since the last save, or every step when the data set ran out early.
     save_cost_model(cost_model_parameters, model_config_json, model_folder, trained_steps);
     print_saved_model(model_folder, trained_steps);
-    const float final_validation_loss = measure_validation_loss(cost_model_parameters, activations, workspace, validation_train_batch);
-    const ValidationResult final_validation_result = make_validation_result(activations, validation_train_batch, final_validation_loss, speed_place, peak_fp8_tflops);
-    print_validation_loss(validation_shape, final_validation_result, trained_steps);
   } catch (const std::exception& error) {
     const char* message = error.what();
     const Error tuner_error(message);
@@ -325,7 +388,7 @@ namespace tuner {
 /// its start.
 ///
 ///   vocab_size       how many token ids there are, 0 included
-///   category_count   how many values the hidden categories have, all together
+///   category_count   how many values the knobs have, all together
 CostModelTrainState make_cost_model_train_state(std::size_t vocab_size, std::size_t category_count) {
   const CostModelParameters cost_model_parameters = make_cost_model_parameters(vocab_size, category_count);
   const CostModelParameters gradients = make_cost_model_parameters(vocab_size, category_count);
@@ -344,7 +407,7 @@ CostModelTrainState make_cost_model_train_state(std::size_t vocab_size, std::siz
 /// gradients.
 ///
 ///   vocab_size       how many token ids there are, 0 included
-///   category_count   how many values the hidden categories have, all together
+///   category_count   how many values the knobs have, all together
 CostModelParameters make_cost_model_parameters(std::size_t vocab_size, std::size_t category_count) {
   const std::size_t qkv_dim = 3 * embedding_dim;
   const std::size_t mlp_dim = 4 * embedding_dim;
@@ -383,8 +446,6 @@ CostModelParameters make_cost_model_parameters(std::size_t vocab_size, std::size
   const Tensor lnf_bias = Tensor::zeros({embedding_dim}, DType::BFloat16);
   const Tensor readout_weight = Tensor::zeros({embedding_dim, embedding_dim}, DType::BFloat16);
   const Tensor readout_bias = Tensor::zeros({embedding_dim}, DType::BFloat16);
-  const Tensor score_weight = Tensor::zeros({embedding_dim}, DType::BFloat16);
-  const Tensor score_bias = Tensor::zeros({score_bias_size}, DType::BFloat16);
   // Only the first category_count bias values are used; the rest pad it for AdamW.
   const std::size_t category_bias_size = CEIL_DIV(category_count, adamw_value_multiple) * adamw_value_multiple;
   const Tensor category_weight = Tensor::zeros({category_count, embedding_dim}, DType::BFloat16);
@@ -398,8 +459,6 @@ CostModelParameters make_cost_model_parameters(std::size_t vocab_size, std::size
   cost_model_parameters.set_lnf_bias(lnf_bias);
   cost_model_parameters.set_readout_weight(readout_weight);
   cost_model_parameters.set_readout_bias(readout_bias);
-  cost_model_parameters.set_score_weight(score_weight);
-  cost_model_parameters.set_score_bias(score_bias);
   cost_model_parameters.set_category_weight(category_weight);
   cost_model_parameters.set_category_bias(category_bias);
   return cost_model_parameters;
@@ -435,11 +494,9 @@ void init_cost_model_parameters(const CostModelParameters& cost_model_parameters
 
   const Tensor& lnf_weight = cost_model_parameters.get_lnf_weight();
   const Tensor& readout_weight = cost_model_parameters.get_readout_weight();
-  const Tensor& score_weight = cost_model_parameters.get_score_weight();
   const Tensor& category_weight = cost_model_parameters.get_category_weight();
   lnf_weight.fill_(1.0);
   readout_weight.normal_(0.0f, init_std);
-  score_weight.normal_(0.0f, init_std);
   category_weight.normal_(0.0f, init_std);
 }
 
@@ -501,11 +558,9 @@ std::vector<Tensor> list_tensors(const CostModelParameters& cost_model_parameter
   const Tensor& lnf_bias = cost_model_parameters.get_lnf_bias();
   const Tensor& readout_weight = cost_model_parameters.get_readout_weight();
   const Tensor& readout_bias = cost_model_parameters.get_readout_bias();
-  const Tensor& score_weight = cost_model_parameters.get_score_weight();
-  const Tensor& score_bias = cost_model_parameters.get_score_bias();
   const Tensor& category_weight = cost_model_parameters.get_category_weight();
   const Tensor& category_bias = cost_model_parameters.get_category_bias();
-  const std::vector<Tensor> head_tensors = {lnf_weight, lnf_bias, readout_weight, readout_bias, score_weight, score_bias, category_weight, category_bias};
+  const std::vector<Tensor> head_tensors = {lnf_weight, lnf_bias, readout_weight, readout_bias, category_weight, category_bias};
   for (const Tensor& head_tensor : head_tensors) tensors.push_back(head_tensor);
   return tensors;
 }
@@ -547,7 +602,7 @@ AdamW8bitState make_adamw_8bit_state(const Tensor& parameter, const Tensor& grad
 ///
 ///   settings         how many settings the batch has
 ///   token_count      how many tokens a setting's row has
-///   category_count   how many values the hidden categories have, all together
+///   category_count   how many values the knobs have, all together
 CostModelActivations make_cost_model_activations(std::size_t settings, std::size_t token_count, std::size_t category_count) {
   const std::size_t token_rows = settings * token_count;
   const std::size_t mlp_dim = 4 * embedding_dim;
@@ -555,9 +610,9 @@ CostModelActivations make_cost_model_activations(std::size_t settings, std::size
   const std::size_t head_count = embedding_dim / head_size;
   const Tensor token_ids = Tensor::zeros({settings, token_count}, DType::Int32);
   const Tensor token_values = Tensor::zeros({settings, token_count});
-  const Tensor real_values = Tensor::zeros({token_rows});
-  const Tensor value_loss_scales = Tensor::zeros({token_rows});
   const Tensor real_category_rows = Tensor::zeros({token_rows}, DType::Int32);
+  const Tensor first_category_rows = Tensor::zeros({token_rows}, DType::Int32);
+  const Tensor category_row_counts = Tensor::zeros({token_rows}, DType::Int32);
   const Tensor category_loss_scales = Tensor::zeros({token_rows});
   const Tensor tokens = Tensor::zeros({settings, token_count, embedding_dim}, DType::BFloat16);
 
@@ -608,15 +663,14 @@ CostModelActivations make_cost_model_activations(std::size_t settings, std::size
   const Tensor lnf_rstd = Tensor::zeros({settings, token_count});
   const Tensor readout_input = Tensor::zeros({token_rows, embedding_dim}, DType::BFloat16);
   const Tensor readout_hidden = Tensor::zeros({token_rows, embedding_dim}, DType::BFloat16);
-  const Tensor scores = Tensor::zeros({token_rows});
   const Tensor category_logits = Tensor::zeros({token_rows, category_count});
 
   CostModelActivations activations;
   activations.set_token_ids(token_ids);
   activations.set_token_values(token_values);
-  activations.set_real_values(real_values);
-  activations.set_value_loss_scales(value_loss_scales);
   activations.set_real_category_rows(real_category_rows);
+  activations.set_first_category_rows(first_category_rows);
+  activations.set_category_row_counts(category_row_counts);
   activations.set_category_loss_scales(category_loss_scales);
   activations.set_tokens(tokens);
   activations.set_all_block_activations(all_block_activations);
@@ -626,7 +680,6 @@ CostModelActivations make_cost_model_activations(std::size_t settings, std::size
   activations.set_lnf_rstd(lnf_rstd);
   activations.set_readout_input(readout_input);
   activations.set_readout_hidden(readout_hidden);
-  activations.set_scores(scores);
   activations.set_category_logits(category_logits);
   return activations;
 }
@@ -636,7 +689,7 @@ CostModelActivations make_cost_model_activations(std::size_t settings, std::size
 ///
 ///   settings         how many settings the batch has
 ///   token_count      how many tokens a setting's row has
-///   category_count   how many values the hidden categories have, all together
+///   category_count   how many values the knobs have, all together
 CostModelWorkspace make_cost_model_workspace(std::size_t settings, std::size_t token_count, std::size_t category_count) {
   const std::size_t qkv_dim = 3 * embedding_dim;
   const std::size_t mlp_dim = 4 * embedding_dim;
@@ -649,7 +702,6 @@ CostModelWorkspace make_cost_model_workspace(std::size_t settings, std::size_t t
   const Linear8bitWorkspace mlp_up_linear(token_rows, embedding_dim, mlp_dim);
   const Linear8bitWorkspace mlp_down_linear(token_rows, mlp_dim, embedding_dim);
   const Linear8bitWorkspace readout_linear(token_rows, embedding_dim, embedding_dim);
-  const Tensor scores_grad = Tensor::zeros({token_rows});
   const Tensor category_logits_grad = Tensor::zeros({token_rows, category_count});
   const Tensor loss = Tensor::zeros({1});
   const Tensor readout_input_grad = Tensor::zeros({token_rows, embedding_dim}, DType::BFloat16);
@@ -671,7 +723,6 @@ CostModelWorkspace make_cost_model_workspace(std::size_t settings, std::size_t t
   workspace.set_mlp_up_linear(mlp_up_linear);
   workspace.set_mlp_down_linear(mlp_down_linear);
   workspace.set_readout_linear(readout_linear);
-  workspace.set_scores_grad(scores_grad);
   workspace.set_category_logits_grad(category_logits_grad);
   workspace.set_loss(loss);
   workspace.set_readout_input_grad(readout_input_grad);
@@ -697,7 +748,7 @@ std::size_t count_parameters(const CostModelParameters& cost_model_parameters) {
   return parameter_count;
 }
 
-/// Returns how many training steps the model's size calls for by Chinchilla's rule: tokens_per_parameter tokens for
+/// Returns how many pretraining steps the model's size calls for by Chinchilla's rule: tokens_per_parameter tokens for
 /// each parameter, a setting token_count tokens, and batch_settings settings a step.
 ///
 ///   parameter_count   how many parameters the model has, as count_parameters gives it
@@ -710,19 +761,22 @@ int compute_train_steps(std::size_t parameter_count, std::size_t token_count) {
 }
 
 /// Prints what the run is about to do, before its first timing: the kernel and its data set, the model's size, a row's
-/// tokens and the loss's weights, the training's steps and settings, the learning rate's schedule, AdamW's settings,
-/// how each setting is timed and profiled and how a failed one is trained, the GPU's numbers, and the random
+/// tokens and the category head, the two stages' steps, settings and learning rates, AdamW's settings, how each
+/// setting is timed and profiled and how a failed one counts, the validation, the GPU's numbers, and the random
 /// generators' starts.
 ///
-///   settings_path     the data set's settings file
-///   knob_count        how many knobs a setting has
-///   token_count       how many tokens a setting's row has
-///   vocab_size        how many token ids there are, 0 included
-///   parameter_count   how many parameters the model has, as count_parameters gives it
-///   train_steps       the training's steps, as compute_train_steps gives them
-///   machine_numbers   the GPU's numbers, as read_machine_numbers gives them
-void print_training_setup(const std::string& settings_path, std::size_t knob_count, std::size_t token_count, std::size_t vocab_size, std::size_t parameter_count, int train_steps, const std::map<std::string, double>& machine_numbers) {
+///   settings_path         the data set's settings file
+///   knob_count            how many knobs a setting has
+///   fillable_knob_count   how many of them a row can hide: every knob but the sizes
+///   token_count           how many tokens a setting's row has
+///   vocab_size            how many token ids there are, 0 included
+///   category_count        how many values the knobs have, all together: the category head's rows
+///   parameter_count       how many parameters the model has, as count_parameters gives it
+///   train_steps           the pretraining's steps, as compute_train_steps gives them
+///   machine_numbers       the GPU's numbers, as read_machine_numbers gives them
+void print_training_setup(const std::string& settings_path, std::size_t knob_count, std::size_t fillable_knob_count, std::size_t token_count, std::size_t vocab_size, std::size_t category_count, std::size_t parameter_count, int train_steps, const std::map<std::string, double>& machine_numbers) {
   const std::size_t training_settings = static_cast<std::size_t>(train_steps) * batch_settings;
+  const std::size_t grpo_settings = static_cast<std::size_t>(grpo_steps) * batch_settings;
   // A row is the kernel's token, then the knobs', then the fields'.
   const std::size_t field_count = token_count - 1 - knob_count;
   const double sm_count = machine_numbers.at(sm_count_key);
@@ -730,18 +784,34 @@ void print_training_setup(const std::string& settings_path, std::size_t knob_cou
   const double peak_sm_clock_mhz = machine_numbers.at(peak_sm_clock_mhz_key);
   const double peak_fp8_tflops = machine_numbers.at(peak_fp8_tflops_key);
   const double peak_bandwidth_gigabytes_per_second = machine_numbers.at(peak_bandwidth_gigabytes_per_second_key);
-  std::printf("kernel   %s | data set %s | %zu knobs\n", built_kernel_name, settings_path.c_str(), knob_count);
-  std::printf("model    %zu blocks | embedding_dim %zu | vocab_size %zu | %zu parameters\n", block_count, embedding_dim, vocab_size, parameter_count);
-  std::printf("row      %zu tokens: the kernel, %zu knobs, %zu fields | loss weight %.2f on %s, %.2f shared by the other hidden fields\n", token_count, knob_count, field_count, speed_loss_weight, speed_field_name, other_fields_loss_weight);
-  std::printf("training %d steps x %zu settings = %zu settings | %zu tokens a parameter | %zu tokens a setting\n", train_steps, batch_settings, training_settings, tokens_per_parameter, token_count);
-  std::printf("lr       peak %.2e | min %.2e | %d warmup steps, then a cosine to step %d\n", adamw_learning_rate, min_learning_rate, warmup_steps, train_steps);
+  std::printf("kernel   %s | data set %s | %zu knobs, %zu of them filled in by the model\n", built_kernel_name, settings_path.c_str(), knob_count, fillable_knob_count);
+  std::printf("model    %zu blocks | embedding_dim %zu | vocab_size %zu | %zu parameters | category head %zu knob values\n", block_count, embedding_dim, vocab_size, parameter_count, category_count);
+  std::printf("row      %zu tokens: the kernel, %zu knobs, %zu fields | a hidden knob or field goes in as its hidden token\n", token_count, knob_count, field_count);
+  std::printf("pretrain %d steps x %zu settings = %zu settings | %zu tokens a parameter | each row hides a random share of its knobs and another of its fields; the loss is on the hidden knobs\n", train_steps, batch_settings, training_settings, tokens_per_parameter);
+  std::printf("grpo     %d steps x %zu settings = %zu settings | groups of %zu: a data set setting with a random share of its knobs and every field hidden, filled in by sampling | reward TFLOP/s / FP8 peak\n", grpo_steps, batch_settings, grpo_settings, grpo_group_settings);
+  std::printf("lr       pretraining peak %.2e, %d warmup steps | grpo peak %.2e, %d warmup steps | each then a cosine down to %.2e\n", adamw_learning_rate, warmup_steps, grpo_learning_rate, grpo_warmup_steps, min_learning_rate);
   std::printf("adamw    beta1 %.3f | beta2 %.3f | eps %.0e | weight decay %.3f | gradient norm clipped at %.2f\n", adamw_beta1, adamw_beta2, adamw_eps, adamw_weight_decay, max_gradient_norm);
-  std::printf("timing   training %d warmup + %d timed runs a setting | validation %d warmup + %d timed runs | a failed setting trained at 0 TFLOP/s | a step's loss printed every %d steps\n", train_warmup_run_count, train_timed_run_count, validation_warmup_run_count, validation_timed_run_count, print_loss_every);
-  std::printf("profile  every setting that ran, once more under Nsight Compute | %d warmup + %d timed run | its longest kernel measured\n", profile_warmup_run_count, profile_timed_run_count);
+  std::printf("timing   training %d warmup + %d timed runs a setting | a failed setting trained at 0 TFLOP/s, rewarded 0 | a step printed every %d steps\n", train_warmup_run_count, train_timed_run_count, print_loss_every);
+  std::printf("profile  every pretraining setting that ran, once more under Nsight Compute | %d warmup + %d timed run | its longest kernel measured\n", profile_warmup_run_count, profile_timed_run_count);
+  std::printf("val      %zu shapes never trained on, every %d steps | every knob but the sizes filled in, the likeliest value each time | %d warmup + %d timed runs\n", validation_shape_count, validation_every, validation_warmup_run_count, validation_timed_run_count);
   std::printf("gpu      %.0f SMs | L2 %.0f MB | SM clock free, top %.0f MHz | FP8 peak %.1f TFLOP/s at the top clock | memory %.0f GB/s\n", sm_count, l2_megabytes, peak_sm_clock_mhz, peak_fp8_tflops, peak_bandwidth_gigabytes_per_second);
-  std::printf("init     model seed %u | validation seed %u | init std %.3f | sizes as (log2 - %.1f) / %.1f | numbers as (log2(1 + x) - mean) / spread, over the first batch\n", cost_model_seed, validation_seed, init_std, size_log2_mean, size_log2_spread);
+  std::printf("init     model seed %u | train seed %u | validation seed %u | init std %.3f | sizes as (log2 - %.1f) / %.1f | numbers as (log2(1 + x) - mean) / spread, over the first batch\n", cost_model_seed, train_seed, validation_seed, init_std, size_log2_mean, size_log2_spread);
   // The timing that follows takes long; flushing shows these lines before it starts.
   std::fflush(stdout);
+}
+
+/// Returns validation_shape_count shapes the model never trains on, each as make_validation_shape picks it. Two picks
+/// can come out the same, though with the many sizes between the listed ones they seldom do.
+///
+///   kernel_build_config    the kernel, for its size knobs' lists of values
+///   validation_generator   picks the sizes; it moves on
+std::vector<std::vector<int>> make_validation_shapes(const KernelBuildConfig& kernel_build_config, std::mt19937& validation_generator) {
+  std::vector<std::vector<int>> validation_shapes;
+  for (std::size_t shape_index = 0; shape_index < validation_shape_count; ++shape_index) {
+    const std::vector<int> validation_shape = make_validation_shape(kernel_build_config, validation_generator);
+    validation_shapes.push_back(validation_shape);
+  }
+  return validation_shapes;
 }
 
 /// Returns a shape the model has never trained on, its m, n and k in that order. Each size is picked at random from
@@ -790,51 +860,6 @@ int pick_unlisted_size(const std::vector<int>& listed_sizes, std::mt19937& valid
   std::uniform_int_distribution<std::size_t> size_distribution(0, unlisted_count - 1);
   const std::size_t size_index = size_distribution(validation_generator);
   return unlisted_sizes[size_index];
-}
-
-/// Times settings at the validation shape until batch_settings of them are timed, and returns their rows. Each is a
-/// data set setting in the file's order moved to the validation shape, its other knobs kept, and none is timed twice. A
-/// setting that failed is kept, so the validation also shows whether the model ranks such settings last; one that ran
-/// too slow is skipped.
-///
-///   timing_worker             the worker that times the settings; a new one takes its place when a setting crashes
-///   crashed_compiled_values   the copies that crashed, by their compiled knobs' values; a new crash is added
-///   compiled_knob_places      where each compiled knob's value sits in a setting
-///   knob_names                the knobs' names, in the order the settings give their values
-///   kernel_build_config       the kernel, for the bytes of its values
-///   machine_numbers           the GPU's numbers, as read_machine_numbers gives them
-///   settings_path             the data set's settings file
-///   validation_shape          the validation shape's m, n and k, in that order
-std::vector<KernelSettingRow> time_validation_settings(TimingWorker& timing_worker, std::set<std::vector<int>>& crashed_compiled_values, const std::vector<std::size_t>& compiled_knob_places, const std::vector<std::string>& knob_names, const KernelBuildConfig& kernel_build_config, const std::map<std::string, double>& machine_numbers, const std::string& settings_path, const std::vector<int>& validation_shape) {
-  // Two data set settings of different shapes but the same other knobs become the same setting at the validation shape.
-  std::set<std::vector<int>> timed_knob_values;
-  std::vector<KernelSettingRow> validation_kernel_setting_rows;
-  // The file is read batch_settings rows at a time, until enough settings are timed.
-  std::ifstream settings_file = KernelSetting::open_settings_file(settings_path);
-  std::vector<KernelSetting> next_kernel_settings = KernelSetting::take_next_settings(settings_file, batch_settings);
-  while (!next_kernel_settings.empty() && validation_kernel_setting_rows.size() < batch_settings) {
-    for (const KernelSetting& kernel_setting : next_kernel_settings) {
-      const std::size_t validation_count = validation_kernel_setting_rows.size();
-      if (validation_count == batch_settings) break;
-      const KernelSetting validation_kernel_setting = kernel_setting.make_setting_at_shape(knob_names, validation_shape);
-      const std::vector<int>& knob_values = validation_kernel_setting.get_knob_values();
-      const bool is_timed = timed_knob_values.count(knob_values) > 0;
-      if (is_timed) continue;
-      timed_knob_values.insert(knob_values);
-
-      const KernelRunResult kernel_run_result = time_kernel_setting(timing_worker, crashed_compiled_values, compiled_knob_places, validation_kernel_setting, validation_warmup_run_count, validation_timed_run_count);
-      // A setting that ran too slow is neither run nor failed: it is skipped.
-      const bool ran = kernel_run_result.has_run();
-      const bool failed = kernel_run_result.has_failed();
-      if (!ran && !failed) continue;
-      const KernelSettingRow kernel_setting_row = make_kernel_setting_row(validation_kernel_setting, kernel_run_result, kernel_build_config, knob_names, compiled_knob_places, machine_numbers);
-      validation_kernel_setting_rows.push_back(kernel_setting_row);
-    }
-    next_kernel_settings = KernelSetting::take_next_settings(settings_file, batch_settings);
-  }
-  const std::size_t validation_count = validation_kernel_setting_rows.size();
-  if (validation_count < batch_settings) throw Error(error_message::wrong_count, validation_batch_name, batch_settings, validation_count);
-  return validation_kernel_setting_rows;
 }
 
 /// Times one setting through the timing worker and returns how its run ended, with its TFLOP/s and the GPU's state when
@@ -1001,8 +1026,7 @@ std::string make_model_folder() {
 
 /// Returns the saved model's config.json, all but the step, which each save sets: the kernel, the knobs in the order
 /// their tokens go in, the model's sizes, its attention heads' size, its layer norms' epsilon, how a size is
-/// normalized, a row's tokens, the field whose prediction ranks the settings, the FP8 peak, and each number's mean and
-/// spread.
+/// normalized, a row's tokens, the FP8 peak, and each number's mean and spread.
 ///
 ///   knob_names          the knobs' names, in the order a setting's tokens go into the model
 ///   vocab_size          the token ids dictionary.json gives
@@ -1022,7 +1046,6 @@ nlohmann::ordered_json make_model_config(const std::vector<std::string>& knob_na
   model_config_json[model_size_log2_mean_key] = size_log2_mean;
   model_config_json[model_size_log2_spread_key] = size_log2_spread;
   model_config_json[model_row_tokens_key] = token_count;
-  model_config_json[model_speed_field_key] = speed_field_name;
   model_config_json[model_peak_fp8_tflops_key] = peak_fp8_tflops;
   nlohmann::ordered_json number_statistics_json;
   for (const auto& number_statistic_entry : number_statistics) {
@@ -1071,100 +1094,124 @@ std::vector<KernelSettingRow> time_train_batch(TimingWorker& timing_worker, std:
   return train_kernel_setting_rows;
 }
 
-/// Returns a batch's rows laid out as the model reads them: every row's tokens, and at each hidden field the real value
-/// the model learns to predict, with its loss scale, so each field's loss is its mean over the rows that know it, times
-/// its weight. Also each setting's real TFLOP/s, which the validation compares the model's pick with.
+/// Returns a pretraining batch's rows laid out as the model reads them. Each row draws two chances, each from 0 to 1:
+/// with the first it hides each knob but the sizes, with the second each field. Every hidden knob's loss counts the
+/// same, so the batch's loss is the mean over them.
 ///
 ///   tokenizer             dictionary.json's tokenizer
 ///   knob_names            the knobs' names, in the order the settings give their values
 ///   kernel_setting_rows   the batch's rows, timed and profiled
 ///   number_statistics     each number's mean and spread, as the tokenizer's make_number_statistics gives them
-TrainBatch make_train_batch(const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::vector<KernelSettingRow>& kernel_setting_rows, const std::map<std::string, NumberStatistic>& number_statistics) {
+///   train_generator       draws the chances and the knobs and fields they hide; it moves on
+TrainBatch make_train_batch(const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::vector<KernelSettingRow>& kernel_setting_rows, const std::map<std::string, NumberStatistic>& number_statistics, std::mt19937& train_generator) {
+  const std::vector<std::string> fillable_knob_names = tokenizer.list_fillable_knob_names(knob_names);
+  const std::vector<std::string> field_names = tokenizer.list_field_names();
+  // A chance drawn from 0 to 1 for each row, so some rows hide almost nothing and others almost everything, as a
+  // setting the model fills in from its shape alone does.
+  std::uniform_real_distribution<double> hide_chance_distribution(0.0, 1.0);
   std::vector<std::vector<RowToken>> all_row_tokens;
-  std::vector<double> real_tflops;
+  std::size_t hidden_knob_count = 0;
   for (const KernelSettingRow& kernel_setting_row : kernel_setting_rows) {
-    const std::vector<RowToken> row_tokens = tokenizer.convert_row_to_tokens(built_kernel_name, knob_names, kernel_setting_row, number_statistics);
+    const double knob_hide_chance = hide_chance_distribution(train_generator);
+    const double field_hide_chance = hide_chance_distribution(train_generator);
+    const std::set<std::string> hidden_knob_names = pick_hidden_names(fillable_knob_names, knob_hide_chance, train_generator);
+    const std::set<std::string> hidden_field_names = pick_hidden_names(field_names, field_hide_chance, train_generator);
+    const std::vector<RowToken> row_tokens = tokenizer.convert_row_to_tokens(built_kernel_name, knob_names, kernel_setting_row, number_statistics, hidden_knob_names, hidden_field_names);
     all_row_tokens.push_back(row_tokens);
-    // Every row has its TFLOP/s: a setting that failed has 0.
-    const double setting_tflops = kernel_setting_row.get_number_value(tflops_key);
-    real_tflops.push_back(setting_tflops);
+    hidden_knob_count += hidden_knob_names.size();
+  }
+  // A batch that hides no knob at all has no loss.
+  const float loss_scale = hidden_knob_count == 0 ? 0.0f : 1.0f / static_cast<float>(hidden_knob_count);
+  std::vector<std::vector<float>> all_loss_scales;
+  for (const std::vector<RowToken>& row_tokens : all_row_tokens) {
+    std::vector<float> loss_scales;
+    for (const RowToken& row_token : row_tokens) {
+      const bool has_real_category = row_token.has_real_category();
+      loss_scales.push_back(has_real_category ? loss_scale : 0.0f);
+    }
+    all_loss_scales.push_back(loss_scales);
   }
   const std::size_t knob_count = knob_names.size();
-  const std::vector<float> loss_weights = tokenizer.list_loss_weights(knob_count);
-  const std::vector<float> loss_scales = make_loss_scales(all_row_tokens, loss_weights);
+  const std::size_t token_count = tokenizer.count_row_tokens(knob_count);
+  return lay_out_train_batch(all_row_tokens, all_loss_scales, batch_settings, token_count);
+}
 
+/// Returns the names a row hides: each name, on its own, with the given chance.
+///
+///   names             the names it can hide
+///   hide_chance       the chance it hides each, from 0 to 1
+///   train_generator   draws which it hides; it moves on
+std::set<std::string> pick_hidden_names(const std::vector<std::string>& names, double hide_chance, std::mt19937& train_generator) {
+  std::bernoulli_distribution hide_distribution(hide_chance);
+  std::set<std::string> hidden_names;
+  for (const std::string& name : names) {
+    const bool is_hidden = hide_distribution(train_generator);
+    if (is_hidden) hidden_names.insert(name);
+  }
+  return hidden_names;
+}
+
+/// Returns rows of tokens laid out as the model reads them, one row after another, then rows of token id 0 with no
+/// loss up to row_count, since the model's buffers hold row_count rows.
+///
+///   all_row_tokens    every row's tokens, as the tokenizer's convert_row_to_tokens gives them; at most row_count rows
+///   all_loss_scales   for each row, how much each of its tokens' loss counts
+///   row_count         how many rows the batch has
+///   token_count       how many tokens a row has
+TrainBatch lay_out_train_batch(const std::vector<std::vector<RowToken>>& all_row_tokens, const std::vector<std::vector<float>>& all_loss_scales, std::size_t row_count, std::size_t token_count) {
   std::vector<int> token_ids;
   std::vector<float> token_values;
-  std::vector<float> real_values;
-  std::vector<float> value_loss_scales;
   std::vector<int> real_category_rows;
+  std::vector<int> first_category_rows;
+  std::vector<int> category_row_counts;
   std::vector<float> category_loss_scales;
-  for (const std::vector<RowToken>& row_tokens : all_row_tokens) {
+  for (std::size_t row_index = 0; row_index < all_row_tokens.size(); ++row_index) {
+    const std::vector<RowToken>& row_tokens = all_row_tokens[row_index];
+    const std::vector<float>& loss_scales = all_loss_scales[row_index];
     for (std::size_t token_place = 0; token_place < row_tokens.size(); ++token_place) {
       const RowToken& row_token = row_tokens[token_place];
-      const float loss_scale = loss_scales[token_place];
       const int token_id = row_token.get_token_id();
       const float token_value = row_token.get_token_value();
-      // A token with no real value, an input or a hidden field the setting does not know, has no loss.
-      const bool has_real_value = row_token.has_real_value();
-      const bool has_real_category = row_token.has_real_category();
-      const float real_value = has_real_value ? row_token.get_real_value() : 0.0f;
-      const int real_category_row = has_real_category ? row_token.get_real_category_row() : 0;
+      const int real_category_row = row_token.get_real_category_row();
+      const int first_category_row = row_token.get_first_category_row();
+      const int category_row_count = row_token.get_category_row_count();
+      const float loss_scale = loss_scales[token_place];
       token_ids.push_back(token_id);
       token_values.push_back(token_value);
-      real_values.push_back(real_value);
-      value_loss_scales.push_back(has_real_value ? loss_scale : 0.0f);
       real_category_rows.push_back(real_category_row);
-      category_loss_scales.push_back(has_real_category ? loss_scale : 0.0f);
+      first_category_rows.push_back(first_category_row);
+      category_row_counts.push_back(category_row_count);
+      category_loss_scales.push_back(loss_scale);
     }
   }
+  // The rows past the batch's own: no token, no loss.
+  const std::size_t token_slots = row_count * token_count;
+  token_ids.resize(token_slots, 0);
+  token_values.resize(token_slots, 0.0f);
+  real_category_rows.resize(token_slots, 0);
+  first_category_rows.resize(token_slots, 0);
+  category_row_counts.resize(token_slots, 0);
+  category_loss_scales.resize(token_slots, 0.0f);
 
   TrainBatch train_batch;
   train_batch.set_token_ids(token_ids);
   train_batch.set_token_values(token_values);
-  train_batch.set_real_values(real_values);
-  train_batch.set_value_loss_scales(value_loss_scales);
   train_batch.set_real_category_rows(real_category_rows);
+  train_batch.set_first_category_rows(first_category_rows);
+  train_batch.set_category_row_counts(category_row_counts);
   train_batch.set_category_loss_scales(category_loss_scales);
-  train_batch.set_real_tflops(real_tflops);
   return train_batch;
-}
-
-/// Returns each token place's loss scale: its field's weight over how many rows know the field's real value, so the
-/// field's loss is its mean over them; 0 where no row knows it, and at the inputs, whose weight is 0.
-///
-///   all_row_tokens   every row's tokens, as the tokenizer's convert_row_to_tokens gives them
-///   loss_weights     each place's weight, as the tokenizer's list_loss_weights gives them
-std::vector<float> make_loss_scales(const std::vector<std::vector<RowToken>>& all_row_tokens, const std::vector<float>& loss_weights) {
-  const std::size_t token_count = loss_weights.size();
-  std::vector<std::size_t> known_counts(token_count, 0);
-  for (const std::vector<RowToken>& row_tokens : all_row_tokens) {
-    for (std::size_t token_place = 0; token_place < token_count; ++token_place) {
-      const RowToken& row_token = row_tokens[token_place];
-      const bool has_real_value = row_token.has_real_value();
-      const bool has_real_category = row_token.has_real_category();
-      if (has_real_value || has_real_category) ++known_counts[token_place];
-    }
-  }
-  std::vector<float> loss_scales;
-  for (std::size_t token_place = 0; token_place < token_count; ++token_place) {
-    const std::size_t known_count = known_counts[token_place];
-    const float loss_weight = loss_weights[token_place];
-    const float loss_scale = known_count == 0 ? 0.0f : loss_weight / static_cast<float>(known_count);
-    loss_scales.push_back(loss_scale);
-  }
-  return loss_scales;
 }
 
 /// Trains the model one step on a batch and returns what the step gave, its learning rate and its time included.
 ///
 ///   cost_model_train_state   the model, its gradients and AdamW's state; they change
-///   activations              the batch's buffers; written
-///   workspace                the buffers the step shares
-///   train_batch              the batch, as make_train_batch gives it, with batch_settings settings
-///   step_number              which step this is, from 1
-///   train_steps              the training's steps in all, as compute_train_steps gives them
-TrainStepResult train_cost_model_step(const CostModelTrainState& cost_model_train_state, const CostModelActivations& activations, const CostModelWorkspace& workspace, const TrainBatch& train_batch, int step_number, int train_steps) {
+///   activations              the batch's buffers, as many rows as the batch has; written
+///   workspace                the buffers the step shares, for as many rows
+///   train_batch              the batch, as make_train_batch or make_grpo_batch gives it
+///   step_number              which step this is, counted from 1 over both stages
+///   learning_rate            how far this step moves the parameters, from its stage's schedule
+TrainStepResult train_cost_model_step(const CostModelTrainState& cost_model_train_state, const CostModelActivations& activations, const CostModelWorkspace& workspace, const TrainBatch& train_batch, int step_number, float learning_rate) {
   const CostModelParameters& cost_model_parameters = cost_model_train_state.get_cost_model_parameters();
   const CostModelParameters& gradients = cost_model_train_state.get_gradients();
   const CostModelAdamWState& cost_model_adamw_state = cost_model_train_state.get_cost_model_adamw_state();
@@ -1172,7 +1219,6 @@ TrainStepResult train_cost_model_step(const CostModelTrainState& cost_model_trai
   // waits for the GPU, so the time includes the GPU's work.
   const auto start_time = std::chrono::steady_clock::now();
   copy_train_batch(activations, train_batch);
-  const float learning_rate = make_learning_rate(step_number, train_steps);
   TrainStepResult train_step_result = run_train_step(cost_model_parameters, gradients, cost_model_adamw_state, activations, workspace, step_number, learning_rate);
   const auto end_time = std::chrono::steady_clock::now();
   const std::chrono::duration<double, std::milli> step_duration = end_time - start_time;
@@ -1182,59 +1228,61 @@ TrainStepResult train_cost_model_step(const CostModelTrainState& cost_model_trai
   return train_step_result;
 }
 
-/// Copies a batch to the GPU, where the model reads it: its token ids and values, and the hidden fields' real values
-/// and loss scales.
+/// Copies a batch to the GPU, where the model reads it: its token ids and values, and at each hidden knob its real
+/// value, its knob's rows and its loss scale.
 ///
-///   activations   its token ids and values, real values and loss scales are written
-///   train_batch   the batch, with batch_settings settings
+///   activations   its token ids and values and the loss's inputs are written
+///   train_batch   the batch, with as many rows as activations holds
 void copy_train_batch(const CostModelActivations& activations, const TrainBatch& train_batch) {
   const Tensor& token_ids = activations.get_token_ids();
   const Tensor& token_values = activations.get_token_values();
-  const Tensor& real_values = activations.get_real_values();
-  const Tensor& value_loss_scales = activations.get_value_loss_scales();
   const Tensor& real_category_rows = activations.get_real_category_rows();
+  const Tensor& first_category_rows = activations.get_first_category_rows();
+  const Tensor& category_row_counts = activations.get_category_row_counts();
   const Tensor& category_loss_scales = activations.get_category_loss_scales();
   const std::vector<int>& batch_token_ids = train_batch.get_token_ids();
   const std::vector<float>& batch_token_values = train_batch.get_token_values();
-  const std::vector<float>& batch_real_values = train_batch.get_real_values();
-  const std::vector<float>& batch_value_loss_scales = train_batch.get_value_loss_scales();
   const std::vector<int>& batch_real_category_rows = train_batch.get_real_category_rows();
+  const std::vector<int>& batch_first_category_rows = train_batch.get_first_category_rows();
+  const std::vector<int>& batch_category_row_counts = train_batch.get_category_row_counts();
   const std::vector<float>& batch_category_loss_scales = train_batch.get_category_loss_scales();
   const int* batch_token_ids_data = batch_token_ids.data();
   const float* batch_token_values_data = batch_token_values.data();
-  const float* batch_real_values_data = batch_real_values.data();
-  const float* batch_value_loss_scales_data = batch_value_loss_scales.data();
   const int* batch_real_category_rows_data = batch_real_category_rows.data();
+  const int* batch_first_category_rows_data = batch_first_category_rows.data();
+  const int* batch_category_row_counts_data = batch_category_row_counts.data();
   const float* batch_category_loss_scales_data = batch_category_loss_scales.data();
   token_ids.copy_from_cpu(batch_token_ids_data);
   token_values.copy_from_cpu(batch_token_values_data);
-  real_values.copy_from_cpu(batch_real_values_data);
-  value_loss_scales.copy_from_cpu(batch_value_loss_scales_data);
   real_category_rows.copy_from_cpu(batch_real_category_rows_data);
+  first_category_rows.copy_from_cpu(batch_first_category_rows_data);
+  category_row_counts.copy_from_cpu(batch_category_row_counts_data);
   category_loss_scales.copy_from_cpu(batch_category_loss_scales_data);
 }
 
-/// Returns a step's learning rate: a straight line up to adamw_learning_rate over the first warmup_steps steps, then
-/// half a cosine down to min_learning_rate at train_steps, the last step.
+/// Returns a step's learning rate within its stage: a straight line up to the stage's peak over its first warmup
+/// steps, then half a cosine down to min_learning_rate at its last step.
 ///
-///   step_number   which step this is, from 1
-///   train_steps   the training's steps in all, as compute_train_steps gives them
-float make_learning_rate(int step_number, int train_steps) {
+///   stage_step_number    which step of its stage this is, from 1
+///   stage_steps          the stage's steps in all
+///   stage_warmup_steps   the stage's steps that rise to the peak
+///   peak_learning_rate   the stage's peak
+float make_learning_rate(int stage_step_number, int stage_steps, int stage_warmup_steps, float peak_learning_rate) {
   // A small learning rate at first, while AdamW's moments still know little, keeps the first steps from throwing the
   // model off.
-  if (step_number <= warmup_steps) {
-    const float warmup_share = static_cast<float>(step_number) / static_cast<float>(warmup_steps);
-    return adamw_learning_rate * warmup_share;
+  if (stage_step_number <= stage_warmup_steps) {
+    const float warmup_share = static_cast<float>(stage_step_number) / static_cast<float>(stage_warmup_steps);
+    return peak_learning_rate * warmup_share;
   }
   // How far the step is from the warmup's end to the last step: 0 there, 1 at the last step.
-  const float decay_steps = static_cast<float>(train_steps - warmup_steps);
-  const float progress = static_cast<float>(step_number - warmup_steps) / decay_steps;
+  const float decay_steps = static_cast<float>(stage_steps - stage_warmup_steps);
+  const float progress = static_cast<float>(stage_step_number - stage_warmup_steps) / decay_steps;
   const float cosine = 0.5f * (1.0f + std::cos(pi * progress));
-  return min_learning_rate + cosine * (adamw_learning_rate - min_learning_rate);
+  return min_learning_rate + cosine * (peak_learning_rate - min_learning_rate);
 }
 
-/// Trains the model one step on a batch of timed settings and returns the batch's loss before the step and the
-/// gradients' norm: the forward, the loss, the backward, then one AdamW step. The step's time is left for the caller.
+/// Trains the model one step on a batch and returns the batch's loss before the step and the gradients' norm: the
+/// forward, the loss, the backward, then one AdamW step. The step's time is left for the caller.
 ///
 ///   cost_model_parameters    the model's parameters; the step changes them
 ///   gradients                the parameters' gradients, all 0 before; they are 0 again after the step
@@ -1258,9 +1306,9 @@ TrainStepResult run_train_step(const CostModelParameters& cost_model_parameters,
   return train_step_result;
 }
 
-/// Works out every token's predictions: each token's row from the table plus its value times its row of value_weight,
-/// the blocks one after another, then every token's row through the final layer norm and the readout to the two heads,
-/// a number for each token and the hidden categories' logits for each token.
+/// Works out every token's logits: each token's row from the table plus its value times its row of value_weight, the
+/// blocks one after another, then every token's row through the final layer norm and the readout to the category head,
+/// a logit for each value of each knob.
 ///
 ///   cost_model_parameters   the model's parameters
 ///   activations             its token_ids and token_values are read; everything else in it but the batch is written
@@ -1288,7 +1336,7 @@ void run_forward(const CostModelParameters& cost_model_parameters, const CostMod
     block_input = block_output;
   }
 
-  // Every token's row goes on to the heads: at a hidden field, through the blocks it has taken in every other token.
+  // Every token's row goes on to the head: at a hidden knob, through the blocks it has taken in every other token.
   const Tensor& lnf_weight = cost_model_parameters.get_lnf_weight();
   const Tensor& lnf_bias = cost_model_parameters.get_lnf_bias();
   const Tensor& lnf_output = activations.get_lnf_output();
@@ -1296,7 +1344,7 @@ void run_forward(const CostModelParameters& cost_model_parameters, const CostMod
   const Tensor& lnf_rstd = activations.get_lnf_rstd();
   layer_norm_bf16_forward(lnf_output, lnf_mean, lnf_rstd, block_input, lnf_weight, lnf_bias);
 
-  // The readout: the linear layer and its GELU as one product, which both heads read.
+  // The readout: the linear layer and its GELU as one product, which the head reads.
   const Tensor& readout_weight = cost_model_parameters.get_readout_weight();
   const Tensor& readout_bias = cost_model_parameters.get_readout_bias();
   const Tensor& readout_input = activations.get_readout_input();
@@ -1304,11 +1352,6 @@ void run_forward(const CostModelParameters& cost_model_parameters, const CostMod
   const Linear8bitWorkspace& readout_linear = workspace.get_readout_linear();
   const Tensor lnf_output_rows = lnf_output.view({token_rows, embedding_dim});
   gelu_8bit_forward(readout_input, readout_hidden, lnf_output_rows, readout_weight, readout_bias, readout_linear);
-
-  const Tensor& score_weight = cost_model_parameters.get_score_weight();
-  const Tensor& score_bias = cost_model_parameters.get_score_bias();
-  const Tensor& scores = activations.get_scores();
-  score_head_forward(scores, readout_hidden, score_weight, score_bias);
 
   const Tensor& category_weight = cost_model_parameters.get_category_weight();
   const Tensor& category_bias = cost_model_parameters.get_category_bias();
@@ -1383,53 +1426,44 @@ void run_block_forward(const Tensor& output, const Tensor& input, const CostMode
   residual_bf16_forward(output, residual2, branch_output);
 }
 
-/// Works out the loss of the forward's predictions and how it changes with each of them, and returns the loss: the
-/// hidden numbers' scaled squared errors, then the hidden categories' scaled cross entropy added onto them, one number.
+/// Works out the loss of the forward's choices and how it changes with each logit, and returns the loss: each hidden
+/// knob's scaled cross entropy, added up into one number.
 ///
-///   activations   its scores and category logits are read, with the batch's real values and loss scales
-///   workspace     its scores_grad, category_logits_grad and loss are written
+///   activations   its category logits are read, with the batch's real values, knobs' rows and loss scales
+///   workspace     its category_logits_grad and loss are written
 float run_loss(const CostModelActivations& activations, const CostModelWorkspace& workspace) {
-  const Tensor& scores = activations.get_scores();
-  const Tensor& real_values = activations.get_real_values();
-  const Tensor& value_loss_scales = activations.get_value_loss_scales();
-  const Tensor& scores_grad = workspace.get_scores_grad();
-  const Tensor& loss = workspace.get_loss();
-  mse_loss_forward_backward(loss, scores_grad, scores, real_values, value_loss_scales);
-
   const Tensor& category_logits = activations.get_category_logits();
   const Tensor& real_category_rows = activations.get_real_category_rows();
+  const Tensor& first_category_rows = activations.get_first_category_rows();
+  const Tensor& category_row_counts = activations.get_category_row_counts();
   const Tensor& category_loss_scales = activations.get_category_loss_scales();
   const Tensor& category_logits_grad = workspace.get_category_logits_grad();
-  cross_entropy_loss_forward_backward(loss, category_logits_grad, category_logits, real_category_rows, category_loss_scales);
+  const Tensor& loss = workspace.get_loss();
+  cross_entropy_loss_forward_backward(loss, category_logits_grad, category_logits, real_category_rows, first_category_rows, category_row_counts, category_loss_scales);
 
   const std::vector<float> loss_values = loss.tolist<float>();
   return loss_values[0];
 }
 
-/// Works out every parameter's gradient from the loss's gradients of the predictions, going through the forward's steps
-/// in reverse: the two heads, the readout, the final layer norm, the blocks from the last to the first, then the
+/// Works out every parameter's gradient from the loss's gradients of the logits, going through the forward's steps in
+/// reverse: the category head, the readout, the final layer norm, the blocks from the last to the first, then the
 /// embedding table and value_weight.
 ///
 ///   gradients               where every gradient goes; must be 0 before, since some are added onto
 ///   cost_model_parameters   the model's parameters
 ///   activations             what the forward kept
-///   workspace               its scores_grad and category_logits_grad are read; its other gradient buffers are used
-///                           only inside this call
+///   workspace               its category_logits_grad is read; its other gradient buffers are used only inside this
+///                           call
 void run_backward(const CostModelParameters& gradients, const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace) {
   const Tensor& token_ids = activations.get_token_ids();
   const std::size_t settings = token_ids.size(0);
   const std::size_t token_count = token_ids.size(1);
   const std::size_t token_rows = settings * token_count;
 
-  // The score head writes the gradient of the readout's GELU input, and the category head adds its own onto it.
+  // The category head writes the gradient of the readout's GELU input.
   const Tensor& readout_input_grad = workspace.get_readout_input_grad();
   const Tensor& readout_input = activations.get_readout_input();
   const Tensor& readout_hidden = activations.get_readout_hidden();
-  const Tensor& score_weight_grad = gradients.get_score_weight();
-  const Tensor& score_bias_grad = gradients.get_score_bias();
-  const Tensor& scores_grad = workspace.get_scores_grad();
-  const Tensor& score_weight = cost_model_parameters.get_score_weight();
-  score_head_backward(readout_input_grad, score_weight_grad, score_bias_grad, scores_grad, readout_input, readout_hidden, score_weight);
   const Tensor& category_weight_grad = gradients.get_category_weight();
   const Tensor& category_bias_grad = gradients.get_category_bias();
   const Tensor& category_logits_grad = workspace.get_category_logits_grad();
@@ -1625,68 +1659,397 @@ void print_train_step(const TrainStepResult& train_step_result, int step_number)
   std::fflush(stdout);
 }
 
-/// Returns the model's loss on the validation batch, without training on it.
+/// Returns a GRPO step's settings: batch_settings / grpo_group_settings groups of grpo_group_settings settings each. A
+/// group starts from one data set setting picked at random and hides the same knobs in each of its settings, so its
+/// settings can differ only in the values the model fills in.
 ///
+///   data_set_kernel_settings   every data set setting
+///   fillable_knob_names        the knobs a setting can hide, as the tokenizer's list_fillable_knob_names gives them
+///   train_generator            picks the settings and the knobs they hide; it moves on
+std::vector<FilledKernelSetting> make_grpo_settings(const std::vector<KernelSetting>& data_set_kernel_settings, const std::vector<std::string>& fillable_knob_names, std::mt19937& train_generator) {
+  const std::size_t group_count = batch_settings / grpo_group_settings;
+  const std::size_t data_set_count = data_set_kernel_settings.size();
+  std::uniform_int_distribution<std::size_t> setting_distribution(0, data_set_count - 1);
+  std::vector<FilledKernelSetting> grpo_kernel_settings;
+  for (std::size_t group_index = 0; group_index < group_count; ++group_index) {
+    const std::size_t setting_index = setting_distribution(train_generator);
+    const KernelSetting& kernel_setting = data_set_kernel_settings[setting_index];
+    const std::vector<std::string> hidden_knob_names = pick_grpo_hidden_knob_names(fillable_knob_names, train_generator);
+    FilledKernelSetting filled_kernel_setting;
+    filled_kernel_setting.set_kernel_setting(kernel_setting);
+    filled_kernel_setting.set_hidden_knob_names(hidden_knob_names);
+    for (std::size_t group_setting_index = 0; group_setting_index < grpo_group_settings; ++group_setting_index) grpo_kernel_settings.push_back(filled_kernel_setting);
+  }
+  return grpo_kernel_settings;
+}
+
+/// Returns the knobs a GRPO group hides: each fillable knob with a chance drawn from 0 to 1 for the group, so a group can
+/// hide one knob or all of them. When the chance hides none, one knob picked at random is hidden: a group with nothing
+/// to fill in teaches nothing.
+///
+///   fillable_knob_names   the knobs a setting can hide
+///   train_generator       draws the chance and the knobs it hides; it moves on
+std::vector<std::string> pick_grpo_hidden_knob_names(const std::vector<std::string>& fillable_knob_names, std::mt19937& train_generator) {
+  std::uniform_real_distribution<double> hide_chance_distribution(0.0, 1.0);
+  const double hide_chance = hide_chance_distribution(train_generator);
+  const std::set<std::string> picked_knob_names = pick_hidden_names(fillable_knob_names, hide_chance, train_generator);
+  std::vector<std::string> hidden_knob_names(picked_knob_names.begin(), picked_knob_names.end());
+  if (!hidden_knob_names.empty()) return hidden_knob_names;
+  const std::size_t fillable_knob_count = fillable_knob_names.size();
+  std::uniform_int_distribution<std::size_t> knob_distribution(0, fillable_knob_count - 1);
+  const std::size_t knob_index = knob_distribution(train_generator);
+  const std::string& hidden_knob_name = fillable_knob_names[knob_index];
+  hidden_knob_names.push_back(hidden_knob_name);
+  return hidden_knob_names;
+}
+
+/// Fills in every hidden knob of the settings, one knob of each setting at a pass: the knob the model is surest of,
+/// its value drawn at random by the model's chances, so the settings of a group come out different.
+///
+///   filled_kernel_settings   the settings; at most batch_settings of them; written
+///   tokenizer                dictionary.json's tokenizer
+///   knob_names               the knobs' names, in the order the settings give their values
+///   number_statistics        each number's mean and spread, as the tokenizer's make_number_statistics gives them
 ///   cost_model_parameters    the model's parameters
-///   activations              the batch's buffers; written
+///   activations              buffers for batch_settings rows; written
 ///   workspace                the buffers the forward shares
-///   validation_train_batch   the validation batch, as make_train_batch gives it
-float measure_validation_loss(const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace, const TrainBatch& validation_train_batch) {
-  copy_train_batch(activations, validation_train_batch);
-  return run_validation_step(cost_model_parameters, activations, workspace);
+///   train_generator          draws the values; it moves on
+void fill_knobs_by_sampling(std::vector<FilledKernelSetting>& filled_kernel_settings, const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::map<std::string, NumberStatistic>& number_statistics, const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace, std::mt19937& train_generator) {
+  bool is_filling = has_hidden_knobs(filled_kernel_settings);
+  while (is_filling) {
+    const std::vector<KnobDistribution> knob_distributions = compute_next_knob_distributions(filled_kernel_settings, tokenizer, knob_names, number_statistics, cost_model_parameters, activations, workspace);
+    for (std::size_t setting_index = 0; setting_index < filled_kernel_settings.size(); ++setting_index) {
+      const KnobDistribution& knob_distribution = knob_distributions[setting_index];
+      const std::string& knob_name = knob_distribution.get_knob_name();
+      // A setting whose knobs are all filled in has none left.
+      if (knob_name.empty()) continue;
+      const int knob_value = sample_knob_value(knob_distribution, tokenizer, train_generator);
+      FilledKernelSetting& filled_kernel_setting = filled_kernel_settings[setting_index];
+      fill_knob(filled_kernel_setting, knob_name, knob_value, knob_names);
+    }
+    is_filling = has_hidden_knobs(filled_kernel_settings);
+  }
 }
 
-/// Returns the model's loss on a batch without training on it: the forward and the loss only, so nothing changes.
+/// Fills in every hidden knob of the settings, one knob of each setting at a pass: the knob the model is surest of,
+/// with its likeliest value.
 ///
-///   cost_model_parameters   the model's parameters
-///   activations             holds the batch, as copy_train_batch copies it; the rest is written
-///   workspace               the buffers the steps share, used only inside this call
-float run_validation_step(const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace) {
+///   filled_kernel_settings   the settings; at most batch_settings of them; written
+///   tokenizer                dictionary.json's tokenizer
+///   knob_names               the knobs' names, in the order the settings give their values
+///   number_statistics        each number's mean and spread, as the tokenizer's make_number_statistics gives them
+///   cost_model_parameters    the model's parameters
+///   activations              buffers for batch_settings rows; written
+///   workspace                the buffers the forward shares
+void fill_knobs_by_likeliest_values(std::vector<FilledKernelSetting>& filled_kernel_settings, const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::map<std::string, NumberStatistic>& number_statistics, const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace) {
+  bool is_filling = has_hidden_knobs(filled_kernel_settings);
+  while (is_filling) {
+    const std::vector<KnobDistribution> knob_distributions = compute_next_knob_distributions(filled_kernel_settings, tokenizer, knob_names, number_statistics, cost_model_parameters, activations, workspace);
+    for (std::size_t setting_index = 0; setting_index < filled_kernel_settings.size(); ++setting_index) {
+      const KnobDistribution& knob_distribution = knob_distributions[setting_index];
+      const std::string& knob_name = knob_distribution.get_knob_name();
+      // A setting whose knobs are all filled in has none left.
+      if (knob_name.empty()) continue;
+      const int knob_value = pick_likeliest_knob_value(knob_distribution, tokenizer);
+      FilledKernelSetting& filled_kernel_setting = filled_kernel_settings[setting_index];
+      fill_knob(filled_kernel_setting, knob_name, knob_value, knob_names);
+    }
+    is_filling = has_hidden_knobs(filled_kernel_settings);
+  }
+}
+
+/// Returns whether any of the settings still has a hidden knob.
+///
+///   filled_kernel_settings   the settings
+bool has_hidden_knobs(const std::vector<FilledKernelSetting>& filled_kernel_settings) {
+  for (const FilledKernelSetting& filled_kernel_setting : filled_kernel_settings) {
+    const std::vector<std::string>& hidden_knob_names = filled_kernel_setting.get_hidden_knob_names();
+    if (!hidden_knob_names.empty()) return true;
+  }
+  return false;
+}
+
+/// Runs the model once over the settings as they stand and returns, for each, its chances for the hidden knob it is
+/// surest of: the one whose likeliest value has the highest chance. A setting with no hidden knob gets an empty one,
+/// with no knob's name.
+///
+///   filled_kernel_settings   the settings; at most batch_settings of them
+///   tokenizer                dictionary.json's tokenizer
+///   knob_names               the knobs' names, in the order the settings give their values
+///   number_statistics        each number's mean and spread, as the tokenizer's make_number_statistics gives them
+///   cost_model_parameters    the model's parameters
+///   activations              buffers for batch_settings rows; written
+///   workspace                the buffers the forward shares
+std::vector<KnobDistribution> compute_next_knob_distributions(const std::vector<FilledKernelSetting>& filled_kernel_settings, const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::map<std::string, NumberStatistic>& number_statistics, const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace) {
+  const TrainBatch fill_batch = make_fill_batch(filled_kernel_settings, tokenizer, knob_names, number_statistics);
+  copy_train_batch(activations, fill_batch);
   run_forward(cost_model_parameters, activations, workspace);
-  return run_loss(activations, workspace);
-}
-
-/// Returns what a measure on the validation batch gives: the loss, and the percent of the FP8 peak reached by the
-/// setting the model ranks first, by the batch's fastest setting and by its median setting.
-///
-///   activations              its scores hold the model's predictions for the validation batch, in its order
-///   validation_train_batch   the validation batch, with its real TFLOP/s
-///   validation_loss          the model's loss on it, as measure_validation_loss gives it
-///   speed_place              where the speed field's token sits in a row
-///   peak_fp8_tflops          the GPU's FP8 peak at its top SM clock
-ValidationResult make_validation_result(const CostModelActivations& activations, const TrainBatch& validation_train_batch, float validation_loss, std::size_t speed_place, double peak_fp8_tflops) {
-  const Tensor& scores = activations.get_scores();
-  const std::vector<float> predicted_scores = scores.tolist<float>();
+  const Tensor& category_logits = activations.get_category_logits();
+  const std::vector<float> category_logit_values = category_logits.tolist<float>();
+  const std::size_t category_count = category_logits.size(1);
   const Tensor& token_ids = activations.get_token_ids();
   const std::size_t token_count = token_ids.size(1);
-  const std::vector<double>& real_tflops = validation_train_batch.get_real_tflops();
-  const std::size_t setting_count = real_tflops.size();
-  // The model's pick is the setting whose TFLOP/s it predicts highest; what counts is how fast that setting really
-  // runs. The prediction is a normalized log, which ranks the settings as the TFLOP/s themselves would.
-  std::size_t picked_index = 0;
-  float picked_prediction = 0.0f;
-  for (std::size_t setting_index = 0; setting_index < setting_count; ++setting_index) {
-    const float predicted_speed = predicted_scores[setting_index * token_count + speed_place];
-    const bool is_higher = setting_index == 0 || predicted_speed > picked_prediction;
-    if (!is_higher) continue;
-    picked_index = setting_index;
-    picked_prediction = predicted_speed;
-  }
-  const double picked_tflops = real_tflops[picked_index];
-  std::vector<double> sorted_tflops = real_tflops;
-  std::sort(sorted_tflops.begin(), sorted_tflops.end());
-  const double best_tflops = sorted_tflops[setting_count - 1];
-  const double median_tflops = sorted_tflops[setting_count / 2];
 
-  const float picked_peak_percent = convert_tflops_to_peak_percent(picked_tflops, peak_fp8_tflops);
-  const float best_peak_percent = convert_tflops_to_peak_percent(best_tflops, peak_fp8_tflops);
-  const float median_peak_percent = convert_tflops_to_peak_percent(median_tflops, peak_fp8_tflops);
-  ValidationResult validation_result;
-  validation_result.set_loss(validation_loss);
-  validation_result.set_picked_peak_percent(picked_peak_percent);
-  validation_result.set_best_peak_percent(best_peak_percent);
-  validation_result.set_median_peak_percent(median_peak_percent);
-  return validation_result;
+  std::vector<KnobDistribution> knob_distributions;
+  for (std::size_t setting_index = 0; setting_index < filled_kernel_settings.size(); ++setting_index) {
+    const FilledKernelSetting& filled_kernel_setting = filled_kernel_settings[setting_index];
+    const std::vector<std::string>& hidden_knob_names = filled_kernel_setting.get_hidden_knob_names();
+    KnobDistribution surest_knob_distribution;
+    double surest_probability = 0.0;
+    for (const std::string& hidden_knob_name : hidden_knob_names) {
+      // A row's knobs come after the kernel's token.
+      const std::size_t knob_index = find_knob_index(knob_names, hidden_knob_name);
+      const std::size_t knob_place = 1 + knob_index;
+      const std::size_t logits_offset = (setting_index * token_count + knob_place) * category_count;
+      const KnobDistribution knob_distribution = make_knob_distribution(category_logit_values, logits_offset, hidden_knob_name, tokenizer);
+      const std::vector<double>& probabilities = knob_distribution.get_probabilities();
+      const auto likeliest_place = std::max_element(probabilities.begin(), probabilities.end());
+      const double likeliest_probability = *likeliest_place;
+      const bool is_surer = likeliest_probability > surest_probability;
+      if (!is_surer) continue;
+      surest_knob_distribution = knob_distribution;
+      surest_probability = likeliest_probability;
+    }
+    knob_distributions.push_back(surest_knob_distribution);
+  }
+  return knob_distributions;
+}
+
+/// Returns the settings as they stand, laid out as the model reads them and padded with empty rows to batch_settings:
+/// each hides the knobs still hidden and every field, since none of them has run. Nothing is trained on them, so no
+/// token has a loss.
+///
+///   filled_kernel_settings   the settings; at most batch_settings of them
+///   tokenizer                dictionary.json's tokenizer
+///   knob_names               the knobs' names, in the order the settings give their values
+///   number_statistics        each number's mean and spread, as the tokenizer's make_number_statistics gives them
+TrainBatch make_fill_batch(const std::vector<FilledKernelSetting>& filled_kernel_settings, const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::map<std::string, NumberStatistic>& number_statistics) {
+  const std::vector<std::string> field_names = tokenizer.list_field_names();
+  const std::set<std::string> hidden_field_names(field_names.begin(), field_names.end());
+  std::vector<std::vector<RowToken>> all_row_tokens;
+  std::vector<std::vector<float>> all_loss_scales;
+  for (const FilledKernelSetting& filled_kernel_setting : filled_kernel_settings) {
+    const std::vector<std::string>& still_hidden_knob_names = filled_kernel_setting.get_hidden_knob_names();
+    const std::set<std::string> hidden_knob_names(still_hidden_knob_names.begin(), still_hidden_knob_names.end());
+    const KernelSetting& kernel_setting = filled_kernel_setting.get_kernel_setting();
+    KernelSettingRow kernel_setting_row;
+    kernel_setting_row.set_kernel_setting(kernel_setting);
+    const std::vector<RowToken> row_tokens = tokenizer.convert_row_to_tokens(built_kernel_name, knob_names, kernel_setting_row, number_statistics, hidden_knob_names, hidden_field_names);
+    const std::vector<float> loss_scales(row_tokens.size(), 0.0f);
+    all_row_tokens.push_back(row_tokens);
+    all_loss_scales.push_back(loss_scales);
+  }
+  const std::size_t knob_count = knob_names.size();
+  const std::size_t token_count = tokenizer.count_row_tokens(knob_count);
+  return lay_out_train_batch(all_row_tokens, all_loss_scales, batch_settings, token_count);
+}
+
+/// Returns the model's chances for one hidden knob's values: the softmax of its knob's values' logits at its token.
+///
+///   category_logits   every token's logits, {settings x tokens, categories} one after another
+///   logits_offset     where the knob's token's logits start among them
+///   knob_name         the hidden knob
+///   tokenizer         dictionary.json's tokenizer, for the knob's rows in the category head
+KnobDistribution make_knob_distribution(const std::vector<float>& category_logits, std::size_t logits_offset, const std::string& knob_name, const Tokenizer& tokenizer) {
+  const int first_category_row = tokenizer.find_first_category_row(knob_name);
+  const std::vector<std::string> value_names = tokenizer.list_knob_value_names(knob_name);
+  const std::size_t value_count = value_names.size();
+  const std::size_t first_logit_index = logits_offset + static_cast<std::size_t>(first_category_row);
+  // The largest logit is taken off each before the exponent, so none overflows.
+  double largest_logit = category_logits[first_logit_index];
+  for (std::size_t value_index = 0; value_index < value_count; ++value_index) {
+    const double logit = category_logits[first_logit_index + value_index];
+    if (logit > largest_logit) largest_logit = logit;
+  }
+  std::vector<double> probabilities;
+  double exponent_sum = 0.0;
+  for (std::size_t value_index = 0; value_index < value_count; ++value_index) {
+    const double logit = category_logits[first_logit_index + value_index];
+    const double exponent = std::exp(logit - largest_logit);
+    probabilities.push_back(exponent);
+    exponent_sum += exponent;
+  }
+  for (double& probability : probabilities) probability /= exponent_sum;
+
+  KnobDistribution knob_distribution;
+  knob_distribution.set_knob_name(knob_name);
+  knob_distribution.set_first_category_row(first_category_row);
+  knob_distribution.set_probabilities(probabilities);
+  return knob_distribution;
+}
+
+/// Returns where a knob's value sits in a setting: its place among the knobs' names.
+///
+///   knob_names   the knobs' names, in the order the settings give their values
+///   knob_name    the knob
+std::size_t find_knob_index(const std::vector<std::string>& knob_names, const std::string& knob_name) {
+  for (std::size_t knob_index = 0; knob_index < knob_names.size(); ++knob_index) {
+    const std::string& listed_knob_name = knob_names[knob_index];
+    const bool is_found = listed_knob_name == knob_name;
+    if (is_found) return knob_index;
+  }
+  throw Error(error_message::not_found, knob_name);
+}
+
+/// Returns a value for a hidden knob drawn at random by the model's chances.
+///
+///   knob_distribution   the model's chances for the knob's values
+///   tokenizer           dictionary.json's tokenizer, for the value a row of the category head stands for
+///   train_generator     draws the value; it moves on
+int sample_knob_value(const KnobDistribution& knob_distribution, const Tokenizer& tokenizer, std::mt19937& train_generator) {
+  const std::vector<double>& probabilities = knob_distribution.get_probabilities();
+  std::discrete_distribution<std::size_t> value_distribution(probabilities.begin(), probabilities.end());
+  const std::size_t value_index = value_distribution(train_generator);
+  const int first_category_row = knob_distribution.get_first_category_row();
+  const int category_row = first_category_row + static_cast<int>(value_index);
+  const std::string& knob_name = knob_distribution.get_knob_name();
+  return tokenizer.find_knob_value(knob_name, category_row);
+}
+
+/// Returns a hidden knob's likeliest value by the model's chances.
+///
+///   knob_distribution   the model's chances for the knob's values
+///   tokenizer           dictionary.json's tokenizer, for the value a row of the category head stands for
+int pick_likeliest_knob_value(const KnobDistribution& knob_distribution, const Tokenizer& tokenizer) {
+  const std::vector<double>& probabilities = knob_distribution.get_probabilities();
+  const auto likeliest_place = std::max_element(probabilities.begin(), probabilities.end());
+  const auto value_index = std::distance(probabilities.begin(), likeliest_place);
+  const int first_category_row = knob_distribution.get_first_category_row();
+  const int category_row = first_category_row + static_cast<int>(value_index);
+  const std::string& knob_name = knob_distribution.get_knob_name();
+  return tokenizer.find_knob_value(knob_name, category_row);
+}
+
+/// Writes a value into one hidden knob of a setting the model fills in: the knob is hidden no more, and it is the last
+/// one filled so far.
+///
+///   filled_kernel_setting   the setting; written
+///   knob_name               the hidden knob
+///   knob_value              the value the model chose for it
+///   knob_names              the knobs' names, in the order the setting gives their values
+void fill_knob(FilledKernelSetting& filled_kernel_setting, const std::string& knob_name, int knob_value, const std::vector<std::string>& knob_names) {
+  const KernelSetting& kernel_setting = filled_kernel_setting.get_kernel_setting();
+  std::vector<int> knob_values = kernel_setting.get_knob_values();
+  const std::size_t knob_index = find_knob_index(knob_names, knob_name);
+  knob_values[knob_index] = knob_value;
+  KernelSetting updated_kernel_setting;
+  updated_kernel_setting.set_knob_values(knob_values);
+  filled_kernel_setting.set_kernel_setting(updated_kernel_setting);
+
+  const std::vector<std::string>& hidden_knob_names = filled_kernel_setting.get_hidden_knob_names();
+  std::vector<std::string> still_hidden_knob_names;
+  for (const std::string& hidden_knob_name : hidden_knob_names) {
+    const bool is_filled = hidden_knob_name == knob_name;
+    if (!is_filled) still_hidden_knob_names.push_back(hidden_knob_name);
+  }
+  filled_kernel_setting.set_hidden_knob_names(still_hidden_knob_names);
+  filled_kernel_setting.add_filled_knob_name(knob_name);
+}
+
+/// Times each setting the model filled in and returns its TFLOP/s, in the same order: 0 for one that did not run,
+/// whether it failed or ran too slow.
+///
+///   timing_worker             the worker that times the settings; a new one takes its place when a setting crashes
+///   crashed_compiled_values   the copies that crashed, by their compiled knobs' values; a new crash is added
+///   compiled_knob_places      where each compiled knob's value sits in a setting
+///   filled_kernel_settings    the settings, every knob filled in
+///   warmup_run_count          runs before the timed ones, not counted
+///   timed_run_count           runs whose mean is a setting's time
+std::vector<double> time_filled_kernel_settings(TimingWorker& timing_worker, std::set<std::vector<int>>& crashed_compiled_values, const std::vector<std::size_t>& compiled_knob_places, const std::vector<FilledKernelSetting>& filled_kernel_settings, int warmup_run_count, int timed_run_count) {
+  std::vector<double> setting_tflops;
+  for (const FilledKernelSetting& filled_kernel_setting : filled_kernel_settings) {
+    const KernelSetting& kernel_setting = filled_kernel_setting.get_kernel_setting();
+    const KernelRunResult kernel_run_result = time_kernel_setting(timing_worker, crashed_compiled_values, compiled_knob_places, kernel_setting, warmup_run_count, timed_run_count);
+    const bool ran = kernel_run_result.has_run();
+    const double tflops = ran ? kernel_run_result.get_tflops() : 0.0;
+    setting_tflops.push_back(tflops);
+  }
+  return setting_tflops;
+}
+
+/// Returns each setting's advantage within its group: its reward, its TFLOP/s over the FP8 peak, less the group's mean
+/// reward. The advantage is not divided by the group's spread: the settings are timed with one run each, and in a
+/// group whose settings run alike, dividing would turn the timing's noise into full-size pushes.
+///
+///   setting_tflops    each setting's TFLOP/s, a group's settings one after another
+///   peak_fp8_tflops   the GPU's FP8 peak at its top SM clock
+std::vector<float> make_grpo_advantages(const std::vector<double>& setting_tflops, double peak_fp8_tflops) {
+  std::vector<float> grpo_advantages;
+  const double group_size = static_cast<double>(grpo_group_settings);
+  for (std::size_t group_start = 0; group_start < setting_tflops.size(); group_start += grpo_group_settings) {
+    double reward_sum = 0.0;
+    for (std::size_t group_index = 0; group_index < grpo_group_settings; ++group_index) {
+      const double tflops = setting_tflops[group_start + group_index];
+      reward_sum += tflops / peak_fp8_tflops;
+    }
+    const double mean_reward = reward_sum / group_size;
+    for (std::size_t group_index = 0; group_index < grpo_group_settings; ++group_index) {
+      const double tflops = setting_tflops[group_start + group_index];
+      const double reward = tflops / peak_fp8_tflops;
+      const double grpo_advantage = reward - mean_reward;
+      grpo_advantages.push_back(static_cast<float>(grpo_advantage));
+    }
+  }
+  return grpo_advantages;
+}
+
+/// Returns a GRPO step's rows laid out as the model reads them: for each setting, one row for each knob the model
+/// filled in, as the setting stood when the model chose it, that knob and the ones filled after it still hidden, and
+/// every field hidden. The loss is at that knob alone, scaled by the setting's advantage, so a choice in a setting
+/// faster than its group's mean becomes likelier, and one in a slower setting less likely; the knobs the group was
+/// given have no loss.
+///
+///   filled_kernel_settings   the step's settings, every knob filled in
+///   grpo_advantages          each setting's advantage, as make_grpo_advantages gives it
+///   tokenizer                dictionary.json's tokenizer
+///   knob_names               the knobs' names, in the order the settings give their values
+///   number_statistics        each number's mean and spread, as the tokenizer's make_number_statistics gives them
+///   row_count                how many rows the batch's buffers hold
+TrainBatch make_grpo_batch(const std::vector<FilledKernelSetting>& filled_kernel_settings, const std::vector<float>& grpo_advantages, const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::map<std::string, NumberStatistic>& number_statistics, std::size_t row_count) {
+  const std::vector<std::string> field_names = tokenizer.list_field_names();
+  const std::set<std::string> hidden_field_names(field_names.begin(), field_names.end());
+  // Each setting's choices count together as one setting's, over the step's settings.
+  const float setting_count = static_cast<float>(filled_kernel_settings.size());
+  std::vector<std::vector<RowToken>> all_row_tokens;
+  std::vector<std::vector<float>> all_loss_scales;
+  for (std::size_t setting_index = 0; setting_index < filled_kernel_settings.size(); ++setting_index) {
+    const FilledKernelSetting& filled_kernel_setting = filled_kernel_settings[setting_index];
+    const KernelSetting& kernel_setting = filled_kernel_setting.get_kernel_setting();
+    KernelSettingRow kernel_setting_row;
+    kernel_setting_row.set_kernel_setting(kernel_setting);
+    const std::vector<std::string>& filled_knob_names = filled_kernel_setting.get_filled_knob_names();
+    const float grpo_advantage = grpo_advantages[setting_index];
+    const float loss_scale = grpo_advantage / setting_count;
+    for (std::size_t choice_index = 0; choice_index < filled_knob_names.size(); ++choice_index) {
+      // When the model made this choice, the knob it chose and those it filled in after it were still hidden.
+      const auto first_hidden_place = std::next(filled_knob_names.begin(), static_cast<std::ptrdiff_t>(choice_index));
+      const std::set<std::string> hidden_knob_names(first_hidden_place, filled_knob_names.end());
+      const std::vector<RowToken> row_tokens = tokenizer.convert_row_to_tokens(built_kernel_name, knob_names, kernel_setting_row, number_statistics, hidden_knob_names, hidden_field_names);
+      const std::string& chosen_knob_name = filled_knob_names[choice_index];
+      // A row's knobs come after the kernel's token.
+      const std::size_t chosen_knob_index = find_knob_index(knob_names, chosen_knob_name);
+      const std::size_t chosen_knob_place = 1 + chosen_knob_index;
+      std::vector<float> loss_scales(row_tokens.size(), 0.0f);
+      loss_scales[chosen_knob_place] = loss_scale;
+      all_row_tokens.push_back(row_tokens);
+      all_loss_scales.push_back(loss_scales);
+    }
+  }
+  const std::size_t knob_count = knob_names.size();
+  const std::size_t token_count = tokenizer.count_row_tokens(knob_count);
+  return lay_out_train_batch(all_row_tokens, all_loss_scales, row_count, token_count);
+}
+
+/// Returns the percent of the FP8 peak the settings' mean TFLOP/s reaches.
+///
+///   setting_tflops    each setting's TFLOP/s; 0 for one that did not run
+///   peak_fp8_tflops   the GPU's FP8 peak at its top SM clock
+float compute_mean_peak_percent(const std::vector<double>& setting_tflops, double peak_fp8_tflops) {
+  double tflops_sum = 0.0;
+  for (const double tflops : setting_tflops) tflops_sum += tflops;
+  const double setting_count = static_cast<double>(setting_tflops.size());
+  const double mean_tflops = tflops_sum / setting_count;
+  return convert_tflops_to_peak_percent(mean_tflops, peak_fp8_tflops);
 }
 
 /// Returns the percent of the FP8 peak a setting's TFLOP/s reaches.
@@ -1697,18 +2060,66 @@ float convert_tflops_to_peak_percent(double tflops, double peak_fp8_tflops) {
   return static_cast<float>(100.0 * tflops / peak_fp8_tflops);
 }
 
-/// Prints a measure on the validation batch on a line of its own: the step it was measured after, the loss, the
-/// percent of the FP8 peak the model's pick, the batch's best and its median reach, and the validation shape.
+/// Prints a GRPO step on a line of its own when it is a print_loss_every-th one: its number, its loss, how close to the
+/// FP8 peak the settings the model filled in came on average, the gradients' norm before clipping, the learning rate
+/// and how long the training step took, the timing aside.
 ///
-///   validation_shape    the validation shape's m, n and k, in that order
-///   validation_result   what the measure gave, as make_validation_result gives it
-///   step_number         the last step trained before it was measured
-void print_validation_loss(const std::vector<int>& validation_shape, const ValidationResult& validation_result, int step_number) {
-  const float validation_loss = validation_result.get_loss();
+///   train_step_result   what the step gave, as train_cost_model_step gives it
+///   mean_peak_percent   the percent of the FP8 peak the step's settings reached, their mean
+///   step_number         which step it was, counted from 1 over both stages
+void print_grpo_step(const TrainStepResult& train_step_result, float mean_peak_percent, int step_number) {
+  const bool is_printed = step_number % print_loss_every == 0;
+  if (!is_printed) return;
+  const float loss = train_step_result.get_loss();
+  const float gradient_norm = train_step_result.get_gradient_norm();
+  const float learning_rate = train_step_result.get_learning_rate();
+  const double milliseconds = train_step_result.get_milliseconds();
+  std::printf("grpo %6d | loss %.4f | settings at %.1f%% of the FP8 peak | norm %.4f | lr %.2e | %.2f ms\n", step_number, loss, mean_peak_percent, gradient_norm, learning_rate, milliseconds);
+  // A pipe holds printed lines until its buffer fills; flushing shows each step as soon as it is trained.
+  std::fflush(stdout);
+}
+
+/// Measures the model at the validation shapes: for each, the model fills in every knob but the sizes, the likeliest
+/// value each time, and the setting is timed with care. Returns how close to the FP8 peak those settings come.
+///
+///   validation_shapes         the shapes, as make_validation_shapes gives them
+///   stand_in_kernel_setting   a data set setting, whose values stand in for the knobs until the model fills them in
+///   tokenizer                 dictionary.json's tokenizer
+///   knob_names                the knobs' names, in the order the settings give their values
+///   fillable_knob_names       the knobs the model fills in: every knob but the sizes
+///   number_statistics         each number's mean and spread, as the tokenizer's make_number_statistics gives them
+///   cost_model_parameters     the model's parameters
+///   activations               buffers for batch_settings rows; written
+///   workspace                 the buffers the forward shares
+///   timing_worker             the worker that times the settings; a new one takes its place when a setting crashes
+///   crashed_compiled_values   the copies that crashed, by their compiled knobs' values; a new crash is added
+///   compiled_knob_places      where each compiled knob's value sits in a setting
+///   peak_fp8_tflops           the GPU's FP8 peak at its top SM clock
+ValidationResult run_validation(const std::vector<std::vector<int>>& validation_shapes, const KernelSetting& stand_in_kernel_setting, const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::vector<std::string>& fillable_knob_names, const std::map<std::string, NumberStatistic>& number_statistics, const CostModelParameters& cost_model_parameters, const CostModelActivations& activations, const CostModelWorkspace& workspace, TimingWorker& timing_worker, std::set<std::vector<int>>& crashed_compiled_values, const std::vector<std::size_t>& compiled_knob_places, double peak_fp8_tflops) {
+  std::vector<FilledKernelSetting> validation_kernel_settings;
+  for (const std::vector<int>& validation_shape : validation_shapes) {
+    const KernelSetting kernel_setting = stand_in_kernel_setting.make_setting_at_shape(knob_names, validation_shape);
+    FilledKernelSetting filled_kernel_setting;
+    filled_kernel_setting.set_kernel_setting(kernel_setting);
+    filled_kernel_setting.set_hidden_knob_names(fillable_knob_names);
+    validation_kernel_settings.push_back(filled_kernel_setting);
+  }
+  fill_knobs_by_likeliest_values(validation_kernel_settings, tokenizer, knob_names, number_statistics, cost_model_parameters, activations, workspace);
+  const std::vector<double> setting_tflops = time_filled_kernel_settings(timing_worker, crashed_compiled_values, compiled_knob_places, validation_kernel_settings, validation_warmup_run_count, validation_timed_run_count);
+  const float picked_peak_percent = compute_mean_peak_percent(setting_tflops, peak_fp8_tflops);
+  ValidationResult validation_result;
+  validation_result.set_picked_peak_percent(picked_peak_percent);
+  return validation_result;
+}
+
+/// Prints a validation on a line of its own: the step it came after, and how close to the FP8 peak the settings the
+/// model filled in for the validation shapes came, their mean.
+///
+///   validation_result   what the validation gave, as run_validation gives it
+///   step_number         the last step trained before it, counted from 1 over both stages
+void print_validation_result(const ValidationResult& validation_result, int step_number) {
   const float picked_peak_percent = validation_result.get_picked_peak_percent();
-  const float best_peak_percent = validation_result.get_best_peak_percent();
-  const float median_peak_percent = validation_result.get_median_peak_percent();
-  std::printf("val      step %6d | val loss %.4f | peak: pick %.1f%% best %.1f%% median %.1f%% | shape m %d n %d k %d\n", step_number, validation_loss, picked_peak_percent, best_peak_percent, median_peak_percent, validation_shape[0], validation_shape[1], validation_shape[2]);
+  std::printf("val      step %6d | pick %.1f%% of the FP8 peak, the mean over %zu shapes never trained on\n", step_number, picked_peak_percent, validation_shape_count);
   std::fflush(stdout);
 }
 

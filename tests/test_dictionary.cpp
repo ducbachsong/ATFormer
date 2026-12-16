@@ -1,8 +1,9 @@
 // test_dictionary.cpp: checks dictionary.json against the kernels the configs list. Every value data_set_config.json
 // gives any kernel's knobs must have a token id, so no setting the tuner reads can fail to become tokens halfway through
 // a run. Every token must be one some row can hold: a kernel the configs list, or a value one of its knobs takes, so the
-// model has no row it never trains. Each hidden category needs its hidden token, and the token ids run from 1 with no
-// gap and none twice, so the model's table has no row no token uses. Every number and occupancy limit
+// model has no row it never trains. Every knob read by its value, every category and every number needs its hidden
+// token, which a row that hides it holds, and the token ids run from 1 with no gap and none twice, so the model's table
+// has no row no token uses. Every number and occupancy limit
 // profile_config.json names must have its token too, so what Nsight Compute measures has a place in the row. It runs on
 // the CPU, from the repository's root, prints each problem, and fails if there is one.
 #include <algorithm>
@@ -33,7 +34,10 @@ void add_unused_kernel_tokens(std::vector<std::string>& problems, const std::vec
 void add_unused_knob_tokens(std::vector<std::string>& problems, const std::vector<KernelBuildConfig>& kernels_build_config, const Tokenizer& tokenizer);
 std::set<std::string> collect_used_knob_values(const std::vector<KernelBuildConfig>& kernels_build_config);
 std::string make_knob_value_text(const std::string& knob_name, const std::string& value_text);
-std::vector<std::string> find_hidden_categories_without_hidden_token(const Tokenizer& tokenizer);
+std::vector<std::string> find_names_without_hidden_token(const Tokenizer& tokenizer);
+void add_knobs_without_hidden_token(std::vector<std::string>& problems, const Tokenizer& tokenizer);
+void add_categories_without_hidden_token(std::vector<std::string>& problems, const Tokenizer& tokenizer, const char* side_key);
+void add_numbers_without_hidden_token(std::vector<std::string>& problems, const Tokenizer& tokenizer, const char* side_key);
 std::vector<std::string> find_token_id_problems(const Tokenizer& tokenizer);
 void collect_token_ids(std::vector<int>& token_ids, const nlohmann::ordered_json& part_json);
 std::vector<std::string> find_profile_names_without_token(const ProfileConfig& profile_config, const Tokenizer& tokenizer);
@@ -51,15 +55,15 @@ int main() {
     const ProfileConfig profile_config = ProfileConfig::read_profile_config();
     const std::vector<std::string> values_without_token = find_values_without_token(kernels_build_config, tokenizer);
     const std::vector<std::string> unused_tokens = find_unused_tokens(kernels_build_config, tokenizer);
-    const std::vector<std::string> categories_without_hidden_token = find_hidden_categories_without_hidden_token(tokenizer);
+    const std::vector<std::string> names_without_hidden_token = find_names_without_hidden_token(tokenizer);
     const std::vector<std::string> token_id_problems = find_token_id_problems(tokenizer);
     const std::vector<std::string> profile_names_without_token = find_profile_names_without_token(profile_config, tokenizer);
     print_problems(values_without_token, "no token id");
     print_problems(unused_tokens, "unused token");
-    print_problems(categories_without_hidden_token, "no hidden token");
+    print_problems(names_without_hidden_token, "no hidden token");
     print_problems(token_id_problems, "token id");
     print_problems(profile_names_without_token, "profile name without a token");
-    const std::size_t problem_count = values_without_token.size() + unused_tokens.size() + categories_without_hidden_token.size() + token_id_problems.size() + profile_names_without_token.size();
+    const std::size_t problem_count = values_without_token.size() + unused_tokens.size() + names_without_hidden_token.size() + token_id_problems.size() + profile_names_without_token.size();
     const std::size_t kernel_count = kernels_build_config.size();
     print_check_result(problem_count, kernel_count);
     if (problem_count > 0) return EXIT_FAILURE;
@@ -158,7 +162,7 @@ void add_unused_kernel_tokens(std::vector<std::string>& problems, const std::vec
 }
 
 /// Adds to the list every knob token that no kernel's settings can give: a size knob no kernel has, or a value no
-/// kernel's knob takes.
+/// kernel's knob takes. A knob's hidden token is held by every row that hides the knob.
 ///
 ///   problems               the tokens found so far that no row holds; written
 ///   kernels_build_config   every kernel kernels_build_config.json lists, with its knobs' values
@@ -180,6 +184,8 @@ void add_unused_knob_tokens(std::vector<std::string>& problems, const std::vecto
     }
     for (auto value_place = knob_json.begin(); value_place != knob_json.end(); ++value_place) {
       const std::string& value_text = value_place.key();
+      const bool is_hidden_token = value_text == hidden_value_text;
+      if (is_hidden_token) continue;
       const std::string knob_value_text = make_knob_value_text(knob_name, value_text);
       const bool is_used = used_knob_values.count(knob_value_text) > 0;
       if (!is_used) problems.push_back(knob_value_text);
@@ -218,20 +224,67 @@ std::string make_knob_value_text(const std::string& knob_name, const std::string
   return knob_name + " " + value_text;
 }
 
-/// Returns every hidden category that has no hidden token: its row would have no token to show it by.
+/// Returns every knob read by its value, category and number that has no hidden token: a row that hides it would have
+/// no token to stand in for it.
 ///
 ///   tokenizer   the tokenizer, holding dictionary.json
-std::vector<std::string> find_hidden_categories_without_hidden_token(const Tokenizer& tokenizer) {
+std::vector<std::string> find_names_without_hidden_token(const Tokenizer& tokenizer) {
   std::vector<std::string> problems;
-  const std::vector<std::string> category_names = tokenizer.list_category_names(dictionary_hidden_key);
+  add_knobs_without_hidden_token(problems, tokenizer);
+  add_categories_without_hidden_token(problems, tokenizer, dictionary_input_key);
+  add_categories_without_hidden_token(problems, tokenizer, dictionary_hidden_key);
+  add_numbers_without_hidden_token(problems, tokenizer, dictionary_input_key);
+  add_numbers_without_hidden_token(problems, tokenizer, dictionary_hidden_key);
+  return problems;
+}
+
+/// Adds to the list every knob read by its value that has no hidden token.
+///
+///   problems    the names found so far without a hidden token; written
+///   tokenizer   the tokenizer, holding dictionary.json
+void add_knobs_without_hidden_token(std::vector<std::string>& problems, const Tokenizer& tokenizer) {
+  const std::vector<std::string> knob_names = tokenizer.list_dictionary_value_knob_names();
+  for (const std::string& knob_name : knob_names) {
+    try {
+      tokenizer.find_knob_token_id(knob_name, hidden_value_text);
+    } catch (const nlohmann::ordered_json::out_of_range&) {
+      problems.push_back(knob_name);
+    }
+  }
+}
+
+/// Adds to the list every category on one side of dictionary.json that has no hidden token.
+///
+///   problems    the names found so far without a hidden token; written
+///   tokenizer   the tokenizer, holding dictionary.json
+///   side_key    dictionary_input_key or dictionary_hidden_key
+void add_categories_without_hidden_token(std::vector<std::string>& problems, const Tokenizer& tokenizer, const char* side_key) {
+  const std::vector<std::string> category_names = tokenizer.list_category_names(side_key);
   for (const std::string& category_name : category_names) {
     try {
-      tokenizer.find_category_token_id(dictionary_hidden_key, category_name, hidden_value_text);
+      tokenizer.find_category_token_id(side_key, category_name, hidden_value_text);
     } catch (const nlohmann::ordered_json::out_of_range&) {
       problems.push_back(category_name);
     }
   }
-  return problems;
+}
+
+/// Adds to the list every number on one side of dictionary.json that has no hidden token, or no token to go in with its
+/// value.
+///
+///   problems    the names found so far without a hidden token; written
+///   tokenizer   the tokenizer, holding dictionary.json
+///   side_key    dictionary_input_key or dictionary_hidden_key
+void add_numbers_without_hidden_token(std::vector<std::string>& problems, const Tokenizer& tokenizer, const char* side_key) {
+  const std::vector<std::string> number_names = tokenizer.list_number_names(side_key);
+  for (const std::string& number_name : number_names) {
+    try {
+      tokenizer.find_number_token_id(side_key, number_name, hidden_value_text);
+      tokenizer.find_number_token_id(side_key, number_name, number_value_key);
+    } catch (const nlohmann::ordered_json::out_of_range&) {
+      problems.push_back(number_name);
+    }
+  }
 }
 
 /// Returns each token id that is missing between 1 and the count of tokens, given twice, or past the count.

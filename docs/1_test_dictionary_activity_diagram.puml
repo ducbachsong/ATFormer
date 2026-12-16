@@ -1,10 +1,10 @@
 @startuml 1_test_dictionary_activity_diagram
 ' 1_test_dictionary_activity_diagram.puml: the UML 2.5 activity of make test, tests/test_dictionary.cpp: it checks
-' configs/dictionary.json against the other configs: every knob value has a token id, every token is used, every hidden
-' category has its hidden token, the ids have no gap and no id is given twice, and every number profile_config.json
-' names has a token. It fails if any check finds a problem. The checks read only what is already loaded and do not
-' depend on each other, so they are drawn as a fork and a join. Each action names the function that does it, and the
-' notes name the files.
+' configs/dictionary.json against the other configs: every knob value has a token id, every token is used, every knob
+' but the sizes, every category and every number has its hidden token, the ids have no gap and no id is given twice, and
+' every number profile_config.json names has a token. It fails if any check finds a problem. The checks read only what
+' is already loaded and do not depend on each other, so they are drawn as a fork and a join. Each action names the
+' function that does it, and the notes name the files.
 '
 ' Render it with: plantuml -tsvg docs/1_test_dictionary_activity_diagram.puml
 
@@ -30,8 +30,8 @@ fork again
   :Find every token no kernel or knob value uses
   <font:monospaced>find_unused_tokens</font>;
 fork again
-  :Find every hidden category without its hidden token
-  <font:monospaced>find_hidden_categories_without_hidden_token</font>;
+  :Find every knob, category and number without its hidden token
+  <font:monospaced>find_names_without_hidden_token</font>;
 fork again
   :Find token ids given twice, and gaps between them
   <font:monospaced>find_token_id_problems</font>;

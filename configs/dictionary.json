@@ -4,42 +4,100 @@
     "m":                            16,
     "n":                            17,
     "k":                            18,
-    "row_groups":                   {"1": 19, "2": 20},
-    "columns":                      {"64": 21, "128": 22, "256": 23},
-    "stages":                       {"1": 24, "2": 25, "3": 26, "4": 27},
-    "cluster":                      {"1": 28, "2": 29},
-    "producer_registers":           {"24": 30, "32": 31, "48": 32, "96": 33, "168": 34},
-    "in_flight":                    {"0": 35, "1": 36, "2": 37, "3": 38},
-    "promotion_steps":              {"0": 39, "1": 40, "2": 41, "4": 42, "8": 43, "16": 44, "32": 45},
-    "block_rows_per_group":         {"1": 46, "4": 47, "16": 48, "32": 49, "64": 50, "128": 51, "256": 52},
-    "blocks":                       {"0": 53, "64": 54, "128": 55, "256": 56, "512": 57, "1024": 58, "2048": 59, "4096": 60},
-    "pingpong":                     {"0": 61, "1": 62},
-    "staged_rows":                  {"32": 63, "64": 64},
-    "staged_row_padding":           {"4": 65, "8": 66, "16": 67},
-    "splits":                       {"0": 68, "1": 69},
-    "splits_sum_threads_per_block": {"256": 70}
+    "row_groups":                   {"hidden": 19, "1": 20, "2": 21},
+    "columns":                      {"hidden": 22, "64": 23, "128": 24, "256": 25},
+    "stages":                       {"hidden": 26, "1": 27, "2": 28, "3": 29, "4": 30},
+    "cluster":                      {"hidden": 31, "1": 32, "2": 33},
+    "producer_registers":           {"hidden": 34, "24": 35, "32": 36, "48": 37, "96": 38, "168": 39},
+    "in_flight":                    {"hidden": 40, "0": 41, "1": 42, "2": 43, "3": 44},
+    "promotion_steps":              {"hidden": 45, "0": 46, "1": 47, "2": 48, "4": 49, "8": 50, "16": 51, "32": 52},
+    "block_rows_per_group":         {"hidden": 53, "1": 54, "4": 55, "16": 56, "32": 57, "64": 58, "128": 59, "256": 60},
+    "blocks":                       {"hidden": 61, "0": 62, "64": 63, "128": 64, "256": 65, "512": 66, "1024": 67, "2048": 68, "4096": 69},
+    "pingpong":                     {"hidden": 70, "0": 71, "1": 72},
+    "staged_rows":                  {"hidden": 73, "32": 74, "64": 75},
+    "staged_row_padding":           {"hidden": 76, "4": 77, "8": 78, "16": 79},
+    "splits":                       {"hidden": 80, "0": 81, "1": 82},
+    "splits_sum_threads_per_block": {"hidden": 83, "256": 84}
   },
   "categories": {
     "input": {
-      "occupancy_limit": {"hidden": 71, "registers": 72, "shared_memory": 73, "threads": 74, "blocks": 75},
-      "roofline_bound":  {"compute": 76, "memory": 77}
+      "occupancy_limit": {"hidden": 85, "registers": 86, "shared_memory": 87, "threads": 88, "blocks": 89},
+      "roofline_bound":  {"hidden": 90, "compute": 91, "memory": 92}
     },
     "hidden": {
-      "status":          {"hidden": 78, "ran": 79, "compile_failed": 80, "launch_failed": 81, "crashed": 82},
-      "throttle_reason": {"hidden": 83, "none": 84, "idle": 85, "applications_clocks": 86, "software_power_cap": 87, "hardware_slowdown": 88, "sync_boost": 89, "software_thermal": 90, "hardware_thermal": 91, "hardware_power_brake": 92}
+      "status":          {"hidden": 93, "ran": 94, "compile_failed": 95, "launch_failed": 96, "crashed": 97},
+      "throttle_reason": {"hidden": 98, "none": 99, "idle": 100, "applications_clocks": 101, "software_power_cap": 102, "hardware_slowdown": 103, "sync_boost": 104, "software_thermal": 105, "hardware_thermal": 106, "hardware_power_brake": 107}
     }
   },
   "numbers": {
     "input": {
-      "compile": {"registers_per_thread": 93, "spill_store_bytes": 94, "spill_load_bytes": 95, "local_memory_bytes_per_thread": 96, "static_shared_bytes_per_block": 97},
-      "launch":  {"blocks_per_sm": 98, "blocks_at_once": 99, "active_warps_per_sm": 100, "theoretical_occupancy_percent": 101, "launched_blocks": 102, "waves": 103, "last_wave_full_percent": 104, "dynamic_shared_bytes_per_block": 105},
-      "derived": {"flops": 106, "minimum_bytes": 107, "arithmetic_intensity": 108, "shared_bytes_per_block": 109},
-      "machine": {"sm_count": 110, "l2_megabytes": 111, "peak_sm_clock_mhz": 112, "peak_fp8_tflops": 113, "peak_bandwidth_gigabytes_per_second": 114, "driver_version": 115, "cuda_version": 116}
+      "compile": {
+        "registers_per_thread":          {"hidden": 108, "value": 109},
+        "spill_store_bytes":             {"hidden": 110, "value": 111},
+        "spill_load_bytes":              {"hidden": 112, "value": 113},
+        "local_memory_bytes_per_thread": {"hidden": 114, "value": 115},
+        "static_shared_bytes_per_block": {"hidden": 116, "value": 117}
+      },
+      "launch": {
+        "blocks_per_sm":                  {"hidden": 118, "value": 119},
+        "blocks_at_once":                 {"hidden": 120, "value": 121},
+        "active_warps_per_sm":            {"hidden": 122, "value": 123},
+        "theoretical_occupancy_percent":  {"hidden": 124, "value": 125},
+        "launched_blocks":                {"hidden": 126, "value": 127},
+        "waves":                          {"hidden": 128, "value": 129},
+        "last_wave_full_percent":         {"hidden": 130, "value": 131},
+        "dynamic_shared_bytes_per_block": {"hidden": 132, "value": 133}
+      },
+      "derived": {
+        "flops":                  {"hidden": 134, "value": 135},
+        "minimum_bytes":          {"hidden": 136, "value": 137},
+        "arithmetic_intensity":   {"hidden": 138, "value": 139},
+        "shared_bytes_per_block": {"hidden": 140, "value": 141}
+      },
+      "machine": {
+        "sm_count":                            {"hidden": 142, "value": 143},
+        "l2_megabytes":                        {"hidden": 144, "value": 145},
+        "peak_sm_clock_mhz":                   {"hidden": 146, "value": 147},
+        "peak_fp8_tflops":                     {"hidden": 148, "value": 149},
+        "peak_bandwidth_gigabytes_per_second": {"hidden": 150, "value": 151},
+        "driver_version":                      {"hidden": 152, "value": 153},
+        "cuda_version":                        {"hidden": 154, "value": 155}
+      }
     },
     "hidden": {
-      "run":       {"milliseconds": 117, "tflops": 118},
-      "gpu_state": {"sm_clock_mhz": 119, "memory_clock_mhz": 120, "power_watts": 121, "power_cap_watts": 122, "temperature_celsius": 123},
-      "profile":   {"dram_read_bytes": 124, "dram_write_bytes": 125, "dram_bandwidth_percent": 126, "l2_hit_rate_percent": 127, "l1_throughput_percent": 128, "shared_throughput_percent": 129, "shared_bank_conflicts": 130, "tensor_core_utilization_percent": 131, "achieved_occupancy_percent": 132, "stall_long_scoreboard_percent": 133, "stall_short_scoreboard_percent": 134, "stall_barrier_percent": 135, "stall_math_pipe_throttle_percent": 136, "stall_mio_throttle_percent": 137, "stall_wait_percent": 138, "local_memory_bytes": 139, "instructions_executed": 140, "ipc": 141, "compute_speed_of_light_percent": 142, "memory_speed_of_light_percent": 143}
+      "run": {
+        "milliseconds": {"hidden": 156, "value": 157},
+        "tflops":       {"hidden": 158, "value": 159}
+      },
+      "gpu_state": {
+        "sm_clock_mhz":        {"hidden": 160, "value": 161},
+        "memory_clock_mhz":    {"hidden": 162, "value": 163},
+        "power_watts":         {"hidden": 164, "value": 165},
+        "power_cap_watts":     {"hidden": 166, "value": 167},
+        "temperature_celsius": {"hidden": 168, "value": 169}
+      },
+      "profile": {
+        "dram_read_bytes":                  {"hidden": 170, "value": 171},
+        "dram_write_bytes":                 {"hidden": 172, "value": 173},
+        "dram_bandwidth_percent":           {"hidden": 174, "value": 175},
+        "l2_hit_rate_percent":              {"hidden": 176, "value": 177},
+        "l1_throughput_percent":            {"hidden": 178, "value": 179},
+        "shared_throughput_percent":        {"hidden": 180, "value": 181},
+        "shared_bank_conflicts":            {"hidden": 182, "value": 183},
+        "tensor_core_utilization_percent":  {"hidden": 184, "value": 185},
+        "achieved_occupancy_percent":       {"hidden": 186, "value": 187},
+        "stall_long_scoreboard_percent":    {"hidden": 188, "value": 189},
+        "stall_short_scoreboard_percent":   {"hidden": 190, "value": 191},
+        "stall_barrier_percent":            {"hidden": 192, "value": 193},
+        "stall_math_pipe_throttle_percent": {"hidden": 194, "value": 195},
+        "stall_mio_throttle_percent":       {"hidden": 196, "value": 197},
+        "stall_wait_percent":               {"hidden": 198, "value": 199},
+        "local_memory_bytes":               {"hidden": 200, "value": 201},
+        "instructions_executed":            {"hidden": 202, "value": 203},
+        "ipc":                              {"hidden": 204, "value": 205},
+        "compute_speed_of_light_percent":   {"hidden": 206, "value": 207},
+        "memory_speed_of_light_percent":    {"hidden": 208, "value": 209}
+      }
     }
   }
 }

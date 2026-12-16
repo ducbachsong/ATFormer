@@ -1,7 +1,7 @@
 @startuml 0_pipeline_activity_diagram
 ' 0_pipeline_activity_diagram.puml: the UML 2.5 activity of the whole tuner, from checking the dictionary to using the
 ' trained model: one action for each make target and for python/cost_model.py, with the files they pass on in notes.
-' python/cost_model.py still reads the model as it was before the rows held fields, so it cannot load one trained now.
+' python/cost_model.py still reads the model as it was before it wrote settings, so it cannot load one trained now.
 ' build_mode in tuner/config.h decides whether the data set must be written before the build. Each action's number is
 ' the number its own diagram's file starts with.
 '
@@ -47,7 +47,8 @@ else ([data_set])
     writes build/~<kernel>/
   end note
 endif
-:4 Time and profile settings and train the cost model
+:4 Pretrain the cost model on timed and profiled settings,
+then train it with GRPO on settings it fills in itself
 <font:monospaced>make train</font>;
 note right
   reads data/~<kernel>.csv, the copies' logs and

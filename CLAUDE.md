@@ -24,9 +24,10 @@ when they are next rewritten.
   it does (`train_cost_model.cu`); `tests/` the checks `make test` runs; `python/` the code that loads and uses a saved
   model (`cost_model.py`); `configs/` the JSON files; `third_party/` code not written here (`json.hpp`, nlohmann/json);
   `docs/` the diagrams, a UML activity diagram of each main flow in PlantUML with the SVG it renders beside it
-  (`3_build_kernel_activity_diagram.puml`). What the programs write goes in `data/` (the data sets), `models/` (each
-  trained model a folder: `model.safetensors`, `config.json` and `dictionary.json`, as Hugging Face keeps a model) and
-  `build/`, at the root, which git ignores. The `Makefile` runs every step.
+  (`3_build_kernel_activity_diagram.puml`), and `dictionary_tokens.md`, which explains each token of `dictionary.json`.
+  What the programs write goes in `data/` (the data sets), `models/` (each trained model a folder: `model.safetensors`,
+  `config.json` and `dictionary.json`, as Hugging Face keeps a model) and `build/`, at the root, which git ignores. The
+  `Makefile` runs every step.
 - A name is spelled one way everywhere: `data_set`, never `dataset` or `data-set`.
 - On this branch the kernels serve the tuner's model: when the model needs a kernel to work differently, change the
   kernel's own code, rather than adding a copy, a wrapper or a workaround beside it.
@@ -94,26 +95,38 @@ when they are next rewritten.
   `train_cost_model.cu` is built on its own, with no kernel's flags.
 - The timing worker answers each setting with how its run ended and the GPU's state right after it, read through NVML
   (`gpu_state.h`): its clocks, power, power cap, temperature and the worst reason it holds its clocks back.
-- Once a batch is timed, every setting in it that ran is profiled: a second worker, the same timing program run under
-  Nsight Compute (`ncu`, `kernel_profile.h`), runs it once more, and what ncu measured for its longest kernel goes into
-  its row. ncu profiles only between `cudaProfilerStart` and `cudaProfilerStop`, and the timing program runs an empty
-  marker kernel (`mark_setting_kernel`) before each setting's runs there, so ncu's CSV tells the settings apart. Which
-  metric each of `dictionary.json`'s numbers is read from lives in a third file, `configs/profile_config.json`, and
-  `make test` checks that each name in it has its token. A setting that crashes the profile worker leaves the settings
-  of its session without a profile.
+- Once a pretraining batch is timed, every setting in it that ran is profiled: a second worker, the same timing program
+  run under Nsight Compute (`ncu`, `kernel_profile.h`), runs it once more, and what ncu measured for its longest kernel
+  goes into its row. ncu profiles only between `cudaProfilerStart` and `cudaProfilerStop`, and the timing program runs
+  an empty marker kernel (`mark_setting_kernel`) before each setting's runs there, so ncu's CSV tells the settings
+  apart. Which metric each of `dictionary.json`'s numbers is read from lives in a third file,
+  `configs/profile_config.json`, and `make test` checks that each name in it has its token. A setting that crashes the
+  profile worker leaves the settings of its session without a profile.
 - Each copy's log holds ptxas's report (`-Xptxas -v`), and `compile_log.h` reads the copy's registers, spills, stack
   and static shared memory from it, for the function `main_kernel` names: the report also lists the small kernels the
   shared headers hold, and a guess, such as the function with the most registers, can pick one of those.
 - No warmup data set, no rounds and no training set: `data_set.h` writes `data_set_settings` different combinations of
   the knobs' values, each knob's value picked at random by a Gaussian over its values' places in its list, centered on
-  the list's middle with the places' own spread, from a new seed each run, and each training step times the data set's
-  next rows until `batch_settings` of them have run, then trains the model one step on them, on a warmup and cosine
-  learning-rate schedule. The steps' number follows Chinchilla's rule: the model's parameters x `tokens_per_parameter`,
-  a setting its row's tokens. Every setting is used for one step only. The model picks no settings while it
-  trains: the tuning trains the model and logs its losses, and on the validation batch it logs how close to the FP8 peak
-  the setting the model ranks first comes, beside the batch's best and median.
-- The validation batch is timed once, before the training, at a shape the model never trains on, and the model's loss on
-  it is measured every `validation_every` steps and once more at the end. The data set holds only the sizes
+  the list's middle with the places' own spread, from a new seed each run.
+- The model fills in knobs, and is trained in two stages, as a language model is pretrained on text and then taught to
+  answer. The pretraining teaches it to fill in hidden knobs: each step times the data set's next rows until
+  `batch_settings` of them have run, then trains the model one step on them, on a warmup and cosine learning-rate
+  schedule. Its steps' number follows Chinchilla's rule: the model's parameters x `tokens_per_parameter`, a setting its
+  row's tokens. Every setting is used for one step only. GRPO then teaches it to fill knobs in with fast values: each
+  step makes groups of `grpo_group_settings` settings, each group one data set setting with some of its knobs hidden,
+  which the model fills in once for each setting of the group; the settings are timed, and a setting faster than its
+  group's mean has its choices made likelier, a slower one less likely. A setting's reward is its TFLOP/s over the FP8
+  peak, and its advantage is the reward less the group's mean, not divided by the group's spread, since one-run timings
+  that run alike would turn their noise into full-size pushes. Its steps' number is `grpo_steps`, on a schedule of its
+  own up to `grpo_learning_rate`.
+- The model fills knobs in one at a time: at each pass it writes the hidden knob whose likeliest value it is surest of,
+  so a knob that depends on another (`in_flight` is at most `stages` - 1) is written once the other is. GRPO samples
+  each value from the model's chances; the validation takes the likeliest. GRPO trains each choice on the row as it
+  stood when the model made it: one row for each choice, the knob it chose and those it filled after it still hidden.
+- The validation measures the model at `validation_shape_count` shapes the model never trains on, every
+  `validation_every` steps of either stage and once more at the end: the model fills in every knob but the sizes for
+  each shape, and the settings are timed. It prints how close to the FP8 peak they come, their mean, and nothing else:
+  the best setting of a shape is unknown without timing them all. The data set holds only the sizes
   `data_set_config.json` lists, so the tuner picks each of m, n and k at random from outside its list: a multiple of
   `size_multiple` between the list's smallest and largest. A size with one listed value keeps it. No shape is written
   down for validation, and the data set leaves no listed shape out.
@@ -121,33 +134,38 @@ when they are next rewritten.
   (log2(size) - `size_log2_mean`) / `size_log2_spread`, times the knob's learned row of `value_weight`, added to its
   table row (`token_embedding.cuh`). Every shape trains the same two rows, so a size never trained on still lands
   between the sizes beside it. A learned row for each size would leave it random.
-- Every token in `dictionary.json` goes into the model's rows: as an input the model reads, or as a hidden token whose
-  value the model predicts and is trained on. A token no row can hold, or that holds the same value in every row
-  (`constant_memory_bytes`, which CUDA 12.8's ptxas no longer reports), is deleted. A kernel in the configs counts,
-  with its knobs' values, though it is not tuned yet: its rows hold them once it is. A field known before a run is an
-  input, as the knobs are, which are always inputs; a field known only after a run is hidden.
-- A row is the kernel's token, the knobs' tokens, then one token for each field `dictionary.json` names: the input
-  categories and numbers, then the hidden ones (`Tokenizer.h`). An input with no value goes in as its hidden token, a
-  category, or as 0, a number. A hidden field goes in as its token id alone, and the model's output at that token is its
-  prediction: a number from the score head, a category's logits from the category head. A number goes in as
-  (log2(1 + number) - mean) / spread, its mean and spread over the first training batch, saved in the model's
-  `config.json`; a number that never moves keeps spread 1.
-- The loss is one number with one backward: each hidden number's squared error and each hidden category's cross
-  entropy, each field's mean over the settings that know it, times its weight. The speed, `speed_field_name`, the
-  TFLOP/s, weighs `speed_loss_weight`, and the other hidden fields share `other_fields_loss_weight` evenly, so they help
-  the model learn how a kernel runs without outweighing its speed. The validation ranks its settings by the model's
-  prediction at the speed's token.
+- Every token in `dictionary.json` goes into the model's rows. A token no row can hold, or that holds the same value in
+  every row (`constant_memory_bytes`, which CUDA 12.8's ptxas no longer reports), is deleted. A kernel in the configs
+  counts, with its knobs' values, though it is not tuned yet: its rows hold them once it is.
+- No token is shown or hidden for good. The kernel and m, n and k are always shown; any other knob, and any field, can
+  be hidden. The pretraining draws two chances for each row, each from 0 to 1: one hides each of its other knobs, the
+  other each of its fields, so the model learns to fill a knob in from whatever the row still shows, and cannot copy a
+  knob from a field that gives it away (`launched_blocks` is the `blocks` knob). GRPO and the validation hide every
+  field, since their settings have not run. Only a hidden knob has a loss; the model never fills in a field.
+- `docs/dictionary_tokens.md` explains every token of `dictionary.json`: what it means, where its value comes from,
+  and when it is hidden. A change to a token, or to how its value is made, changes it in the same commit.
+- A row is the kernel's token, the knobs' tokens, then one token for each field `dictionary.json` names: the categories
+  and numbers known before a run, then those known only after one (`Tokenizer.h`). Every knob but the sizes, every
+  category and every number has a hidden token of its own, whose id says which one it is and nothing of its value; a
+  hidden knob or field, and a field with no value, goes in as it. A number needs one too, since a shown number goes in
+  as its distance from its mean, and 0 would also mean exactly the mean. A shown knob or category goes in as its value's
+  token id. A shown number goes in as its token id with (log2(1 + number) - mean) / spread, its mean and spread over
+  the first pretraining batch, saved in the model's `config.json`; a number that never moves keeps spread 1.
+- The category head has a row for each value of each knob, and at a hidden knob the softmax runs over its own knob's
+  values only. The loss is one number with one backward: each hidden knob's cross entropy, times its scale. In the
+  pretraining every hidden knob of the batch counts the same; in GRPO a choice's scale is its setting's advantage over
+  the step's settings, so a choice in a slow setting is pushed down.
 - Every timing is taken with the GPU's SM clock left free, as the GPU runs in use: the clock moves with power and heat,
-  and a setting's time moves a little with it; that noise is accepted. TFLOP/s compare with the FP8 peak at the GPU's top
-  SM clock. A training setting is timed with one run (`train_warmup_run_count`, `train_timed_run_count`), and a
-  validation setting with several, since it is timed once and measured all through the training; the worker runs each
-  copy once untimed before its first setting, so no time counts the copy's loading. A setting with a run longer than
-  `max_run_milliseconds` is skipped, timed no more and not trained on.
+  and a setting's time moves a little with it; that noise is accepted. TFLOP/s compare with the FP8 peak at the GPU's
+  top SM clock. A training setting, in either stage, is timed with one run (`train_warmup_run_count`,
+  `train_timed_run_count`), and a validation setting with several, since it is the model's only setting for its shape;
+  the worker runs each copy once untimed before its first setting, so no time counts the copy's loading. A setting with
+  a run longer than `max_run_milliseconds` is timed no more: the pretraining skips it, and GRPO rewards it 0.
 - A setting whose copy was not built (`run_kernel_once` returns it as `compile_failed`), that crashes the GPU, hangs (no
-  answer within `worker_reply_seconds`) or fails to launch is data, not an error: the model trains on it with its
-  status and 0 TFLOP/s, and no milliseconds, so it learns to rank such settings last, and a copy nvcc could not build
-  never stops the tuning. A crash is taken to come from the copy, so the training program remembers each copy that
-  crashed and counts its later settings as crashed without running them.
+  answer within `worker_reply_seconds`) or fails to launch is data, not an error: the pretraining trains on it with its
+  status and 0 TFLOP/s, and no milliseconds, GRPO rewards it 0, and a copy nvcc could not build never stops the tuning.
+  A crash is taken to come from the copy, so the training program remembers each copy that crashed and counts its later
+  settings as crashed without running them.
 - A knob is never fixed in code: compiled knobs come from the build (`-DKNOB_...`); launched knobs the built program
   reads from the data set's rows, which `data_set_config.json`'s values made, with no command-line arguments.
 - `data_set_config.json` holds each value exactly as the kernel takes it, so no code translates it: `blocks` 2 is two
