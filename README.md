@@ -15,7 +15,8 @@ FP8, and AdamW keeps its moments in 8 bits.
 > One kernel, `qkv`, has been built and trained so far: see [Results](#results). Each of the others needs its entry
 > written, then a build and a run. The model has since changed: it no longer predicts a setting's speed, but writes a
 > setting's knobs itself, one at a time, and is trained in two stages. The new model compiles and links with CUDA
-> 12.8, and its tokenizer is checked on the CPU, but it has not run on a GPU yet.
+> 12.8; its tokenizer is checked on the CPU, and `python/cost_model.py` loads a model saved in its layout and makes
+> the same rows as the training. It has not run on a GPU yet.
 
 ## Contents
 
@@ -190,7 +191,7 @@ of 4.
 | 3 | [make build](docs/3_build_kernel_activity_diagram.svg) | Which copies are built, how they build at once, and the link. |
 | 4 | [make train](docs/4_train_cost_model_activity_diagram.svg) | The two stages: pretraining on timed and profiled batches, GRPO on settings the model fills in; validation and saving. |
 | 4.1 | [Timing a setting](docs/4_1_time_kernel_setting_activity_diagram.svg) | One setting sent to the timing worker and its time and the GPU's state read back: each way it can fail and be trained on, the one way it is skipped, and the new worker after a crash. |
-| 5 | [python/cost_model.py](docs/5_cost_model_activity_diagram.svg) | Loading a saved model and ranking the settings for a shape. |
+| 5 | [python/cost_model.py](docs/5_cost_model_activity_diagram.svg) | Loading a saved model and writing the setting for a shape, one knob at a time. |
 
 How to read them:
 
@@ -693,59 +694,56 @@ print(tensors["blocks.0.qkv.weight"].shape)           # torch.Size([384, 128])
 
 ## Using a trained model
 
-> `python/cost_model.py` still reads the model as it was before it wrote settings: a summary token and one score a
-> setting. It cannot load a model trained now until it is brought up to date.
-
-`python/cost_model.py` loads a saved model folder into PyTorch and uses it without a build or a kernel: it predicts
-how fast settings run, and picks the fastest setting for a shape out of every combination
-`configs/data_set_config.json` lists. It needs no GPU. The training runs on this project's own CUDA kernels because
-its speed matters; using a trained model does not, so the file builds the same model from PyTorch's own layers
-(`nn.Embedding`, `nn.TransformerEncoder` with pre-norm blocks and no mask, `nn.LayerNorm`, `nn.Linear`) and loads the
-saved weights into them. [Diagram 5](docs/5_cost_model_activity_diagram.svg) draws its command-line run.
+`python/cost_model.py` loads a saved model folder into PyTorch and uses it without a build or a kernel: given a shape,
+it writes the setting of the other knobs the model takes to run fastest, as the validation does. It needs no GPU. The
+training runs on this project's own CUDA kernels because its speed matters; using a trained model does not, so the
+file builds the same model from PyTorch's own layers (`nn.Embedding`, `nn.TransformerEncoder` with pre-norm blocks and
+no mask, `nn.LayerNorm`, `nn.Linear`) and loads the saved weights into them.
+[Diagram 5](docs/5_cost_model_activity_diagram.svg) draws its command-line run.
 
 ```sh
 pip install -r python/requirements.txt
-python python/cost_model.py --model models/qkv_8bit_baseline --shape 16384 4736 832 --top 5
+python python/cost_model.py --model models/attention_output_8bit_baseline --shape 16384 4736 832
 ```
 
+It makes the setting's row as the training does, with every knob but the sizes and every field hidden, and fills the
+knobs in one at a time: each pass writes the hidden knob whose likeliest value the model is surest of. It prints the
+setting, then the knobs in the order it filled them in, each with the chance the model gave its value. No model has
+been trained this way yet, so the numbers below only show the form:
+
 ```text
-qkv at m 16384 n 4736 k 832: 89600 settings scored, model of step 500
-  1.  36.6% of peak,  599.5 TFLOP/s | block_rows_per_group 16 blocks 2048 row_groups 2 columns 128 stages 4 cluster 1 producer_registers 24 in_flight 0 promotion_steps 0
-  2.  36.5% of peak,  598.8 TFLOP/s | block_rows_per_group 16 blocks 1024 row_groups 2 columns 128 stages 4 cluster 1 producer_registers 24 in_flight 0 promotion_steps 0
+attention_output_8bit_baseline at m 16384 n 4736 k 832, model of step 1072:
+  m 16384 | n 4736 | k 832 | block_rows_per_group 16 | blocks 256 | row_groups 2 | columns 128 | stages 4 | ...
+filled in, in this order:
+  1. row_groups 2, chance 99.0%
+  2. columns 128, chance 88.4%
   ...
 ```
 
-It scores all 89,600 settings of a `qkv` shape in about 10 seconds on a CPU. From Python:
+From Python:
 
 ```python
 import sys; sys.path.insert(0, "python")
 from cost_model import CostModel
 
-cost_model = CostModel.load("models/qkv_8bit_baseline")                  # device="cuda" to run it on a GPU
-best = cost_model.find_best_settings(m=16384, n=4736, k=832, top=3)
-for setting, percent in best:
-    print(f"{percent:.1f}% of peak", setting)
-
-setting = {"m": 16384, "n": 4736, "k": 832, "block_rows_per_group": 16, "blocks": 2048, "row_groups": 2,
-           "columns": 128, "stages": 4, "cluster": 1, "producer_registers": 24, "in_flight": 0, "promotion_steps": 0}
-print(cost_model.predict_peak_percents([setting]))          # its share of the FP8 peak, in percent
-print(cost_model.predict_tflops([setting]))                 # its TFLOP/s, at the peak it was trained against
+cost_model = CostModel.load("models/attention_output_8bit_baseline")   # device="cuda" to run it on a GPU
+setting, choices = cost_model.fill_setting(m=16384, n=4736, k=832)
+print(setting)                                       # {"m": 16384, "n": 4736, "k": 832, "block_rows_per_group": 16, ...}
+for knob_name, knob_value, chance in choices:        # in the order the model filled them in
+    print(knob_name, knob_value, f"{100 * chance:.1f}%")
 ```
 
 | Method | Gives |
 | --- | --- |
 | `CostModel.load(folder, device="cpu")` | The trained model from a saved folder, its weights in float32: an `nn.Module`. |
-| `predict_scores(settings)` | Each setting's predicted score, ln(TFLOP/s / peak). |
-| `predict_peak_percents(settings)` | Each setting's predicted share of the FP8 peak, in percent. |
-| `predict_tflops(settings)` | Each setting's predicted TFLOP/s. |
-| `list_settings_at_shape(m, n, k)` | Every combination of the other knobs' values at that shape. |
-| `find_best_settings(m, n, k, top)` | The `top` settings predicted fastest at that shape, with their percent of peak. |
-| `tokenize(settings)`, `cost_model(token_ids, token_values)` | The model's own steps, for batches of tokens. |
+| `fill_setting(m, n, k)` | The setting the model writes for the shape, a dict of every knob's value, and its choices in order, each (knob, value, chance). |
+| `tokenize(setting, hidden_knob_names)` | A setting's row as token ids and token values, the hidden knobs and every field as their hidden tokens. |
+| `cost_model(token_ids, token_values)` | Each token's logits for every knob value. |
 
-A setting is a dict with a value for every knob in `config.json`'s `knob_names`. The file runs the products in
-float32 where the GPU runs them in 8 bits, so its scores differ from the training's by about the rounding, which is
-small next to the model's own error. The model has not seen which compiled settings failed to build, so check a
-pick is in `build/<kernel>/objects.txt` before using it.
+The file runs the products in float32 where the GPU runs them in 8 bits, so its chances differ from the training's by
+about the rounding, which can now and then change a close choice. The setting is not timed: the model can still write
+a setting whose copy did not build, so check its compiled knobs' copy is in `build/<kernel>/objects.txt` before using
+it.
 
 ## Reading the log
 
@@ -887,7 +885,7 @@ ATFormer/
 │   └── train_cost_model.cu        pretrains the cost model on settings it times and profiles through the workers,
 │                                  trains it with GRPO, validates and saves it
 ├── python/
-│   ├── cost_model.py              loads a saved model and picks settings, in plain PyTorch
+│   ├── cost_model.py              loads a saved model and writes the setting for a shape, in plain PyTorch
 │   └── requirements.txt
 ├── tests/
 │   └── test_dictionary.cpp        checks dictionary.json against the configs and profile_config.json

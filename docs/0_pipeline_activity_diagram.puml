@@ -1,7 +1,6 @@
 @startuml 0_pipeline_activity_diagram
 ' 0_pipeline_activity_diagram.puml: the UML 2.5 activity of the whole tuner, from checking the dictionary to using the
 ' trained model: one action for each make target and for python/cost_model.py, with the files they pass on in notes.
-' python/cost_model.py still reads the model as it was before it wrote settings, so it cannot load one trained now.
 ' build_mode in tuner/config.h decides whether the data set must be written before the build. Each action's number is
 ' the number its own diagram's file starts with.
 '
@@ -57,11 +56,11 @@ note right
   models/~<kernel>/model.safetensors,
   config.json and dictionary.json
 end note
-:5 Rank the settings for a shape
+:5 Write the setting for a shape
 <font:monospaced>python python/cost_model.py</font>;
 note right
-  reads models/~<kernel>/ and configs/data_set_config.json
-  prints the settings the model predicts fastest
+  reads models/~<kernel>/
+  prints the setting the model writes, knob by knob
 end note
 stop
 @enduml

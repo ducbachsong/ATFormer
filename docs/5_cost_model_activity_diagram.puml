@@ -1,34 +1,36 @@
 @startuml 5_cost_model_activity_diagram
 ' 5_cost_model_activity_diagram.puml: the UML 2.5 activity of python/cost_model.py run from the command line: it loads a
-' trained model and prints the settings it predicts fastest for one shape, timing none of them. Each action names the
-' function that does it, and the notes name the files.
+' trained model and writes the setting it takes to run fastest for one shape, one knob at a time, timing nothing. Each
+' action names the function that does it, and the notes name the files.
 '
 ' Render it with: plantuml -tsvg docs/5_cost_model_activity_diagram.puml
 
-title 5 python/cost_model.py: the fastest settings for a shape
+title 5 python/cost_model.py: the setting the model writes for a shape
 
 start
 :Read the arguments
-<font:monospaced>~--model, ~--shape M N K, ~--top</font>;
+<font:monospaced>~--model, ~--shape M N K</font>;
 :Load the model
 <font:monospaced>CostModel.load</font>;
 note right
   reads models/~<kernel>/config.json, dictionary.json
   and model.safetensors, into PyTorch's own layers
 end note
-:Count the settings at the shape
-<font:monospaced>list_settings_at_shape</font>;
-note right
-  every combination of the other knobs' values
-  in configs/data_set_config.json
-end note
-:Find the settings the model predicts fastest
-<font:monospaced>find_best_settings</font>;
-note right
-  predicts each setting's share of the FP8 peak
-  (predict_peak_percents: 100 x exp(score)),
-  then keeps the top ones, fastest first
-end note
-:Print them with their predicted TFLOP/s;
+:Hide every knob but the sizes
+<font:monospaced>fill_setting</font>;
+repeat
+  :Make the setting's row: the kernel, the knobs, a hidden knob
+  as its hidden token, and every field as its hidden token
+  <font:monospaced>tokenize</font>;
+  :Run the model over the row
+  <font:monospaced>forward</font>;
+  :Write the hidden knob the model is surest of, its likeliest value;
+  note right
+    the softmax over each hidden knob's own values;
+    the surest knob is the one whose likeliest value
+    has the highest chance
+  end note
+repeat while (a knob still hidden?) is ([yes]) not ([no])
+:Print the setting, and the knobs in the order they were filled in, with their chances;
 stop
 @enduml
