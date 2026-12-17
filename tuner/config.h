@@ -306,7 +306,7 @@ constexpr const char* throttle_none_text = "none";
 //===----------------------------------------------------------------------===//
 
 // Training steps between two lines of the training log.
-constexpr int print_loss_every = 10;
+constexpr int print_loss_every = 1;
 // Training steps between two saves of the model's parameters; the model is saved once more when the training ends.
 constexpr int save_model_every = 500;
 // Where the model is saved: a folder for each kernel inside, as Hugging Face keeps a model, with the parameters in one

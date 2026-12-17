@@ -757,7 +757,7 @@ pretrain 772 steps x 256 settings = 197632 settings | 20 tokens a parameter | ea
 grpo     300 steps x 256 settings = 76800 settings | groups of 4: a data set setting with a random share of its knobs and every field hidden, filled in by sampling | reward TFLOP/s / FP8 peak
 lr       pretraining peak 1.00e-03, 200 warmup steps | grpo peak 1.00e-04, 20 warmup steps | each then a cosine down to 0.00e+00
 adamw    beta1 0.900 | beta2 0.950 | eps 1e-08 | weight decay 0.010 | gradient norm clipped at 1.00
-timing   training 0 warmup + 1 timed runs a setting | a failed setting trained at 0 TFLOP/s, rewarded 0 | a step printed every 10 steps
+timing   training 0 warmup + 1 timed runs a setting | a failed setting trained at 0 TFLOP/s, rewarded 0 | a step printed every 1 steps
 profile  every pretraining setting that ran, once more under Nsight Compute | 0 warmup + 1 timed run | its longest kernel measured
 val      10 shapes never trained on, every 100 steps | every knob but the sizes filled in, the likeliest value each time | 3 warmup + 10 timed runs
 gpu      114 SMs | L2 50 MB | SM clock free, top 1755 MHz | FP8 peak 1639.0 TFLOP/s at the top clock | memory 2039 GB/s
@@ -775,11 +775,11 @@ saved    models/qkv_8bit_baseline after step 500
 
 | Line | Printed | Field | Meaning |
 | --- | --- | --- | --- |
-| `step` | every 10 pretraining steps | `loss` | The batch's mean cross entropy at its hidden knobs, before the step. |
+| `step` | every pretraining step | `loss` | The batch's mean cross entropy at its hidden knobs, before the step. |
 | | | `norm` | The norm of all the gradients together, before clipping. Above 1.0 it was clipped. |
 | | | `lr` | The learning rate the step used. |
 | | | `ms`, `settings/s` | How long the model's own step took, and the settings a second that makes. Timing the batch's settings, most of each step, is not counted. |
-| `grpo` | every 10 GRPO steps, numbered on from the pretraining's | `loss` | The advantage-weighted cross entropy of the step's choices; it moves around 0 and says little. |
+| `grpo` | every GRPO step, numbered on from the pretraining's | `loss` | The advantage-weighted cross entropy of the step's choices; it moves around 0 and says little. |
 | | | `settings at` | The percent of the FP8 peak the step's 256 settings reach, their mean: it rises as the model learns to fill in faster values. |
 | | | `norm`, `lr`, `ms` | As in `step`. |
 | `val` | every 100 steps and at the end | `pick` | The percent of the FP8 peak the model's settings for the validation shapes reach, their mean (see [Validation](#validation)). |
@@ -827,7 +827,7 @@ The constants of `config.h` most often changed:
 | `validation_shape_count` | 10 | Shapes the validation measures the model at. |
 | `validation_every` | 100 | Steps, of either stage, between validations. |
 | `save_model_every` | 500 | Steps between saves. |
-| `print_loss_every` | 10 | Steps between `step` lines. |
+| `print_loss_every` | 1 | Steps between `step` and `grpo` lines. |
 | `train_seed`, `validation_seed`, `cost_model_seed` | 7, 5, 2 | What the rows hide and the values GRPO draws; the validation shapes; the model's first parameters. |
 
 Changing a knob's values in `data_set_config.json` needs a new data set, and a new build if the knob is compiled. A
