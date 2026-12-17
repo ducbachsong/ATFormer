@@ -1,14 +1,13 @@
 @startuml 4_1_time_kernel_setting_activity_diagram
 ' 4_1_time_kernel_setting_activity_diagram.puml: the UML 2.5 activity of timing one kernel setting, time_kernel_setting
-' in tools/train_cost_model.cu, which diagram 4's timing steps (time_train_batch, time_validation_settings) run for each
-' setting. The training program sends the setting to the timing worker, the kernel's timing program
+' in tools/train_cost_model.cu, which diagram 4's timing steps (time_train_batch, time_filled_kernel_settings) run for
+' each setting. The training program sends the setting to the timing worker, the kernel's timing program
 ' (tools/time_kernel_settings.cu) run as a process of its own, and reads how its run ended back: so the two are drawn as
 ' two partitions, one for each process. It follows one setting from its knobs' values to its result: ran, with its
-' TFLOP/s and the GPU's state; one of the ways a setting fails, which the training trains on at 0 TFLOP/s; or too slow,
-' which it skips. The profile worker, the same program run under Nsight Compute, runs the timing worker's part too, as
-' diagram 4 draws it. Running the kernel once is an activity of its own, drawn in the frame below, because the copy's first
-' run, the warmup runs and the timed runs all call it. Each action names the function that does it, and the notes name
-' the files.
+' TFLOP/s and the GPU's state; one of the ways a setting fails, which the pretraining trains on at 0 TFLOP/s and GRPO
+' rewards 0; or too slow, which the pretraining skips and GRPO rewards 0. Running the kernel once is an activity of its
+' own, drawn in the frame below, because the copy's first run, the warmup runs and the timed runs all call it. Each
+' action names the function that does it, and the notes name the files.
 '
 ' Render it with: plantuml -tsvg docs/4_1_time_kernel_setting_activity_diagram.puml
 
@@ -54,13 +53,6 @@ if (the copy's first setting in this worker?) then ([yes])
 else ([no])
 endif
 if (the untimed run, if there was one, ran?) then ([yes])
-  :Start the part Nsight Compute profiles, and run the marker kernel
-  <font:monospaced>run_profiled_part, mark_setting_kernel</font>;
-  note right
-    cudaProfilerStart. In the timing worker, with no profiler, it does
-    nothing; in the profile worker, the empty marker kernel tells this
-    setting's kernels from the last one's in ncu's CSV.
-  end note
   repeat
     :Run the kernel once: a warmup run, whose time is not kept,
     or a timed run, whose time is added
@@ -72,13 +64,6 @@ if (the untimed run, if there was one, ran?) then ([yes])
     else ([yes])
     endif
   repeat while (warmup or timed runs left?) is ([yes]) not ([no])
-  :End the part Nsight Compute profiles
-  <font:monospaced>run_profiled_part</font>;
-  note right
-    cudaProfilerStop. Its result is not checked:
-    after a crash it fails too, and the crash
-    is found next.
-  end note
 else ([no])
   :compile_failed or launch_failed; <<object>>
 endif

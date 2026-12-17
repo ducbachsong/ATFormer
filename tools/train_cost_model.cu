@@ -4,11 +4,10 @@
 // It trains the model in two stages, as a language model is first pretrained on text and then taught to answer.
 //
 // The pretraining teaches the model to fill in knobs. Each step times the data set's next rows, which data_set.h wrote
-// in a random order, until batch_settings of them are timed, profiles those that ran, then trains the model one step
-// on them. Each row draws two chances, each from 0 to 1: one hides each of its knobs but the sizes at random, the other
-// each of its fields, so the model learns to fill a knob in from whatever the row still shows. The loss is the cross
-// entropy of the model's choice at each hidden knob. Every setting is used for one step only; the steps' number follows
-// Chinchilla's rule.
+// in a random order, until batch_settings of them are timed, then trains the model one step on them. Each row draws two
+// chances, each from 0 to 1: one hides each of its knobs but the sizes at random, the other each of its fields, so the
+// model learns to fill a knob in from whatever the row still shows. The loss is the cross entropy of the model's choice
+// at each hidden knob. Every setting is used for one step only; the steps' number follows Chinchilla's rule.
 //
 // GRPO then teaches it to fill knobs in with fast values. Each step makes groups of grpo_group_settings settings: a
 // group starts from one data set setting picked at random, hides a random share of its knobs and all its fields, and
@@ -25,10 +24,6 @@
 // the CUDA context of the process that ran it, so only the worker is lost: the setting counts as a failure, and a new
 // worker starts. A setting whose copy was not built, or that fails to launch, is a failure too: the pretraining trains
 // on it, and GRPO rewards it 0. One that ran too slow is skipped by the pretraining, and rewarded 0 by GRPO.
-//
-// Once a pretraining batch is timed, a profile worker, the same timing program run under Nsight Compute
-// (kernel_profile.h), runs each setting that ran once more and measures how it used the GPU: its memory traffic, its
-// occupancy, its stalls. GRPO hides every field, so it profiles nothing.
 //
 // Every save_model_every steps, and once more when the training ends, it saves the model to models/<kernel>/, as
 // Hugging Face keeps a model: model.safetensors holds every parameter by name, in bfloat16 (the safetensors format: an
@@ -126,7 +121,6 @@
 #include "../third_party/json.hpp"
 #include "../tuner/config.h"
 #include "../tuner/cuda_error.h"
-#include "../tuner/kernel_profile.h"
 #include "../tuner/kernel_setting_row.h"
 #include "../tuner/machine_numbers.h"
 #include "../tuner/timing_worker.h"
@@ -144,7 +138,6 @@
 #include "../tuner/structures/run/KernelRunResult.h"
 #include "../tuner/structures/run/KernelSetting.h"
 #include "../tuner/structures/run/KernelSettingRow.h"
-#include "../tuner/structures/run/ProfileConfig.h"
 #include "../tuner/structures/run/TimingRequest.h"
 #include "../tuner/structures/run/TimingWorker.h"
 #include "../tuner/structures/build/Knob.h"
@@ -190,9 +183,6 @@ int pick_unlisted_size(const std::vector<int>& listed_sizes, std::mt19937& valid
 KernelRunResult time_kernel_setting(TimingWorker& timing_worker, std::set<std::vector<int>>& crashed_compiled_values, const std::vector<std::size_t>& compiled_knob_places, const KernelSetting& kernel_setting, int warmup_run_count, int timed_run_count);
 void print_crashed_setting(const KernelSetting& kernel_setting, const std::vector<int>& compiled_values);
 std::string join_values(const std::vector<int>& values, const char* separator);
-void profile_kernel_setting_rows(std::vector<KernelSettingRow>& kernel_setting_rows, const std::vector<std::string>& profile_command, const std::string& profile_log_path, const ProfileConfig& profile_config);
-std::size_t run_profile_session(std::vector<KernelSettingRow>& kernel_setting_rows, std::size_t first_row_index, const std::vector<std::string>& profile_command, const std::string& profile_log_path, const ProfileConfig& profile_config);
-void print_unprofiled_settings(std::size_t sent_count, std::size_t profiled_count, bool crashed);
 std::string make_model_folder();
 nlohmann::ordered_json make_model_config(const std::vector<std::string>& knob_names, std::size_t vocab_size, std::size_t token_count, double peak_fp8_tflops, const std::map<std::string, NumberStatistic>& number_statistics);
 std::vector<KernelSettingRow> time_train_batch(TimingWorker& timing_worker, std::set<std::vector<int>>& crashed_compiled_values, const std::vector<std::size_t>& compiled_knob_places, const std::vector<std::string>& knob_names, const KernelBuildConfig& kernel_build_config, const std::map<std::string, double>& machine_numbers, std::ifstream& settings_file);
@@ -284,11 +274,6 @@ int main() {
     TimingWorker timing_worker = start_timing_worker(timing_command, worker_reply_seconds);
     // The copies that crashed, by their compiled knobs' values: their later settings count as crashed without a run.
     std::set<std::vector<int>> crashed_compiled_values;
-    // The pretraining's settings that ran are profiled by a second worker, the same timing program run under Nsight
-    // Compute.
-    const ProfileConfig profile_config = ProfileConfig::read_profile_config();
-    const std::string profile_log_path = make_profile_log_path(built_kernel_name);
-    const std::vector<std::string> profile_command = make_profile_command(timing_program_path, profile_config, profile_log_path);
 
     // Every data set setting: each GRPO group starts from one. The validation hides every knob but the sizes, so the
     // first one's values only stand in for the knobs until the model fills them in.
@@ -305,7 +290,6 @@ int main() {
     // mean over this batch, in its spreads, for the whole training.
     std::ifstream settings_file = KernelSetting::open_settings_file(settings_path);
     std::vector<KernelSettingRow> train_kernel_setting_rows = time_train_batch(timing_worker, crashed_compiled_values, compiled_knob_places, knob_names, kernel_build_config, machine_numbers, settings_file);
-    profile_kernel_setting_rows(train_kernel_setting_rows, profile_command, profile_log_path, profile_config);
     const std::map<std::string, NumberStatistic> number_statistics = tokenizer.make_number_statistics(train_kernel_setting_rows);
 
     // The pretraining: each step trains on settings of its own, the data set's next rows, which data_set.h made random.
@@ -314,10 +298,9 @@ int main() {
     const nlohmann::ordered_json model_config_json = make_model_config(knob_names, vocab_size, token_count, peak_fp8_tflops, number_statistics);
     int trained_steps = 0;
     for (int step_number = 1; step_number <= train_steps; ++step_number) {
-      // The first step's batch was timed and profiled before the steps.
+      // The first step's batch was timed before the steps.
       if (step_number > 1) {
         train_kernel_setting_rows = time_train_batch(timing_worker, crashed_compiled_values, compiled_knob_places, knob_names, kernel_build_config, machine_numbers, settings_file);
-        profile_kernel_setting_rows(train_kernel_setting_rows, profile_command, profile_log_path, profile_config);
       }
       // A batch short of batch_settings means the data set ran out: every setting in it is timed.
       const bool is_batch_full = train_kernel_setting_rows.size() == batch_settings;
@@ -762,8 +745,7 @@ int compute_train_steps(std::size_t parameter_count, std::size_t token_count) {
 
 /// Prints what the run is about to do, before its first timing: the kernel and its data set, the model's size, a row's
 /// tokens and the category head, the two stages' steps, settings and learning rates, AdamW's settings, how each
-/// setting is timed and profiled and how a failed one counts, the validation, the GPU's numbers, and the random
-/// generators' starts.
+/// setting is timed and how a failed one counts, the validation, the GPU's numbers, and the random generators' starts.
 ///
 ///   settings_path         the data set's settings file
 ///   knob_count            how many knobs a setting has
@@ -792,7 +774,6 @@ void print_training_setup(const std::string& settings_path, std::size_t knob_cou
   std::printf("lr       pretraining peak %.2e, %d warmup steps | grpo peak %.2e, %d warmup steps | each then a cosine down to %.2e\n", adamw_learning_rate, warmup_steps, grpo_learning_rate, grpo_warmup_steps, min_learning_rate);
   std::printf("adamw    beta1 %.3f | beta2 %.3f | eps %.0e | weight decay %.3f | gradient norm clipped at %.2f\n", adamw_beta1, adamw_beta2, adamw_eps, adamw_weight_decay, max_gradient_norm);
   std::printf("timing   training %d warmup + %d timed runs a setting | a failed setting trained at 0 TFLOP/s, rewarded 0 | a step printed every %d steps\n", train_warmup_run_count, train_timed_run_count, print_loss_every);
-  std::printf("profile  every pretraining setting that ran, once more under Nsight Compute | %d warmup + %d timed run | its longest kernel measured\n", profile_warmup_run_count, profile_timed_run_count);
   std::printf("val      %zu shapes never trained on, every %d steps | every knob but the sizes filled in, the likeliest value each time | %d warmup + %d timed runs\n", validation_shape_count, validation_every, validation_warmup_run_count, validation_timed_run_count);
   std::printf("gpu      %.0f SMs | L2 %.0f MB | SM clock free, top %.0f MHz | FP8 peak %.1f TFLOP/s at the top clock | memory %.0f GB/s\n", sm_count, l2_megabytes, peak_sm_clock_mhz, peak_fp8_tflops, peak_bandwidth_gigabytes_per_second);
   std::printf("init     model seed %u | train seed %u | validation seed %u | init std %.3f | sizes as (log2 - %.1f) / %.1f | numbers as (log2(1 + x) - mean) / spread, over the first batch\n", cost_model_seed, train_seed, validation_seed, init_std, size_log2_mean, size_log2_spread);
@@ -929,95 +910,6 @@ std::string join_values(const std::vector<int>& values, const char* separator) {
   return joined_text;
 }
 
-/// Profiles every setting among the rows that ran, through the profile worker, and adds what it measured to their rows.
-/// A setting that crashes the profile worker leaves the settings of its session without a profile, and a new worker
-/// profiles the rest.
-///
-///   kernel_setting_rows   the batch's rows, as time_train_batch or time_validation_settings gives them; written
-///   profile_command       the profile worker's command, as make_profile_command gives it
-///   profile_log_path      where the profile worker writes its CSV, as make_profile_log_path gives it
-///   profile_config        the metrics measured
-void profile_kernel_setting_rows(std::vector<KernelSettingRow>& kernel_setting_rows, const std::vector<std::string>& profile_command, const std::string& profile_log_path, const ProfileConfig& profile_config) {
-  std::size_t next_row_index = 0;
-  while (next_row_index < kernel_setting_rows.size()) {
-    next_row_index = run_profile_session(kernel_setting_rows, next_row_index, profile_command, profile_log_path, profile_config);
-  }
-}
-
-/// Runs one profile worker over the rows from first_row_index on, until they end or a setting crashes the worker, then
-/// adds what it measured to the rows it profiled, and returns the index of the first row it did not reach. Nsight
-/// Compute writes its CSV as the worker ends, so the CSV is read only from a worker that ended on its own.
-///
-///   kernel_setting_rows   the batch's rows; written
-///   first_row_index       the first row this session profiles
-///   profile_command       the profile worker's command, as make_profile_command gives it
-///   profile_log_path      where the profile worker writes its CSV, as make_profile_log_path gives it
-///   profile_config        the metrics measured
-std::size_t run_profile_session(std::vector<KernelSettingRow>& kernel_setting_rows, std::size_t first_row_index, const std::vector<std::string>& profile_command, const std::string& profile_log_path, const ProfileConfig& profile_config) {
-  // An earlier session's CSV must not be read as this one's.
-  std::filesystem::remove(profile_log_path);
-  TimingWorker profile_worker = start_timing_worker(profile_command, profile_reply_seconds);
-  // Each request's row, in the order the requests were sent: Nsight Compute lists the settings in that order.
-  std::vector<std::size_t> sent_row_indices;
-  std::size_t row_index = first_row_index;
-  bool crashed = false;
-  while (row_index < kernel_setting_rows.size() && !crashed) {
-    const KernelSettingRow& kernel_setting_row = kernel_setting_rows[row_index];
-    const std::size_t sent_row_index = row_index;
-    ++row_index;
-    const std::string& status_text = kernel_setting_row.get_category_value(status_key);
-    const bool ran = status_text == ran_text;
-    if (!ran) continue;
-    const KernelSetting& kernel_setting = kernel_setting_row.get_kernel_setting();
-    TimingRequest timing_request;
-    timing_request.set_warmup_run_count(profile_warmup_run_count);
-    timing_request.set_timed_run_count(profile_timed_run_count);
-    timing_request.set_kernel_setting(kernel_setting);
-    const KernelRunResult profile_run_result = request_timing(profile_worker, timing_request);
-    const RunStatus status = profile_run_result.get_status();
-    crashed = status == RunStatus::crashed;
-    sent_row_indices.push_back(sent_row_index);
-  }
-  const std::size_t sent_count = sent_row_indices.size();
-  // A worker that crashed is already ended, and its CSV may stop in the middle.
-  if (crashed) {
-    print_unprofiled_settings(sent_count, 0, crashed);
-    return row_index;
-  }
-  stop_timing_worker(profile_worker);
-
-  const std::vector<std::map<std::string, double>> setting_metric_values = read_setting_metric_values(profile_log_path, profile_config);
-  const std::size_t profiled_count = setting_metric_values.size();
-  // Each request runs one marker kernel, so the CSV has as many settings as requests; any other count means the
-  // settings cannot be told apart.
-  const bool is_count_right = profiled_count == sent_count;
-  if (!is_count_right) {
-    print_unprofiled_settings(sent_count, profiled_count, crashed);
-    return row_index;
-  }
-  for (std::size_t sent_index = 0; sent_index < sent_count; ++sent_index) {
-    const std::size_t profiled_row_index = sent_row_indices[sent_index];
-    const std::map<std::string, double>& metric_values = setting_metric_values[sent_index];
-    KernelSettingRow& kernel_setting_row = kernel_setting_rows[profiled_row_index];
-    add_profile_fields(kernel_setting_row, metric_values, profile_config);
-  }
-  return row_index;
-}
-
-/// Prints a line for a profile session whose settings keep no profile: one of them crashed the profile worker, or
-/// Nsight Compute's CSV holds another number of settings than were sent.
-///
-///   sent_count       the settings sent to the profile worker
-///   profiled_count   the settings Nsight Compute's CSV holds
-///   crashed          whether a setting crashed the profile worker
-void print_unprofiled_settings(std::size_t sent_count, std::size_t profiled_count, bool crashed) {
-  if (crashed) {
-    std::printf("profile  a setting crashed the profile worker | the %zu settings of its session keep no profile; a new worker profiles the rest\n", sent_count);
-    return;
-  }
-  std::printf("profile  %zu settings sent, %zu in Nsight Compute's CSV | the session's settings keep no profile\n", sent_count, profiled_count);
-}
-
 /// Returns the folder the model is saved to: default_model_folder, then the kernel's name.
 std::string make_model_folder() {
   const std::string models_folder = default_model_folder;
@@ -1100,7 +992,7 @@ std::vector<KernelSettingRow> time_train_batch(TimingWorker& timing_worker, std:
 ///
 ///   tokenizer             dictionary.json's tokenizer
 ///   knob_names            the knobs' names, in the order the settings give their values
-///   kernel_setting_rows   the batch's rows, timed and profiled
+///   kernel_setting_rows   the batch's rows, timed
 ///   number_statistics     each number's mean and spread, as the tokenizer's make_number_statistics gives them
 ///   train_generator       draws the chances and the knobs and fields they hide; it moves on
 TrainBatch make_train_batch(const Tokenizer& tokenizer, const std::vector<std::string>& knob_names, const std::vector<KernelSettingRow>& kernel_setting_rows, const std::map<std::string, NumberStatistic>& number_statistics, std::mt19937& train_generator) {

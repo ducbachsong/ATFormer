@@ -1,9 +1,9 @@
 // timing_worker.h: how the training program and its workers work together. The training program starts the kernel's
-// timing program, build/<kernel>/<kernel>, as a process of its own, on its own or under Nsight Compute, and the two
-// talk through two pipes, one line at a time: the training program sends a request, the run counts and a setting's
-// values, and the worker answers with how the setting's run ended, its milliseconds and its TFLOP/s, and the GPU's
-// state after it. A setting that crashes the GPU breaks the CUDA context of the process that ran it, so only the worker
-// is lost: the training program sees it stop answering, counts the setting as crashed and starts a new worker.
+// timing program, build/<kernel>/<kernel>, as a process of its own, and the two talk through two pipes, one line at a
+// time: the training program sends a request, the run counts and a setting's values, and the worker answers with how
+// the setting's run ended, its milliseconds and its TFLOP/s, and the GPU's state after it. A setting that crashes the
+// GPU breaks the CUDA context of the process that ran it, so only the worker is lost: the training program sees it
+// stop answering, counts the setting as crashed and starts a new worker.
 //
 // The processes and pipes are POSIX's, as Linux has them, where the tuner runs.
 #ifndef TUNER_TIMING_WORKER_H
@@ -42,7 +42,7 @@ namespace tuner {
 
 // The system calls that start a worker, named in their errors.
 constexpr const char* pipe_call_name = "pipe2";
-constexpr const char* spawn_call_name = "posix_spawnp";
+constexpr const char* spawn_call_name = "posix_spawn";
 // How many bytes one read of the answer pipe takes at most.
 constexpr std::size_t reply_read_bytes = 4096;
 // The digits a number in an answer keeps, enough for a double's milliseconds to come back as they went.
@@ -76,8 +76,7 @@ inline std::string make_timing_program_path(const std::string& kernel_name, cons
 /// its standard input and a pipe to it as its standard output, and returns it once the timing program has made its
 /// inputs and said it is ready.
 ///
-///   command         the program and its arguments: the timing program, as make_timing_program_path gives it, or a
-///                   profiler with the timing program among its arguments
+///   command         the program and its arguments: the timing program, as make_timing_program_path gives it
 ///   reply_seconds   how long an answer to one setting may take before the worker is taken as stuck
 inline TimingWorker start_timing_worker(const std::vector<std::string>& command, int reply_seconds) {
   const std::string& program_path = command[0];
@@ -98,14 +97,7 @@ inline TimingWorker start_timing_worker(const std::vector<std::string>& command,
   posix_spawn_file_actions_init(&file_actions);
   posix_spawn_file_actions_adddup2(&file_actions, request_pipe[0], STDIN_FILENO);
   posix_spawn_file_actions_adddup2(&file_actions, reply_pipe[1], STDOUT_FILENO);
-  // The worker starts a process group of its own, so a worker that runs the timing program as its child, as a profiler
-  // does, is stopped together with that child.
-  posix_spawnattr_t spawn_attributes;
-  posix_spawnattr_init(&spawn_attributes);
-  posix_spawnattr_setflags(&spawn_attributes, POSIX_SPAWN_SETPGROUP);
-  posix_spawnattr_setpgroup(&spawn_attributes, 0);
-  // Each argument as a writable string, the program first; the list ends with a null pointer. posix_spawnp finds the
-  // program on the PATH when its name has no folder, as a profiler's has.
+  // Each argument as a writable string, the program first; the list ends with a null pointer.
   std::vector<std::vector<char>> argument_chars;
   for (const std::string& argument : command) {
     std::vector<char> chars(argument.begin(), argument.end());
@@ -121,9 +113,8 @@ inline TimingWorker start_timing_worker(const std::vector<std::string>& command,
   char* program_text = arguments[0];
   char** argument_texts = arguments.data();
   pid_t process_id = 0;
-  const int spawn_result = posix_spawnp(&process_id, program_text, &file_actions, &spawn_attributes, argument_texts, environ);
+  const int spawn_result = posix_spawn(&process_id, program_text, &file_actions, nullptr, argument_texts, environ);
   posix_spawn_file_actions_destroy(&file_actions);
-  posix_spawnattr_destroy(&spawn_attributes);
   // The worker has its own copies of its two ends now.
   close(request_pipe[0]);
   close(reply_pipe[1]);
@@ -201,16 +192,14 @@ inline void stop_timing_worker(TimingWorker& timing_worker) {
   timing_worker.set_process_id(no_process_id);
 }
 
-/// Ends a worker at once, whatever it is doing, with every process of its group, waits for it to exit, and returns how
-/// it ended, as waitpid gives it. A worker that has already exited keeps the way it ended.
+/// Ends a worker at once, whatever it is doing, waits for it to exit, and returns how it ended, as waitpid gives it. A worker that has already exited keeps the way it ended.
 ///
 ///   timing_worker   the worker, as start_timing_worker starts it; it is gone after
 inline int kill_timing_worker(TimingWorker& timing_worker) {
   const int process_id = timing_worker.get_process_id();
   int wait_status = 0;
   if (process_id == no_process_id) return wait_status;
-  // A negative process id names the whole process group, which the worker started.
-  kill(-process_id, SIGKILL);
+  kill(process_id, SIGKILL);
   waitpid(process_id, &wait_status, 0);
   close_timing_worker_pipes(timing_worker);
   timing_worker.set_process_id(no_process_id);

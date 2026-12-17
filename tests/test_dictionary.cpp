@@ -3,15 +3,12 @@
 // a run. Every token must be one some row can hold: a kernel the configs list, or a value one of its knobs takes, so the
 // model has no row it never trains. Every knob read by its value, every category and every number needs its hidden
 // token, which a row that hides it holds, and the token ids run from 1 with no gap and none twice, so the model's table
-// has no row no token uses. Every number and occupancy limit
-// profile_config.json names must have its token too, so what Nsight Compute measures has a place in the row. It runs on
-// the CPU, from the repository's root, prints each problem, and fails if there is one.
-#include <algorithm>
+// has no row no token uses. It runs on the CPU, from the repository's root, prints each problem, and fails if there is
+// one.
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
-#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -22,7 +19,6 @@
 #include "../tuner/structures/build/KernelBuildConfig.h"
 #include "../tuner/structures/build/Knob.h"
 #include "../tuner/structures/cost_model/Tokenizer.h"
-#include "../tuner/structures/run/ProfileConfig.h"
 
 namespace tuner {
 
@@ -40,8 +36,6 @@ void add_categories_without_hidden_token(std::vector<std::string>& problems, con
 void add_numbers_without_hidden_token(std::vector<std::string>& problems, const Tokenizer& tokenizer, const char* side_key);
 std::vector<std::string> find_token_id_problems(const Tokenizer& tokenizer);
 void collect_token_ids(std::vector<int>& token_ids, const nlohmann::ordered_json& part_json);
-std::vector<std::string> find_profile_names_without_token(const ProfileConfig& profile_config, const Tokenizer& tokenizer);
-bool has_number_token(const Tokenizer& tokenizer, const std::string& number_name);
 void print_problems(const std::vector<std::string>& problems, const char* problem_kind);
 void print_check_result(std::size_t problem_count, std::size_t kernel_count);
 
@@ -52,18 +46,15 @@ int main() {
   try {
     const std::vector<KernelBuildConfig> kernels_build_config = KernelBuildConfig::read_kernels_build_config();
     const Tokenizer tokenizer;
-    const ProfileConfig profile_config = ProfileConfig::read_profile_config();
     const std::vector<std::string> values_without_token = find_values_without_token(kernels_build_config, tokenizer);
     const std::vector<std::string> unused_tokens = find_unused_tokens(kernels_build_config, tokenizer);
     const std::vector<std::string> names_without_hidden_token = find_names_without_hidden_token(tokenizer);
     const std::vector<std::string> token_id_problems = find_token_id_problems(tokenizer);
-    const std::vector<std::string> profile_names_without_token = find_profile_names_without_token(profile_config, tokenizer);
     print_problems(values_without_token, "no token id");
     print_problems(unused_tokens, "unused token");
     print_problems(names_without_hidden_token, "no hidden token");
     print_problems(token_id_problems, "token id");
-    print_problems(profile_names_without_token, "profile name without a token");
-    const std::size_t problem_count = values_without_token.size() + unused_tokens.size() + names_without_hidden_token.size() + token_id_problems.size() + profile_names_without_token.size();
+    const std::size_t problem_count = values_without_token.size() + unused_tokens.size() + names_without_hidden_token.size() + token_id_problems.size();
     const std::size_t kernel_count = kernels_build_config.size();
     print_check_result(problem_count, kernel_count);
     if (problem_count > 0) return EXIT_FAILURE;
@@ -331,44 +322,6 @@ void collect_token_ids(std::vector<int>& token_ids, const nlohmann::ordered_json
   }
 }
 
-/// Returns every number and occupancy limit profile_config.json names that dictionary.json has no token for: a number
-/// must be one of its numbers, input or hidden, and a limit one of occupancy_limit's values.
-///
-///   profile_config   profile_config.json
-///   tokenizer        the tokenizer, holding dictionary.json
-std::vector<std::string> find_profile_names_without_token(const ProfileConfig& profile_config, const Tokenizer& tokenizer) {
-  std::vector<std::string> problems;
-  const std::map<std::string, std::vector<std::string>>& number_metrics = profile_config.get_number_metrics();
-  for (const auto& number_entry : number_metrics) {
-    const std::string& number_name = number_entry.first;
-    const bool is_found = has_number_token(tokenizer, number_name);
-    if (!is_found) problems.push_back(number_name);
-  }
-  const std::map<std::string, std::string>& occupancy_limit_metrics = profile_config.get_occupancy_limit_metrics();
-  for (const auto& occupancy_limit_entry : occupancy_limit_metrics) {
-    const std::string& resource_name = occupancy_limit_entry.first;
-    try {
-      tokenizer.find_category_token_id(dictionary_input_key, occupancy_limit_key, resource_name);
-    } catch (const nlohmann::ordered_json::out_of_range&) {
-      const std::string limit_text = make_knob_value_text(occupancy_limit_key, resource_name);
-      problems.push_back(limit_text);
-    }
-  }
-  return problems;
-}
-
-/// Returns whether dictionary.json has a token for this number, on either side.
-///
-///   tokenizer     the tokenizer, holding dictionary.json
-///   number_name   the number's name
-bool has_number_token(const Tokenizer& tokenizer, const std::string& number_name) {
-  const std::vector<std::string> input_number_names = tokenizer.list_number_names(dictionary_input_key);
-  const std::vector<std::string> hidden_number_names = tokenizer.list_number_names(dictionary_hidden_key);
-  const auto input_place = std::find(input_number_names.begin(), input_number_names.end(), number_name);
-  const auto hidden_place = std::find(hidden_number_names.begin(), hidden_number_names.end(), number_name);
-  return input_place != input_number_names.end() || hidden_place != hidden_number_names.end();
-}
-
 /// Prints each problem of one kind on a line of its own.
 ///
 ///   problems       the problems, each as one line of text
@@ -386,7 +339,7 @@ void print_problems(const std::vector<std::string>& problems, const char* proble
 ///   kernel_count    how many kernels were checked
 void print_check_result(std::size_t problem_count, std::size_t kernel_count) {
   if (problem_count == 0) {
-    std::printf("ok: dictionary.json fits the %zu kernels' knobs and profile_config.json, every token is used and the ids have no gap\n", kernel_count);
+    std::printf("ok: dictionary.json fits the %zu kernels' knobs, every token is used and the ids have no gap\n", kernel_count);
     return;
   }
   std::printf("failed: %zu problems in dictionary.json\n", problem_count);

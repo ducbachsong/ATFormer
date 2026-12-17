@@ -20,11 +20,9 @@ namespace tuner {
 constexpr const char* default_kernels_build_config_path = "configs/kernels_build_config.json";
 // Each knob's values, which the builder builds and the data set is made from.
 constexpr const char* default_data_set_config_path = "configs/data_set_config.json";
-// The token id of each kernel, each knob's value, each category's value and each number, each marked as an input the
-// model reads or a hidden field it predicts.
+// The token id of each kernel, each knob's value, each category's value and each number, and the hidden token of each
+// knob but the sizes, each category and each number.
 constexpr const char* default_dictionary_path = "configs/dictionary.json";
-// The Nsight Compute metric each profiled number is read from.
-constexpr const char* default_profile_config_path = "configs/profile_config.json";
 // Where each kernel's settings files go: its data set and its tokens.
 constexpr const char* default_data_set_folder = "data";
 // Where the build writes each kernel's object files, logs and program, one folder for each kernel inside.
@@ -220,9 +218,6 @@ constexpr int validation_timed_run_count = 10;
 // on one or two blocks, run hundreds of times slower than the rest; timing each of them every run would take most of
 // the training's time, and they are never the fastest.
 constexpr double max_run_milliseconds = 20.0;
-// How each setting that ran is profiled: one run, under Nsight Compute, after it is timed.
-constexpr int profile_warmup_run_count = 0;
-constexpr int profile_timed_run_count = 1;
 
 //===----------------------------------------------------------------------===//
 // The timing worker
@@ -239,9 +234,6 @@ constexpr const char* worker_ready_text = "ready";
 // The exit code a worker ends with on an error of the tuner's own, such as a knob no kernel has. A crash ends it any
 // other way, so the training program stops on this one rather than count the setting as crashed.
 constexpr int worker_error_exit_code = 2;
-// How long the training program waits for the profile worker's answer to one setting: Nsight Compute runs the kernel
-// once for each pass its metrics need, so a setting takes far longer than its timing does.
-constexpr int profile_reply_seconds = 120;
 // The words a worker's answer starts with, for how the setting's run ended: dictionary.json's status names, and
 // too_slow, which skips the setting, so it is no token.
 constexpr const char* ran_text = "ran";
@@ -251,39 +243,6 @@ constexpr const char* too_slow_text = "too_slow";
 constexpr const char* crashed_text = "crashed";
 // The word a worker's answer gives for a number it does not have, such as the GPU's state after a run that failed.
 constexpr const char* missing_number_text = "none";
-
-//===----------------------------------------------------------------------===//
-// The profile worker
-//===----------------------------------------------------------------------===//
-
-// The profile worker is Nsight Compute's command line, ncu, running the timing program: it profiles each kernel the
-// timing program runs between cudaProfilerStart and cudaProfilerStop, with the clocks left free as in the timing, and
-// writes each kernel's metrics as one line of CSV, in base units, into the kernel's folder.
-constexpr const char* ncu_path = "ncu";
-constexpr const char* ncu_metrics_flag = "--metrics";
-constexpr const char* ncu_csv_flag = "--csv";
-constexpr const char* ncu_page_flag = "--page";
-constexpr const char* ncu_raw_page_text = "raw";
-constexpr const char* ncu_units_flag = "--print-units";
-constexpr const char* ncu_base_units_text = "base";
-constexpr const char* ncu_profile_from_start_flag = "--profile-from-start";
-constexpr const char* ncu_off_text = "off";
-constexpr const char* ncu_clock_control_flag = "--clock-control";
-constexpr const char* ncu_clock_control_none_text = "none";
-constexpr const char* ncu_log_file_flag = "--log-file";
-constexpr const char* profile_log_file_name = "profile.csv";
-// The CSV's columns that say which kernel a line is.
-constexpr const char* profile_id_column_text = "ID";
-constexpr const char* profile_kernel_name_column_text = "Kernel Name";
-// The empty kernel the timing program runs before each profiled setting, so the CSV's lines can be told apart by
-// setting: every kernel after one marker and before the next is the setting's.
-constexpr const char* setting_marker_kernel_name = "mark_setting_kernel";
-// profile_config.json's keys: the numbers read from a metric, or from several added up; the metric of each resource's
-// limit on the blocks an SM runs at once, by its occupancy_limit name; and the metric of a kernel's time, which picks
-// the setting's longest kernel as the one its numbers come from.
-constexpr const char* profile_numbers_key = "numbers";
-constexpr const char* profile_occupancy_limits_key = "occupancy_limits";
-constexpr const char* profile_duration_key = "duration";
 
 //===----------------------------------------------------------------------===//
 // The GPU's state
@@ -419,11 +378,10 @@ constexpr const char* number_value_key = "value";
 // dictionary.json's categories the tuner fills itself, and roofline_bound's two values.
 constexpr const char* status_key = "status";
 constexpr const char* throttle_reason_key = "throttle_reason";
-constexpr const char* occupancy_limit_key = "occupancy_limit";
 constexpr const char* roofline_bound_key = "roofline_bound";
 constexpr const char* compute_bound_text = "compute";
 constexpr const char* memory_bound_text = "memory";
-// dictionary.json's numbers the tuner works out or reads itself; profile_config.json names the rest.
+// dictionary.json's numbers, which the tuner works out or reads itself.
 constexpr const char* milliseconds_key = "milliseconds";
 constexpr const char* tflops_key = "tflops";
 constexpr const char* sm_clock_mhz_key = "sm_clock_mhz";
@@ -436,15 +394,9 @@ constexpr const char* spill_store_bytes_key = "spill_store_bytes";
 constexpr const char* spill_load_bytes_key = "spill_load_bytes";
 constexpr const char* local_memory_bytes_per_thread_key = "local_memory_bytes_per_thread";
 constexpr const char* static_shared_bytes_per_block_key = "static_shared_bytes_per_block";
-constexpr const char* blocks_per_sm_key = "blocks_per_sm";
-constexpr const char* blocks_at_once_key = "blocks_at_once";
-constexpr const char* waves_key = "waves";
-constexpr const char* last_wave_full_percent_key = "last_wave_full_percent";
-constexpr const char* dynamic_shared_bytes_per_block_key = "dynamic_shared_bytes_per_block";
 constexpr const char* flops_key = "flops";
 constexpr const char* minimum_bytes_key = "minimum_bytes";
 constexpr const char* arithmetic_intensity_key = "arithmetic_intensity";
-constexpr const char* shared_bytes_per_block_key = "shared_bytes_per_block";
 constexpr const char* sm_count_key = "sm_count";
 constexpr const char* l2_megabytes_key = "l2_megabytes";
 constexpr const char* peak_sm_clock_mhz_key = "peak_sm_clock_mhz";

@@ -1,5 +1,5 @@
-// TimingWorker.h: a worker as the training program sees it: the process that times or profiles settings, and the
-// pipes the two talk through.
+// TimingWorker.h: a worker as the training program sees it: the process that times settings, and the pipes the two
+// talk through.
 #ifndef TUNER_STRUCTURES_RUN_TIMING_WORKER_H
 #define TUNER_STRUCTURES_RUN_TIMING_WORKER_H
 
@@ -13,12 +13,12 @@ constexpr int no_process_id = -1;
 constexpr int no_descriptor = -1;
 
 /// A worker as the training program sees it: the command it runs, its process, and the pipes the two talk through, one
-/// line at a time. The timing worker runs the timing program itself; the profile worker runs it under Nsight Compute.
+/// line at a time.
 class TimingWorker {
  private:
   std::vector<std::string> command_;  // The program and its arguments, so a new worker can be started in its place.
   int reply_seconds_ = 0;  // How long an answer to one setting may take before the worker is taken as stuck.
-  int process_id_ = no_process_id;  // The worker's process, the first of its own process group.
+  int process_id_ = no_process_id;  // The worker's process.
   int request_descriptor_ = no_descriptor;  // The pipe the training program writes requests into: the worker's input.
   int reply_descriptor_ = no_descriptor;  // The pipe the training program reads answers from: the worker's output.
   std::string reply_buffer_;  // What was read from the answer pipe past the last whole line, kept for the next read.

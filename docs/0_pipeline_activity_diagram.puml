@@ -13,8 +13,7 @@ start
 <font:monospaced>make test</font>;
 note right
   reads configs/kernels_build_config.json,
-  configs/data_set_config.json, configs/dictionary.json
-  and configs/profile_config.json
+  configs/data_set_config.json and configs/dictionary.json
 end note
 if (a problem?) then ([yes])
   :Print the problems;
@@ -46,14 +45,13 @@ else ([data_set])
     writes build/~<kernel>/
   end note
 endif
-:4 Pretrain the cost model on timed and profiled settings,
+:4 Pretrain the cost model on timed settings,
 then train it with GRPO on settings it fills in itself
 <font:monospaced>make train</font>;
 note right
-  reads data/~<kernel>.csv, the copies' logs and
-  configs/profile_config.json, on the H100
-  writes build/~<kernel>/profile.csv, and
-  models/~<kernel>/model.safetensors,
+  reads data/~<kernel>.csv and the copies' logs,
+  on the H100
+  writes models/~<kernel>/model.safetensors,
   config.json and dictionary.json
 end note
 :5 Write the setting for a shape

@@ -95,13 +95,9 @@ when they are next rewritten.
   `train_cost_model.cu` is built on its own, with no kernel's flags.
 - The timing worker answers each setting with how its run ended and the GPU's state right after it, read through NVML
   (`gpu_state.h`): its clocks, power, power cap, temperature and the worst reason it holds its clocks back.
-- Once a pretraining batch is timed, every setting in it that ran is profiled: a second worker, the same timing program
-  run under Nsight Compute (`ncu`, `kernel_profile.h`), runs it once more, and what ncu measured for its longest kernel
-  goes into its row. ncu profiles only between `cudaProfilerStart` and `cudaProfilerStop`, and the timing program runs
-  an empty marker kernel (`mark_setting_kernel`) before each setting's runs there, so ncu's CSV tells the settings
-  apart. Which metric each of `dictionary.json`'s numbers is read from lives in a third file,
-  `configs/profile_config.json`, and `make test` checks that each name in it has its token. A setting that crashes the
-  profile worker leaves the settings of its session without a profile.
+- No setting is profiled, and nothing in the tuner runs Nsight Compute: on an H100 it took about 0.73 s a setting,
+  98% of a pretraining step, against 0.01 s to time it. A row holds only what the build, the run, the shape and the
+  GPU give.
 - Each copy's log holds ptxas's report (`-Xptxas -v`), and `compile_log.h` reads the copy's registers, spills, stack
   and static shared memory from it, for the function `main_kernel` names: the report also lists the small kernels the
   shared headers hold, and a guess, such as the function with the most registers, can pick one of those.
@@ -139,9 +135,9 @@ when they are next rewritten.
   counts, with its knobs' values, though it is not tuned yet: its rows hold them once it is.
 - No token is shown or hidden for good. The kernel and m, n and k are always shown; any other knob, and any field, can
   be hidden. The pretraining draws two chances for each row, each from 0 to 1: one hides each of its other knobs, the
-  other each of its fields, so the model learns to fill a knob in from whatever the row still shows, and cannot copy a
-  knob from a field that gives it away (`launched_blocks` is the `blocks` knob). GRPO and the validation hide every
-  field, since their settings have not run. Only a hidden knob has a loss; the model never fills in a field.
+  other each of its fields, so the model learns to fill a knob in from whatever the row still shows. GRPO and the
+  validation hide every field, since their settings have not run. Only a hidden knob has a loss; the model never fills
+  in a field.
 - `docs/dictionary_tokens.md` explains every token of `dictionary.json`: what it means, where its value comes from,
   and when it is hidden. A change to a token, or to how its value is made, changes it in the same commit.
 - A row is the kernel's token, the knobs' tokens, then one token for each field `dictionary.json` names: the categories

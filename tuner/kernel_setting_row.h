@@ -1,11 +1,9 @@
-// kernel_setting_row.h: gathers everything known about one setting into its row, by dictionary.json's names. Once the
+// kernel_setting_row.h: gathers everything known about one setting into its row, by dictionary.json's names, once the
 // setting is timed: how its run ended and the GPU's state after it, what ptxas reported for its copy, the numbers
-// worked out from its shape and the GPU, and the GPU's own numbers. Once it is profiled: what Nsight Compute measured
-// for its longest kernel, and what follows from that, such as how many of its blocks an SM runs at once.
+// worked out from its shape and the GPU, and the GPU's own numbers.
 #ifndef TUNER_KERNEL_SETTING_ROW_H
 #define TUNER_KERNEL_SETTING_ROW_H
 
-#include <cmath>
 #include <cstddef>
 #include <map>
 #include <optional>
@@ -23,13 +21,11 @@
 #include "structures/run/KernelRunResult.h"
 #include "structures/run/KernelSetting.h"
 #include "structures/run/KernelSettingRow.h"
-#include "structures/run/ProfileConfig.h"
 
 namespace tuner {
 
 // A matrix product of m x n x k does one multiply and one add for each of its m x n x k steps.
 constexpr double operations_per_multiply_add = 2.0;
-constexpr double whole_percent = 100.0;
 
 KernelSettingRow make_kernel_setting_row(const KernelSetting& kernel_setting, const KernelRunResult& kernel_run_result, const KernelBuildConfig& kernel_build_config, const std::vector<std::string>& knob_names, const std::vector<std::size_t>& compiled_knob_places, const std::map<std::string, double>& machine_numbers, const std::string& build_folder = default_build_folder);
 void add_run_fields(KernelSettingRow& kernel_setting_row, const KernelRunResult& kernel_run_result);
@@ -37,14 +33,9 @@ void add_gpu_state_fields(KernelSettingRow& kernel_setting_row, const KernelRunR
 void add_compile_numbers(KernelSettingRow& kernel_setting_row, const std::string& log_path, const std::string& main_kernel_name);
 void add_derived_numbers(KernelSettingRow& kernel_setting_row, const KernelBuildConfig& kernel_build_config, const std::vector<int>& shape, const std::map<std::string, double>& machine_numbers);
 void add_machine_numbers(KernelSettingRow& kernel_setting_row, const std::map<std::string, double>& machine_numbers);
-void add_profile_fields(KernelSettingRow& kernel_setting_row, const std::map<std::string, double>& metric_values, const ProfileConfig& profile_config);
-void add_profile_numbers(KernelSettingRow& kernel_setting_row, const std::map<std::string, double>& metric_values, const ProfileConfig& profile_config);
-void add_occupancy_fields(KernelSettingRow& kernel_setting_row, const std::map<std::string, double>& metric_values, const ProfileConfig& profile_config);
-void add_last_wave_number(KernelSettingRow& kernel_setting_row);
-void add_shared_bytes_number(KernelSettingRow& kernel_setting_row);
 
 /// Returns a timed setting's row: the setting, how its run ended, the GPU's state after it, its copy's compile numbers,
-/// the numbers worked out from its shape, and the GPU's numbers. Its profile is added later, by add_profile_fields.
+/// the numbers worked out from its shape, and the GPU's numbers.
 ///
 ///   kernel_setting         the setting
 ///   kernel_run_result      how its run ended, as the timing worker answered
@@ -175,104 +166,6 @@ inline void add_machine_numbers(KernelSettingRow& kernel_setting_row, const std:
     const double number_value = machine_number_entry.second;
     kernel_setting_row.set_number_value(number_name, number_value);
   }
-}
-
-/// Adds what Nsight Compute measured for the setting's longest kernel, and what follows from it. A setting that was
-/// not profiled has no metrics, and gets none of these fields.
-///
-///   kernel_setting_row   the setting's row, made by make_kernel_setting_row; written
-///   metric_values        its longest kernel's metrics by name, as read_setting_metric_values gives them
-///   profile_config       which metric each number is read from
-inline void add_profile_fields(KernelSettingRow& kernel_setting_row, const std::map<std::string, double>& metric_values, const ProfileConfig& profile_config) {
-  if (metric_values.empty()) return;
-  add_profile_numbers(kernel_setting_row, metric_values, profile_config);
-  add_occupancy_fields(kernel_setting_row, metric_values, profile_config);
-  add_last_wave_number(kernel_setting_row);
-  add_shared_bytes_number(kernel_setting_row);
-}
-
-/// Adds each number profile_config.json names, its metrics added up. A number with a metric Nsight Compute did not
-/// give is left out.
-///
-///   kernel_setting_row   the setting's row; written
-///   metric_values        its longest kernel's metrics by name
-///   profile_config       which metrics each number is read from
-inline void add_profile_numbers(KernelSettingRow& kernel_setting_row, const std::map<std::string, double>& metric_values, const ProfileConfig& profile_config) {
-  const std::map<std::string, std::vector<std::string>>& number_metrics = profile_config.get_number_metrics();
-  for (const auto& number_entry : number_metrics) {
-    const std::string& number_name = number_entry.first;
-    const std::vector<std::string>& metric_names = number_entry.second;
-    double number_value = 0.0;
-    bool has_every_metric = true;
-    for (const std::string& metric_name : metric_names) {
-      const bool has_metric = metric_values.count(metric_name) > 0;
-      if (!has_metric) {
-        has_every_metric = false;
-        break;
-      }
-      number_value += metric_values.at(metric_name);
-    }
-    if (has_every_metric) kernel_setting_row.set_number_value(number_name, number_value);
-  }
-}
-
-/// Adds how many of the kernel's blocks an SM runs at once, the fewest any of its resources allows, which resource that
-/// is, and how many blocks the whole GPU runs at once. Of two resources that allow as few, the first by name is kept.
-///
-///   kernel_setting_row   the setting's row, with the GPU's SM count; written
-///   metric_values        its longest kernel's metrics by name
-///   profile_config       which metric each resource's limit is read from
-inline void add_occupancy_fields(KernelSettingRow& kernel_setting_row, const std::map<std::string, double>& metric_values, const ProfileConfig& profile_config) {
-  const std::map<std::string, std::string>& occupancy_limit_metrics = profile_config.get_occupancy_limit_metrics();
-  std::string limiting_resource;
-  double blocks_per_sm = 0.0;
-  for (const auto& occupancy_limit_entry : occupancy_limit_metrics) {
-    const std::string& resource_name = occupancy_limit_entry.first;
-    const std::string& metric_name = occupancy_limit_entry.second;
-    const bool has_metric = metric_values.count(metric_name) > 0;
-    if (!has_metric) continue;
-    const double resource_blocks = metric_values.at(metric_name);
-    const bool is_first = limiting_resource.empty();
-    const bool is_fewer = is_first || resource_blocks < blocks_per_sm;
-    if (!is_fewer) continue;
-    limiting_resource = resource_name;
-    blocks_per_sm = resource_blocks;
-  }
-  if (limiting_resource.empty()) return;
-  kernel_setting_row.set_number_value(blocks_per_sm_key, blocks_per_sm);
-  kernel_setting_row.set_category_value(occupancy_limit_key, limiting_resource);
-  const bool has_sm_count = kernel_setting_row.has_number_value(sm_count_key);
-  if (!has_sm_count) return;
-  const double sm_count = kernel_setting_row.get_number_value(sm_count_key);
-  kernel_setting_row.set_number_value(blocks_at_once_key, blocks_per_sm * sm_count);
-}
-
-/// Adds how full the last wave of blocks is, in percent: a launch of 2.25 waves leaves its last wave a quarter full, and
-/// the SMs idle for the rest of it. A whole number of waves fills the last one.
-///
-///   kernel_setting_row   the setting's row, with its waves; written
-inline void add_last_wave_number(KernelSettingRow& kernel_setting_row) {
-  const bool has_waves = kernel_setting_row.has_number_value(waves_key);
-  if (!has_waves) return;
-  const double waves = kernel_setting_row.get_number_value(waves_key);
-  const double whole_waves = std::floor(waves);
-  const double last_wave_share = waves - whole_waves;
-  const bool is_last_wave_full = last_wave_share == 0.0;
-  const double last_wave_full_percent = is_last_wave_full ? whole_percent : last_wave_share * whole_percent;
-  kernel_setting_row.set_number_value(last_wave_full_percent_key, last_wave_full_percent);
-}
-
-/// Adds the shared memory each block takes in all: what the code declares, from ptxas, and what the launch asks for,
-/// from Nsight Compute.
-///
-///   kernel_setting_row   the setting's row, with both parts when they are known; written
-inline void add_shared_bytes_number(KernelSettingRow& kernel_setting_row) {
-  const bool has_static_shared_bytes = kernel_setting_row.has_number_value(static_shared_bytes_per_block_key);
-  const bool has_dynamic_shared_bytes = kernel_setting_row.has_number_value(dynamic_shared_bytes_per_block_key);
-  if (!has_static_shared_bytes || !has_dynamic_shared_bytes) return;
-  const double static_shared_bytes = kernel_setting_row.get_number_value(static_shared_bytes_per_block_key);
-  const double dynamic_shared_bytes = kernel_setting_row.get_number_value(dynamic_shared_bytes_per_block_key);
-  kernel_setting_row.set_number_value(shared_bytes_per_block_key, static_shared_bytes + dynamic_shared_bytes);
 }
 
 }  // namespace tuner

@@ -21,82 +21,48 @@
   },
   "categories": {
     "input": {
-      "occupancy_limit": {"hidden": 85, "registers": 86, "shared_memory": 87, "threads": 88, "blocks": 89},
-      "roofline_bound":  {"hidden": 90, "compute": 91, "memory": 92}
+      "roofline_bound": {"hidden": 85, "compute": 86, "memory": 87}
     },
     "hidden": {
-      "status":          {"hidden": 93, "ran": 94, "compile_failed": 95, "launch_failed": 96, "crashed": 97},
-      "throttle_reason": {"hidden": 98, "none": 99, "idle": 100, "applications_clocks": 101, "software_power_cap": 102, "hardware_slowdown": 103, "sync_boost": 104, "software_thermal": 105, "hardware_thermal": 106, "hardware_power_brake": 107}
+      "status":          {"hidden": 88, "ran": 89, "compile_failed": 90, "launch_failed": 91, "crashed": 92},
+      "throttle_reason": {"hidden": 93, "none": 94, "idle": 95, "applications_clocks": 96, "software_power_cap": 97, "hardware_slowdown": 98, "sync_boost": 99, "software_thermal": 100, "hardware_thermal": 101, "hardware_power_brake": 102}
     }
   },
   "numbers": {
     "input": {
       "compile": {
-        "registers_per_thread":          {"hidden": 108, "value": 109},
-        "spill_store_bytes":             {"hidden": 110, "value": 111},
-        "spill_load_bytes":              {"hidden": 112, "value": 113},
-        "local_memory_bytes_per_thread": {"hidden": 114, "value": 115},
-        "static_shared_bytes_per_block": {"hidden": 116, "value": 117}
-      },
-      "launch": {
-        "blocks_per_sm":                  {"hidden": 118, "value": 119},
-        "blocks_at_once":                 {"hidden": 120, "value": 121},
-        "active_warps_per_sm":            {"hidden": 122, "value": 123},
-        "theoretical_occupancy_percent":  {"hidden": 124, "value": 125},
-        "launched_blocks":                {"hidden": 126, "value": 127},
-        "waves":                          {"hidden": 128, "value": 129},
-        "last_wave_full_percent":         {"hidden": 130, "value": 131},
-        "dynamic_shared_bytes_per_block": {"hidden": 132, "value": 133}
+        "registers_per_thread":          {"hidden": 103, "value": 104},
+        "spill_store_bytes":             {"hidden": 105, "value": 106},
+        "spill_load_bytes":              {"hidden": 107, "value": 108},
+        "local_memory_bytes_per_thread": {"hidden": 109, "value": 110},
+        "static_shared_bytes_per_block": {"hidden": 111, "value": 112}
       },
       "derived": {
-        "flops":                  {"hidden": 134, "value": 135},
-        "minimum_bytes":          {"hidden": 136, "value": 137},
-        "arithmetic_intensity":   {"hidden": 138, "value": 139},
-        "shared_bytes_per_block": {"hidden": 140, "value": 141}
+        "flops":                {"hidden": 113, "value": 114},
+        "minimum_bytes":        {"hidden": 115, "value": 116},
+        "arithmetic_intensity": {"hidden": 117, "value": 118}
       },
       "machine": {
-        "sm_count":                            {"hidden": 142, "value": 143},
-        "l2_megabytes":                        {"hidden": 144, "value": 145},
-        "peak_sm_clock_mhz":                   {"hidden": 146, "value": 147},
-        "peak_fp8_tflops":                     {"hidden": 148, "value": 149},
-        "peak_bandwidth_gigabytes_per_second": {"hidden": 150, "value": 151},
-        "driver_version":                      {"hidden": 152, "value": 153},
-        "cuda_version":                        {"hidden": 154, "value": 155}
+        "sm_count":                            {"hidden": 119, "value": 120},
+        "l2_megabytes":                        {"hidden": 121, "value": 122},
+        "peak_sm_clock_mhz":                   {"hidden": 123, "value": 124},
+        "peak_fp8_tflops":                     {"hidden": 125, "value": 126},
+        "peak_bandwidth_gigabytes_per_second": {"hidden": 127, "value": 128},
+        "driver_version":                      {"hidden": 129, "value": 130},
+        "cuda_version":                        {"hidden": 131, "value": 132}
       }
     },
     "hidden": {
       "run": {
-        "milliseconds": {"hidden": 156, "value": 157},
-        "tflops":       {"hidden": 158, "value": 159}
+        "milliseconds": {"hidden": 133, "value": 134},
+        "tflops":       {"hidden": 135, "value": 136}
       },
       "gpu_state": {
-        "sm_clock_mhz":        {"hidden": 160, "value": 161},
-        "memory_clock_mhz":    {"hidden": 162, "value": 163},
-        "power_watts":         {"hidden": 164, "value": 165},
-        "power_cap_watts":     {"hidden": 166, "value": 167},
-        "temperature_celsius": {"hidden": 168, "value": 169}
-      },
-      "profile": {
-        "dram_read_bytes":                  {"hidden": 170, "value": 171},
-        "dram_write_bytes":                 {"hidden": 172, "value": 173},
-        "dram_bandwidth_percent":           {"hidden": 174, "value": 175},
-        "l2_hit_rate_percent":              {"hidden": 176, "value": 177},
-        "l1_throughput_percent":            {"hidden": 178, "value": 179},
-        "shared_throughput_percent":        {"hidden": 180, "value": 181},
-        "shared_bank_conflicts":            {"hidden": 182, "value": 183},
-        "tensor_core_utilization_percent":  {"hidden": 184, "value": 185},
-        "achieved_occupancy_percent":       {"hidden": 186, "value": 187},
-        "stall_long_scoreboard_percent":    {"hidden": 188, "value": 189},
-        "stall_short_scoreboard_percent":   {"hidden": 190, "value": 191},
-        "stall_barrier_percent":            {"hidden": 192, "value": 193},
-        "stall_math_pipe_throttle_percent": {"hidden": 194, "value": 195},
-        "stall_mio_throttle_percent":       {"hidden": 196, "value": 197},
-        "stall_wait_percent":               {"hidden": 198, "value": 199},
-        "local_memory_bytes":               {"hidden": 200, "value": 201},
-        "instructions_executed":            {"hidden": 202, "value": 203},
-        "ipc":                              {"hidden": 204, "value": 205},
-        "compute_speed_of_light_percent":   {"hidden": 206, "value": 207},
-        "memory_speed_of_light_percent":    {"hidden": 208, "value": 209}
+        "sm_clock_mhz":        {"hidden": 137, "value": 138},
+        "memory_clock_mhz":    {"hidden": 139, "value": 140},
+        "power_watts":         {"hidden": 141, "value": 142},
+        "power_cap_watts":     {"hidden": 143, "value": 144},
+        "temperature_celsius": {"hidden": 145, "value": 146}
       }
     }
   }

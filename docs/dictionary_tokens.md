@@ -1,7 +1,7 @@
 # The tokens of dictionary.json
 
-Every token of `configs/dictionary.json`. A row of `attention_output_8bit_baseline` has 68 tokens: the kernel, 12 knobs
-and 55 fields.
+Every token of `configs/dictionary.json`. A row of `attention_output_8bit_baseline` has 38 tokens: the kernel, 12 knobs
+and 25 fields.
 
 A token is **shown** or **hidden**:
 
@@ -19,7 +19,7 @@ Which tokens are hidden changes from row to row:
 
 Only a hidden knob has a loss. The model never fills in a field.
 
-A field with no value, such as a crashed setting's profile, also goes in as its hidden token.
+A field with no value, such as a crashed setting's milliseconds, also goes in as its hidden token.
 
 ## Never hidden
 
@@ -66,8 +66,6 @@ with its value.
 
 ### Categories
 
-- `occupancy_limit` (`registers`, `shared_memory`, `threads`, `blocks`): what limits the blocks an SM runs at once,
-  from Nsight.
 - `roofline_bound` (`compute`, `memory`): whether the tensor cores or the memory limit the product, from m n k.
 
 ### From the build (ptxas)
@@ -78,23 +76,11 @@ with its value.
 - `local_memory_bytes_per_thread`: each thread's stack.
 - `static_shared_bytes_per_block`: shared memory declared in the code.
 
-### From the launch (Nsight)
-
-- `blocks_per_sm`: blocks one SM runs at once.
-- `blocks_at_once`: blocks the whole GPU runs at once.
-- `active_warps_per_sm`: the most warps an SM holds for this launch.
-- `theoretical_occupancy_percent`: the same, as a percent of the SM's maximum.
-- `launched_blocks`: blocks launched.
-- `waves`: how many times the GPU fills up with blocks.
-- `last_wave_full_percent`: how full the last wave is.
-- `dynamic_shared_bytes_per_block`: shared memory given at launch.
-
 ### Worked out
 
 - `flops`: 2 × m × n × k.
 - `minimum_bytes`: the fewest bytes the product must move.
 - `arithmetic_intensity`: `flops` ÷ `minimum_bytes`.
-- `shared_bytes_per_block`: static + dynamic shared memory.
 
 ### The GPU
 
@@ -126,26 +112,3 @@ with its value.
 - `power_watts`: the power drawn.
 - `power_cap_watts`: the power limit.
 - `temperature_celsius`: the temperature.
-
-### The profile (Nsight)
-
-- `dram_read_bytes`: bytes read from memory.
-- `dram_write_bytes`: bytes written to memory.
-- `dram_bandwidth_percent`: how busy the memory was.
-- `l2_hit_rate_percent`: how often L2 had the data.
-- `l1_throughput_percent`: how busy the L1 cache was.
-- `shared_throughput_percent`: how busy shared memory was.
-- `shared_bank_conflicts`: threads waiting on the same shared memory bank.
-- `tensor_core_utilization_percent`: how busy the tensor cores were.
-- `achieved_occupancy_percent`: warps really active on an SM.
-- `stall_long_scoreboard_percent`: warps waiting for memory.
-- `stall_short_scoreboard_percent`: warps waiting for shared memory.
-- `stall_barrier_percent`: warps waiting at a barrier.
-- `stall_math_pipe_throttle_percent`: warps waiting for a busy math unit.
-- `stall_mio_throttle_percent`: warps waiting for a full memory queue.
-- `stall_wait_percent`: warps waiting a fixed number of cycles.
-- `local_memory_bytes`: bytes moved in local memory.
-- `instructions_executed`: instructions run.
-- `ipc`: instructions per cycle on an SM.
-- `compute_speed_of_light_percent`: how close the SMs came to their peak.
-- `memory_speed_of_light_percent`: how close the memory came to its peak.

@@ -9,8 +9,8 @@
 #   make relink   link the timing program again, after a change to tools/time_kernel_settings.cu only
 #   make train    build the training program, build/train_cost_model, if it changed, and run it: it pretrains the
 #                 cost model to fill in hidden knobs on the data set's settings, timed through the timing program, run
-#                 as a worker, and profiled through the same program under Nsight Compute; then trains it with GRPO on
-#                 settings it fills in itself, timed the same way; saving models/<kernel>/
+#                 as a worker; then trains it with GRPO on settings it fills in itself, timed the same way; saving
+#                 models/<kernel>/
 #   make test     check configs/dictionary.json: every knob value has a token id, every knob, category and number has
 #                 a hidden token, every token is used, no id gap
 #   make clean    delete build/
@@ -59,7 +59,7 @@ build/train_cost_model: tools/train_cost_model.cu $(TRAIN_HEADERS)
 	@mkdir -p build
 	$(NVCC) $(NVCCFLAGS) $< -o $@
 
-build/test_dictionary: tests/test_dictionary.cpp tuner/config.h tuner/structures/cost_model/Tokenizer.h tuner/structures/run/ProfileConfig.h
+build/test_dictionary: tests/test_dictionary.cpp tuner/config.h tuner/structures/cost_model/Tokenizer.h
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) $< -o $@
 
