@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_grpo_batch</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_grpo_batch</h1>
+<p class="lead">Return a GRPO step's rows laid out as the model reads them</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>TrainBatch make_grpo_batch(</b>
+        <b>const std::vector&lt;FilledKernelSetting&gt;&amp; </b><i>filled_kernel_settings</i><b>,</b>
+        <b>const std::vector&lt;float&gt;&amp; </b><i>grpo_advantages</i><b>,</b>
+        <b>const Tokenizer&amp; </b><i>tokenizer</i><b>,</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>knob_names</i><b>,</b>
+        <b>const std::map&lt;std::string, NumberStatistic&gt;&amp; </b><i>number_statistics</i><b>,</b>
+        <b>std::size_t </b><i>row_count</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_grpo_batch</b>() returns a GRPO step's rows laid out as the model reads them: for each setting, one row for each knob the model filled in, as the setting stood when the model chose it, that knob and the ones filled after it still hidden, and every field hidden. The loss is at that knob alone, scaled by the setting's advantage, so a choice in a setting faster than its group's mean becomes likelier, and one in a slower setting less likely; the knobs the group was given have no loss.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>filled_kernel_settings</i></td><td>the step's settings, every knob filled in</td></tr>
+<tr class="odd"><td class="name"><i>grpo_advantages</i></td><td>each setting's advantage, as <a href="make_grpo_advantages.htm"><b>make_grpo_advantages</b></a>() gives it</td></tr>
+<tr><td class="name"><i>tokenizer</i></td><td>dictionary.json's tokenizer</td></tr>
+<tr class="odd"><td class="name"><i>knob_names</i></td><td>the knobs' names, in the order the settings give their values</td></tr>
+<tr><td class="name"><i>number_statistics</i></td><td>each number's mean and spread, as the tokenizer's make_number_statistics gives them</td></tr>
+<tr class="odd"><td class="name"><i>row_count</i></td><td>how many rows the batch's buffers hold</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_grpo_batch</b>() returns a GRPO step's rows laid out as the model reads them: for each setting, one row for each knob the model filled in, as the setting stood when the model chose it, that knob and the ones filled after it still hidden, and every field hidden.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.convert_row_to_tokens.htm">Tokenizer.convert_row_to_tokens</a></td><td>Return one setting&#x27;s row of tokens</td></tr>
+<tr><td class="name"><a href="Tokenizer.count_row_tokens.htm">Tokenizer.count_row_tokens</a></td><td>Return how many tokens a row has</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.list_field_names.htm">Tokenizer.list_field_names</a></td><td>Return the names of a row&#x27;s fields after the kernel and the knobs</td></tr>
+<tr><td class="name"><a href="find_knob_index.htm">find_knob_index</a></td><td>Return where a knob&#x27;s value sits in a setting</td></tr>
+<tr class="odd"><td class="name"><a href="lay_out_train_batch.htm">lay_out_train_batch</a></td><td>Return rows of tokens laid out as the model reads them</td></tr>
+</table>
+</body></html>

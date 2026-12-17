@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>linear_8bit_check_sizes</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>linear_8bit_check_sizes</h1>
+<p class="lead">Stop with a message unless the layer's sizes fit 8 bits and the workspace was made for them</p>
+<p class="place">Function in <a href="../files/kernels/linear_8bit.cuh.htm">kernels/linear_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/linear_8bit.cuh"</b>
+
+<b>void linear_8bit_check_sizes(</b><b>const char* </b><i>name_ptr</i><b>,</b>
+                             <b>const Tensor&amp; </b><i>input_tensor</i><b>,</b>
+                             <b>const Tensor&amp; </b><i>weight_tensor</i><b>,</b>
+                             <b>const Linear8bitWorkspace&amp; </b><i>workspace_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>linear_8bit_check_sizes</b>() stops with a message unless the layer's sizes fit 8 bits and the workspace was made for them.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>name_ptr</i></td><td>the caller's name, for the message</td></tr>
+<tr class="odd"><td class="name"><i>input_tensor</i>, <i>weight_tensor</i></td><td>the layer's</td></tr>
+<tr><td class="name"><i>workspace_val</i></td><td>as in <a href="linear_8bit_forward.htm"><b>linear_8bit_forward</b></a>()</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>linear_8bit_check_sizes</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li>The rows, in_features or out_features are not multiples of the rounding's row multiple.</li><li><i>workspace_val</i> was not made for these sizes.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="linear_8bit_backward.htm">linear_8bit_backward</a></td><td>Work out the gradients of input, weight and bias</td></tr>
+<tr class="odd"><td class="name"><a href="linear_8bit_forward.htm">linear_8bit_forward</a></td><td>Write output = input &#x00B7; weight&#x1D40; + bias with the product in 8 bits</td></tr>
+</table>
+</body></html>

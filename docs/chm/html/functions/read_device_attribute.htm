@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>read_device_attribute</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>read_device_attribute</h1>
+<p class="lead">Return one of the GPU's attributes, as CUDA gives it</p>
+<p class="place">Function in <a href="../files/tuner/machine_numbers.h.htm">tuner/machine_numbers.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/machine_numbers.h"</b>
+
+<b>int read_device_attribute(</b><b>cudaDeviceAttr </b><i>device_attribute</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>read_device_attribute</b>() returns one of the GPU's attributes, as CUDA gives it.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>device_attribute</i></td><td>the attribute</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>read_device_attribute</b>() returns one of the GPU's attributes, as CUDA gives it.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="check_cuda.htm">check_cuda</a></td><td>Throw when a CUDA call failed, with CUDA&#x27;s own words for why</td></tr>
+<tr class="odd"><td class="name"><a href="read_machine_numbers.htm">read_machine_numbers</a></td><td>Return the GPU&#x27;s numbers, by their names in dictionary.json</td></tr>
+</table>
+</body></html>

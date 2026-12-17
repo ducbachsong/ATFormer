@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>layer_norm_bf16_check_shapes</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>layer_norm_bf16_check_shapes</h1>
+<p class="lead">Stop with a message unless the tensors fit</p>
+<p class="place">Function in <a href="../files/kernels/layer_norm.cuh.htm">kernels/layer_norm.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/layer_norm.cuh"</b>
+
+<b>void layer_norm_bf16_check_shapes(</b><b>const char* </b><i>caller_ptr</i><b>,</b>
+                                  <b>const Tensor&amp; </b><i>output_tensor</i><b>,</b>
+                                  <b>const Tensor&amp; </b><i>mean_tensor</i><b>,</b>
+                                  <b>const Tensor&amp; </b><i>rstd_tensor</i><b>,</b>
+                                  <b>const Tensor&amp; </b><i>input_tensor</i><b>,</b>
+                                  <b>const Tensor&amp; </b><i>weight_tensor</i><b>,</b>
+                                  <b>const Tensor&amp; </b><i>bias_tensor</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>layer_norm_bf16_check_shapes</b>() stops with a message unless the tensors fit.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>caller_ptr</i></td><td>the function checking, for the message</td></tr>
+</table>
+<p>output_tensor, mean_tensor, rstd_tensor, input_tensor, weight_tensor, bias_tensor forward: these; backward: the gradients in their place</p>
+<h2>Return Value</h2>
+<p><b>layer_norm_bf16_check_shapes</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li>The shapes do not fit: input and output {batch_size, seq_len, embed_dim}, mean and rstd {batch_size, seq_len}, weight and bias {embed_dim}.</li><li>input, output, weight or bias is not bfloat16, or mean or rstd is not float.</li><li>embed_dim is not a multiple of the values read at a time, or a tensor does not start on the bytes those reads need.</li><li>embed_dim is larger than the backward's shared memory can hold.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="layer_norm_bf16_backward.htm">layer_norm_bf16_backward</a></td><td>Add the gradients of input, weight and bias</td></tr>
+<tr class="odd"><td class="name"><a href="layer_norm_bf16_forward.htm">layer_norm_bf16_forward</a></td><td>Write output = LayerNorm(input) &#x00B7; weight + bias in bfloat16</td></tr>
+</table>
+</body></html>

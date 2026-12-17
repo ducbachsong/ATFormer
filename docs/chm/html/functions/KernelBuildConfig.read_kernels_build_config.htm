@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelBuildConfig.read_kernels_build_config</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelBuildConfig.read_kernels_build_config</h1>
+<p class="lead">Return the kernels in kernels_build_config.json</p>
+<p class="place">Function in <a href="../files/tuner/structures/build/KernelBuildConfig.h.htm">tuner/structures/build/KernelBuildConfig.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/build/KernelBuildConfig.h"</b>
+
+<b>static std::vector&lt;KernelBuildConfig&gt; KernelBuildConfig::read_kernels_build_config(</b>
+        <b>const std::string&amp; </b><i>path</i><b> = default_kernels_build_config_path,</b>
+        <b>const std::string&amp; </b><i>data_set_config_path</i><b> = default_data_set_config_path</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>KernelBuildConfig::read_kernels_build_config</b>() returns the kernels in kernels_build_config.json, in the file's order, each with its knobs' values from data_set_config.json.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>path</i></td><td>the kernels_build_config.json to read; default_kernels_build_config_path when not given</td></tr>
+<tr class="odd"><td class="name"><i>data_set_config_path</i></td><td>the data_set_config.json to read; default_data_set_config_path when not given</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelBuildConfig::read_kernels_build_config</b>() returns the kernels in kernels_build_config.json, in the file's order, each with its knobs' values from data_set_config.json.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>not_found</b> (&#x201C;not found&#x201D;)</td><td>A kernel in <i>path</i> has no entry in <i>data_set_config_path</i>.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/test_dictionary.htm">test_dictionary (program)</a></td><td>Check dictionary.json against the kernels the configs list</td></tr>
+<tr class="odd"><td class="name"><a href="KernelBuildConfig.read_json_file.htm">KernelBuildConfig.read_json_file</a></td><td>Return a JSON file as it is, its keys in the file&#x27;s order</td></tr>
+<tr><td class="name"><a href="KernelBuildConfig.read_kernel_build_config.htm">KernelBuildConfig.read_kernel_build_config</a></td><td>Return the kernel with this name from kernels_build_config.json and data_set_config.json</td></tr>
+<tr class="odd"><td class="name"><a href="KernelBuildConfig.read_knobs.htm">KernelBuildConfig.read_knobs</a></td><td>Return a kernel&#x27;s knobs in kernels_build_config.json&#x27;s order</td></tr>
+<tr><td class="name"><a href="KernelBuildConfig.read_text.htm">KernelBuildConfig.read_text</a></td><td>Return the text a JSON object holds under a key</td></tr>
+</table>
+</body></html>

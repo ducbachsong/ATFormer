@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>gelu_8bit_backward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>gelu_8bit_backward</h1>
+<p class="lead">Work out the backward of the linear after GELU and of GELU itself</p>
+<p class="place">Function in <a href="../files/kernels/gelu_8bit.cuh.htm">kernels/gelu_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/gelu_8bit.cuh"</b>
+
+<b>void gelu_8bit_backward(</b><b>const Tensor&amp; </b><i>gelu_input_grad_tensor</i><b>,</b>
+                        <b>const Tensor&amp; </b><i>weight_grad_tensor</i><b>,</b>
+                        <b>const Tensor&amp; </b><i>bias_grad_tensor</i><b>,</b>
+                        <b>const Tensor&amp; </b><i>output_grad_tensor</i><b>,</b>
+                        <b>const Tensor&amp; </b><i>gelu_output_tensor</i><b>,</b>
+                        <b>const Tensor&amp; </b><i>weight_tensor</i><b>,</b>
+                        <b>const Tensor&amp; </b><i>gelu_input_tensor</i><b>,</b>
+                        <b>const Linear8bitWorkspace&amp; </b><i>workspace_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>gelu_8bit_backward</b>() works out the backward of the linear after GELU and of GELU itself, the products in 8 bits.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>gelu_input_grad_tensor</i></td><td>gelu_input's shape, bfloat16: written; may be gelu_input itself (each pair is read before the same pair is written, by the same thread)</td></tr>
+<tr class="odd"><td class="name"><i>weight_grad_tensor</i></td><td>weight's shape, bfloat16: added onto</td></tr>
+<tr><td class="name"><i>bias_grad_tensor</i></td><td>{out_features} bfloat16, or Tensor() for none: added onto</td></tr>
+<tr class="odd"><td class="name"><i>output_grad_tensor</i></td><td>{..., out_features} bfloat16: the gradient from the layer above</td></tr>
+<tr><td class="name"><i>gelu_output_tensor</i></td><td>{..., in_features} bfloat16: the linear's input, the forward's GELU output</td></tr>
+<tr class="odd"><td class="name"><i>weight_tensor</i></td><td>{out_features, in_features} bfloat16</td></tr>
+<tr><td class="name"><i>gelu_input_tensor</i></td><td>gelu_output's shape, bfloat16: the forward's GELU input</td></tr>
+<tr class="odd"><td class="name"><i>workspace_val</i></td><td>Linear8bitWorkspace(rows, in_features, out_features) of the linear after GELU: its input_grad_copies and weight_grad_copies are written</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>gelu_8bit_backward</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="gelu_bf16_check_beside.htm">gelu_bf16_check_beside</a></td><td>Stop with a message unless a tensor the epilogue reads or writes at the product&#x27;s indices fits</td></tr>
+<tr class="odd"><td class="name"><a href="linear_8bit_backward.htm">linear_8bit_backward</a></td><td>Work out the gradients of input, weight and bias</td></tr>
+<tr><td class="name"><a href="run_block_backward.htm">run_block_backward</a></td><td>Work out one block&#x27;s gradients</td></tr>
+</table>
+</body></html>

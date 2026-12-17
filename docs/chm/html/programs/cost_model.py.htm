@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>cost_model.py</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>cost_model.py</h1>
+<p class="lead">Write a setting for a shape with a trained model</p>
+<p class="place">Program</p>
+<h2>Synopsis</h2>
+<pre><b>python python/cost_model.py --model</b> <i>folder</i> <b>--shape</b> <i>m n k</i> [<b>--device</b> <i>device</i>]</pre>
+<h2>Description</h2>
+<p><b>cost_model.py</b> loads a model that <a href="train_cost_model.htm"><b>train_cost_model</b></a> saved and writes the setting it takes to run fastest for one shape, without timing anything. It builds the same model from PyTorch's own layers and loads the saved weights into them.</p>
+<p>It prints the setting, then the knobs in the order the model filled them in, each with the chance the model gave its value.</p>
+<h2>Options</h2>
+<table class="list">
+<tr><th>Option</th><th>Meaning</th></tr>
+<tr><td class="name"><b>--model</b> <i>folder</i></td><td>the model's folder, such as models/&lt;kernel&gt;</td></tr>
+<tr class="odd"><td class="name"><b>--shape</b> <i>m n k</i></td><td>the shape to write a setting for</td></tr>
+<tr><td class="name"><b>--device</b> <i>device</i></td><td>cuda when a GPU is there, otherwise cpu</td></tr>
+</table>
+<h2>Exit status</h2>
+<table class="list">
+<tr><th>Status</th><th>Meaning</th></tr>
+<tr><td class="name"><b>0</b></td><td>The setting was written.</td></tr>
+<tr class="odd"><td class="name"><b>2</b></td><td>The arguments are wrong.</td></tr>
+</table>
+<h2>Files</h2>
+<table class="list">
+<tr><th>File</th><th>What it is for</th></tr>
+<tr><td class="name"><i>models/&lt;kernel&gt;/</i></td><td>the saved model: model.safetensors, config.json and dictionary.json</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/CostModel.fill_setting.htm">CostModel.fill_setting</a></td><td>Give the setting the model writes for this shape</td></tr>
+<tr><td class="name"><a href="../functions/CostModel.load.htm">CostModel.load</a></td><td>Give the trained model from a saved folder</td></tr>
+</table>
+</body></html>

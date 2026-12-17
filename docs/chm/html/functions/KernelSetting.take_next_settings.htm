@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelSetting.take_next_settings</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelSetting.take_next_settings</h1>
+<p class="lead">Return the file's next count settings, or the ones left when fewer are</p>
+<p class="place">Function in <a href="../files/tuner/structures/run/KernelSetting.h.htm">tuner/structures/run/KernelSetting.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/run/KernelSetting.h"</b>
+
+<b>static std::vector&lt;KernelSetting&gt; KernelSetting::take_next_settings(</b>
+        <b>std::ifstream&amp; </b><i>settings_file</i><b>, </b><b>std::size_t </b><i>count</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>KernelSetting::take_next_settings</b>() returns the file's next count settings, or the ones left when fewer are. The file stays where they end, so the next call reads on from there, and only the settings asked for are ever held.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>settings_file</i></td><td>the settings file, as open_settings_file opens it; it moves past the settings read</td></tr>
+<tr class="odd"><td class="name"><i>count</i></td><td>how many to take</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelSetting::take_next_settings</b>() returns the file's next count settings, or the ones left when fewer are.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="KernelSetting.read_kernel_setting.htm">KernelSetting.read_kernel_setting</a></td><td>Return the setting one line of a settings file holds</td></tr>
+<tr><td class="name"><a href="time_train_batch.htm">time_train_batch</a></td><td>Time the data set&#x27;s next settings until batch_settings of them are timed</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>print_build_machine</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>print_build_machine</h1>
+<p class="lead">Print the machine the build runs on</p>
+<p class="place">Function in <a href="../files/tools/build_kernel.cpp.htm">tools/build_kernel.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/build_kernel.cpp</b>
+
+<b>void print_build_machine(</b><b>const BuildMachine&amp; </b><i>build_machine</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>print_build_machine</b>() prints the machine the build runs on: its CPU, its memory, the free space on its disk and its nvcc.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>build_machine</i></td><td>the machine, as BuildMachine::read_build_machine reads it</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>print_build_machine</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/build_kernel.htm">build_kernel (program)</a></td><td>Build the timing program for one kernel</td></tr>
+</table>
+</body></html>

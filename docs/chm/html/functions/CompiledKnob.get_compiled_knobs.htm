@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>CompiledKnob.get_compiled_knobs</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>CompiledKnob.get_compiled_knobs</h1>
+<p class="lead">Return the kernel's compiled knobs</p>
+<p class="place">Function in <a href="../files/tuner/structures/build/CompiledKnob.h.htm">tuner/structures/build/CompiledKnob.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/build/CompiledKnob.h"</b>
+
+<b>static std::vector&lt;CompiledKnob&gt; CompiledKnob::get_compiled_knobs(</b>
+        <b>const KernelBuildConfig&amp; </b><i>kernel_build_config</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>CompiledKnob::get_compiled_knobs</b>() returns the kernel's compiled knobs, in kernels_build_config.json's order: only they make a build, since a launched knob's value is given when the kernel runs, not when it is built.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_build_config</i></td><td>the kernel, for its knobs</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>CompiledKnob::get_compiled_knobs</b>() returns the kernel's compiled knobs, in kernels_build_config.json's order: only they make a build, since a launched knob's value is given when the kernel runs, not when it is built.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="CompiledKnob.get_compiled_knob_names.htm">CompiledKnob.get_compiled_knob_names</a></td><td>Return the names of the kernel&#x27;s compiled knobs</td></tr>
+<tr class="odd"><td class="name"><a href="build_kernel.htm">build_kernel</a></td><td>Compile the source once for each combination of the compiled knobs&#x27; values it is given</td></tr>
+<tr><td class="name"><a href="make_compiled_combinations.htm">make_compiled_combinations</a></td><td>Return the combinations of the compiled knobs&#x27; values to build</td></tr>
+</table>
+</body></html>

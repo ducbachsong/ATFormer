@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>kernels/cross_entropy_loss.cuh</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>cross_entropy_loss.cuh</h1><p class="place">File in <a href="index.htm">kernels/</a></p><p>The cost model&#x27;s loss on its hidden knobs, and its gradient: at each token, the negative log of the softmax&#x27;s probability of the knob&#x27;s real value, times the token&#x27;s loss scale, added up. The softmax runs only over the token&#x27;s own knob&#x27;s values, a run of the category head&#x27;s rows that starts at the token&#x27;s first category row, so the model chooses among the values its knob can take and no others. A token&#x27;s scale is how much its loss counts; a token that is no hidden knob has scale 0 and adds nothing.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/cross_entropy_loss_forward_backward.htm">cross_entropy_loss_forward_backward</a></td><td>Write the loss and every logit&#x27;s gradient</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/cross_entropy_loss_forward_backward_kernel.htm">cross_entropy_loss_forward_backward_kernel</a></td><td>Write the loss and the logits&#x27; gradients</td></tr>
+</table>
+</body></html>

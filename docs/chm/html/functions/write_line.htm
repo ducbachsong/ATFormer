@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>write_line</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>write_line</h1>
+<p class="lead">Write one line into a pipe</p>
+<p class="place">Function in <a href="../files/tuner/timing_worker.h.htm">tuner/timing_worker.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/timing_worker.h"</b>
+
+<b>bool write_line(</b><b>int </b><i>descriptor</i><b>, </b><b>const std::string&amp; </b><i>line</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>write_line</b>() writes one line into a pipe, its end added, and returns whether all of it went in: a pipe whose reader is gone takes nothing.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>descriptor</i></td><td>the pipe's end to write into</td></tr>
+<tr class="odd"><td class="name"><i>line</i></td><td>the line, without its end</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>write_line</b>() returns true if all of it went in: a pipe whose reader is gone takes nothing, and false otherwise.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/time_kernel_settings.htm">time_kernel_settings (program)</a></td><td>Time one kernel&#x27;s settings, as the training&#x27;s timing worker</td></tr>
+<tr class="odd"><td class="name"><a href="request_timing.htm">request_timing</a></td><td>Ask the worker to time one setting and return how its run ended</td></tr>
+</table>
+</body></html>

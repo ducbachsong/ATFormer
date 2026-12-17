@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>pick_grpo_hidden_knob_names</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>pick_grpo_hidden_knob_names</h1>
+<p class="lead">Return the knobs a GRPO group hides</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>std::vector&lt;std::string&gt; pick_grpo_hidden_knob_names(</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>fillable_knob_names</i><b>,</b>
+        <b>std::mt19937&amp; </b><i>train_generator</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>pick_grpo_hidden_knob_names</b>() returns the knobs a GRPO group hides: each fillable knob with a chance drawn from 0 to 1 for the group, so a group can hide one knob or all of them. When the chance hides none, one knob picked at random is hidden: a group with nothing to fill in teaches nothing.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>fillable_knob_names</i></td><td>the knobs a setting can hide</td></tr>
+<tr class="odd"><td class="name"><i>train_generator</i></td><td>draws the chance and the knobs it hides; it moves on</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>pick_grpo_hidden_knob_names</b>() returns the knobs a GRPO group hides: each fillable knob with a chance drawn from 0 to 1 for the group, so a group can hide one knob or all of them.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="make_grpo_settings.htm">make_grpo_settings</a></td><td>Return a GRPO step&#x27;s settings</td></tr>
+<tr class="odd"><td class="name"><a href="pick_hidden_names.htm">pick_hidden_names</a></td><td>Return the names a row hides</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>write4_from_float</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>write4_from_float</h1>
+<p class="lead">Write a float4 into first[0 .. 3], each value rounded to T</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>template &lt;typename T&gt;</b>
+<b>__device__ void write4_from_float(</b><b>T* </b><i>first</i><b>, </b><b>float4 </b><i>values</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>write4_from_float</b>() writes a float4 into first[0 .. 3], each value rounded to T.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>first</i></td><td>float, half or nv_bfloat16 (T)</td></tr>
+<tr class="odd"><td class="name"><i>values</i></td><td>the 4 floats</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>write4_from_float</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="adamw_8bit_kernel.htm">adamw_8bit_kernel</a></td><td>Do one AdamW step on every value</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>run_forward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>run_forward</h1>
+<p class="lead">Work out every token's logits</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void run_forward(</b><b>const CostModelParameters&amp; </b><i>cost_model_parameters</i><b>,</b>
+                 <b>const CostModelActivations&amp; </b><i>activations</i><b>,</b>
+                 <b>const CostModelWorkspace&amp; </b><i>workspace</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>run_forward</b>() works out every token's logits: each token's row from the table plus its value times its row of value_weight, the blocks one after another, then every token's row through the final layer norm and the readout to the category head, a logit for each value of each knob.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>cost_model_parameters</i></td><td>the model's parameters</td></tr>
+<tr class="odd"><td class="name"><i>activations</i></td><td>its token_ids and token_values are read; everything else in it but the batch is written</td></tr>
+<tr><td class="name"><i>workspace</i></td><td>the buffers the blocks and the heads share, used only inside this call</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>run_forward</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="category_head_forward.htm">category_head_forward</a></td><td>Write each row&#x27;s logits</td></tr>
+<tr class="odd"><td class="name"><a href="compute_next_knob_distributions.htm">compute_next_knob_distributions</a></td><td>Return each setting&#x27;s chances for the hidden knob the model is surest of</td></tr>
+<tr><td class="name"><a href="gelu_8bit_forward.htm">gelu_8bit_forward</a></td><td>Write gelu_input = input &#x00B7; weight&#x1D40; + bias (the product in 8 bits) and gelu_output = gelu(gelu_input)</td></tr>
+<tr class="odd"><td class="name"><a href="layer_norm_bf16_forward.htm">layer_norm_bf16_forward</a></td><td>Write output = LayerNorm(input) &#x00B7; weight + bias in bfloat16</td></tr>
+<tr><td class="name"><a href="run_block_forward.htm">run_block_forward</a></td><td>Run one transformer block over the settings&#x27; tokens and write its output</td></tr>
+<tr class="odd"><td class="name"><a href="run_train_step.htm">run_train_step</a></td><td>Train the model one step on a batch and return the batch&#x27;s loss before the step and the gradients&#x27; norm</td></tr>
+<tr><td class="name"><a href="token_embedding_forward.htm">token_embedding_forward</a></td><td>Write each setting&#x27;s tokens</td></tr>
+</table>
+</body></html>

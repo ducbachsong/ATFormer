@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>category_head_forward_kernel</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>category_head_forward_kernel</h1>
+<p class="lead">Write one logit</p>
+<p class="place">Function in <a href="../files/kernels/category_head.cuh.htm">kernels/category_head.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/category_head.cuh"</b>
+
+<b>__global__ void category_head_forward_kernel(</b><b>float* </b><i>category_logits</i><b>,</b>
+        <b>const nv_bfloat16* </b><i>readout_hidden</i><b>,</b>
+        <b>const nv_bfloat16* </b><i>category_weight</i><b>, </b><b>const nv_bfloat16* </b><i>category_bias</i><b>,</b>
+        <b>std::size_t </b><i>rows</i><b>, </b><b>int </b><i>category_count</i><b>, </b><b>int </b><i>embedding_dim</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>category_head_forward_kernel</b>() writes one logit; one warp for each.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>category_logits</i></td><td>{rows, <i>category_count</i>}: written</td></tr>
+<tr class="odd"><td class="name"><i>readout_hidden</i></td><td>{rows, <i>embedding_dim</i>}</td></tr>
+<tr><td class="name"><i>category_weight</i></td><td>{<i>category_count</i>, <i>embedding_dim</i>}</td></tr>
+<tr class="odd"><td class="name"><i>category_bias</i></td><td>its first <i>category_count</i> values are read</td></tr>
+<tr><td class="name"><i>rows</i>, <i>category_count</i>, <i>embedding_dim</i></td><td>the sizes</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>category_head_forward_kernel</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="category_head_forward.htm">category_head_forward</a></td><td>Write each row&#x27;s logits</td></tr>
+<tr class="odd"><td class="name"><a href="warp_reduce_sum.htm">warp_reduce_sum</a></td><td>Give the sum of value_val over the warp&#x27;s HARDWARE_THREADS_PER_WARP threads</td></tr>
+</table>
+</body></html>

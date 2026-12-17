@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>count_bidirectional_attention_8bit_shared_bytes</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>count_bidirectional_attention_8bit_shared_bytes</h1>
+<p class="lead">Return the shared memory a block needs for one (setting, head)</p>
+<p class="place">Function in <a href="../files/kernels/bidirectional_attention_8bit.cuh.htm">kernels/bidirectional_attention_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/bidirectional_attention_8bit.cuh"</b>
+
+<b>std::size_t count_bidirectional_attention_8bit_shared_bytes(</b>
+        <b>std::size_t </b><i>token_count</i><b>, </b><b>std::size_t </b><i>head_lists</i><b>,</b>
+        <b>std::size_t </b><i>token_lists</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>count_bidirectional_attention_8bit_shared_bytes</b>() returns the shared memory a block needs for one (setting, head): lists of a row of head_size floats for each token, and lists of a row of <i>token_count</i> floats for each token.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>token_count</i></td><td>the setting's tokens</td></tr>
+<tr class="odd"><td class="name"><i>head_lists</i></td><td>how many lists of rows of head_size values</td></tr>
+<tr><td class="name"><i>token_lists</i></td><td>how many lists of rows of <i>token_count</i> values</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>count_bidirectional_attention_8bit_shared_bytes</b>() returns the shared memory a block needs for one (setting, head): lists of a row of head_size floats for each token, and lists of a row of <i>token_count</i> floats for each token.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="bidirectional_attention_8bit_backward.htm">bidirectional_attention_8bit_backward</a></td><td>Write qkv_grad, the attention&#x27;s backward</td></tr>
+<tr class="odd"><td class="name"><a href="bidirectional_attention_8bit_forward.htm">bidirectional_attention_8bit_forward</a></td><td>Round query, key and value to E4M3 and write the attention over every token</td></tr>
+</table>
+</body></html>

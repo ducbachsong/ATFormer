@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>TensorBuffer.add</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>TensorBuffer.add</h1>
+<p class="lead">Add one tensor and give its index k</p>
+<p class="place">Function in <a href="../files/common/tensor_buffer.cuh.htm">common/tensor_buffer.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor_buffer.cuh"</b>
+
+<b>int TensorBuffer::add(</b><b>const Shape&amp; </b><i>shape</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>TensorBuffer::add</b>() adds one tensor and gives its index k. Only before allocate().</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>shape</i></td><td>{768, 3072} for a matrix, {768} for a bias</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>TensorBuffer::add</b>() returns its index k.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li>The buffer has already been allocated.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="TensorBuffer.add_many.htm">TensorBuffer.add_many</a></td><td>Add tensors one after the other as one group</td></tr>
+<tr class="odd"><td class="name"><a href="TensorBuffer.next_tensor_index.htm">TensorBuffer.next_tensor_index</a></td><td>Give the index the next tensor added will get</td></tr>
+</table>
+</body></html>

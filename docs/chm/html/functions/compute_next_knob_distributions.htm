@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>compute_next_knob_distributions</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>compute_next_knob_distributions</h1>
+<p class="lead">Return each setting's chances for the hidden knob the model is surest of</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>std::vector&lt;KnobDistribution&gt; compute_next_knob_distributions(</b>
+        <b>const std::vector&lt;FilledKernelSetting&gt;&amp; </b><i>filled_kernel_settings</i><b>,</b>
+        <b>const Tokenizer&amp; </b><i>tokenizer</i><b>,</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>knob_names</i><b>,</b>
+        <b>const std::map&lt;std::string, NumberStatistic&gt;&amp; </b><i>number_statistics</i><b>,</b>
+        <b>const CostModelParameters&amp; </b><i>cost_model_parameters</i><b>,</b>
+        <b>const CostModelActivations&amp; </b><i>activations</i><b>,</b>
+        <b>const CostModelWorkspace&amp; </b><i>workspace</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>compute_next_knob_distributions</b>() runs the model once over the settings as they stand and returns, for each, its chances for the hidden knob it is surest of: the one whose likeliest value has the highest chance. A setting with no hidden knob gets an empty one, with no knob's name.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>filled_kernel_settings</i></td><td>the settings; at most batch_settings of them</td></tr>
+<tr class="odd"><td class="name"><i>tokenizer</i></td><td>dictionary.json's tokenizer</td></tr>
+<tr><td class="name"><i>knob_names</i></td><td>the knobs' names, in the order the settings give their values</td></tr>
+<tr class="odd"><td class="name"><i>number_statistics</i></td><td>each number's mean and spread, as the tokenizer's make_number_statistics gives them</td></tr>
+<tr><td class="name"><i>cost_model_parameters</i></td><td>the model's parameters</td></tr>
+<tr class="odd"><td class="name"><i>activations</i></td><td>buffers for batch_settings rows; written</td></tr>
+<tr><td class="name"><i>workspace</i></td><td>the buffers the forward shares</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>compute_next_knob_distributions</b>() returns one distribution for each setting, in the settings' order: the model's chances for the hidden knob it is surest of, or an empty one, with no knob's name, when the setting has no hidden knob left.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="copy_train_batch.htm">copy_train_batch</a></td><td>Copy a batch to the GPU, where the model reads it</td></tr>
+<tr class="odd"><td class="name"><a href="fill_knobs_by_likeliest_values.htm">fill_knobs_by_likeliest_values</a></td><td>Fill in every hidden knob with its likeliest value</td></tr>
+<tr><td class="name"><a href="fill_knobs_by_sampling.htm">fill_knobs_by_sampling</a></td><td>Fill in every hidden knob, each value drawn by the model&#x27;s chances</td></tr>
+<tr class="odd"><td class="name"><a href="find_knob_index.htm">find_knob_index</a></td><td>Return where a knob&#x27;s value sits in a setting</td></tr>
+<tr><td class="name"><a href="make_fill_batch.htm">make_fill_batch</a></td><td>Return the settings as they stand, laid out as the model reads them</td></tr>
+<tr class="odd"><td class="name"><a href="make_knob_distribution.htm">make_knob_distribution</a></td><td>Return the model&#x27;s chances for one hidden knob&#x27;s values</td></tr>
+<tr><td class="name"><a href="run_forward.htm">run_forward</a></td><td>Work out every token&#x27;s logits</td></tr>
+</table>
+</body></html>

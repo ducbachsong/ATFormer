@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>tuner/kernel_setting_row.h</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>kernel_setting_row.h</h1><p class="place">File in <a href="index.htm">tuner/</a></p><p>Gathers everything known about one setting into its row, by dictionary.json&#x27;s names, once the setting is timed: how its run ended and the GPU&#x27;s state after it, what ptxas reported for its copy, the numbers worked out from its shape and the GPU, and the GPU&#x27;s own numbers.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/make_kernel_setting_row.htm">make_kernel_setting_row</a></td><td>Return a timed setting&#x27;s row</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/add_run_fields.htm">add_run_fields</a></td><td>Add how the run ended</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/add_gpu_state_fields.htm">add_gpu_state_fields</a></td><td>Add the GPU&#x27;s state after the run, when the timing worker read it</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/add_compile_numbers.htm">add_compile_numbers</a></td><td>Add what ptxas reported for the copy&#x27;s main kernel function</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../functions/add_derived_numbers.htm">add_derived_numbers</a></td><td>Add the numbers worked out from the shape</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="../../functions/add_machine_numbers.htm">add_machine_numbers</a></td><td>Add the GPU&#x27;s numbers, the same in every row of a run</td></tr>
+</table>
+</body></html>

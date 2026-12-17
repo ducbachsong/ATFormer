@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>gelu_8bit_forward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>gelu_8bit_forward</h1>
+<p class="lead">Write gelu_input = input &#x00B7; weight&#x1D40; + bias (the product in 8 bits) and gelu_output = gelu(gelu_input)</p>
+<p class="place">Function in <a href="../files/kernels/gelu_8bit.cuh.htm">kernels/gelu_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/gelu_8bit.cuh"</b>
+
+<b>void gelu_8bit_forward(</b><b>const Tensor&amp; </b><i>gelu_input_tensor</i><b>,</b>
+                       <b>const Tensor&amp; </b><i>gelu_output_tensor</i><b>,</b>
+                       <b>const Tensor&amp; </b><i>input_tensor</i><b>,</b>
+                       <b>const Tensor&amp; </b><i>weight_tensor</i><b>,</b>
+                       <b>const Tensor&amp; </b><i>bias_tensor</i><b>,</b>
+                       <b>const Linear8bitWorkspace&amp; </b><i>workspace_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>gelu_8bit_forward</b>() writes gelu_input = input &#x00B7; weight&#x1D40; + bias (the product in 8 bits) and gelu_output = gelu(gelu_input).</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>gelu_input_tensor</i></td><td>{..., out_features} bfloat16: the linear's output, GELU's input; kept for the backward</td></tr>
+<tr class="odd"><td class="name"><i>gelu_output_tensor</i></td><td>gelu_input's shape, bfloat16: written</td></tr>
+<tr><td class="name"><i>input_tensor</i></td><td>{..., in_features} bfloat16</td></tr>
+<tr class="odd"><td class="name"><i>weight_tensor</i></td><td>{out_features, in_features} bfloat16</td></tr>
+<tr><td class="name"><i>bias_tensor</i></td><td>{out_features} bfloat16, or Tensor() for none</td></tr>
+<tr class="odd"><td class="name"><i>workspace_val</i></td><td>Linear8bitWorkspace(rows, in_features, out_features): its output_copies are written</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>gelu_8bit_forward</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="gelu_bf16_check_beside.htm">gelu_bf16_check_beside</a></td><td>Stop with a message unless a tensor the epilogue reads or writes at the product&#x27;s indices fits</td></tr>
+<tr class="odd"><td class="name"><a href="linear_8bit_forward.htm">linear_8bit_forward</a></td><td>Write output = input &#x00B7; weight&#x1D40; + bias with the product in 8 bits</td></tr>
+<tr><td class="name"><a href="run_block_forward.htm">run_block_forward</a></td><td>Run one transformer block over the settings&#x27; tokens and write its output</td></tr>
+<tr class="odd"><td class="name"><a href="run_forward.htm">run_forward</a></td><td>Work out every token&#x27;s logits</td></tr>
+</table>
+</body></html>

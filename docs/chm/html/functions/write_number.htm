@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>write_number</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>write_number</h1>
+<p class="lead">Write one 64-bit number, in the CPU's byte order</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void write_number(</b><b>std::ofstream&amp; </b><i>model_file</i><b>, </b><b>std::uint64_t </b><i>number</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>write_number</b>() writes one 64-bit number, in the CPU's byte order.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>model_file</i></td><td>the file being saved</td></tr>
+<tr class="odd"><td class="name"><i>number</i></td><td>the number to write</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>write_number</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="write_safetensors.htm">write_safetensors</a></td><td>Write the tensors into one safetensors file</td></tr>
+</table>
+</body></html>

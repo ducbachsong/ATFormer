@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Knob.compute_value_probabilities</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Knob.compute_value_probabilities</h1>
+<p class="lead">Return each of the knob's values' chance of being picked</p>
+<p class="place">Function in <a href="../files/tuner/structures/build/Knob.h.htm">tuner/structures/build/Knob.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/build/Knob.h"</b>
+
+<b>std::vector&lt;double&gt; Knob::compute_value_probabilities(</b><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Knob::compute_value_probabilities</b>() returns each of the knob's values' chance of being picked: a Gaussian over the values' places in its list, centered on the list's middle, with the places' own spread. A knob with one value always gets it.</p>
+<h2>Return Value</h2>
+<p><b>Knob::compute_value_probabilities</b>() returns each of the knob's values' chance of being picked: a Gaussian over the values' places in its list, centered on the list's middle, with the places' own spread.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Knob.make_value_index_distribution.htm">Knob.make_value_index_distribution</a></td><td>Return the distribution that picks a place in the knob&#x27;s list of values by the values&#x27; probabilities</td></tr>
+</table>
+</body></html>

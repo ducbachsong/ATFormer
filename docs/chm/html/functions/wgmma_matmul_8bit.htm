@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>wgmma_matmul_8bit</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>wgmma_matmul_8bit</h1>
+<p class="lead">Write output = left_scale &#x00B7; right_scale &#x00B7; (left_8bit &#x00B7; right_8bit&#x1D40;) (+ bias) (+ output)</p>
+<p class="place">Function in <a href="../files/kernels/linear_8bit.cuh.htm">kernels/linear_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/linear_8bit.cuh"</b>
+
+<b>template &lt;typename EPILOGUE&gt;</b>
+<b>void wgmma_matmul_8bit(</b><b>const Tensor&amp; </b><i>output_tensor</i><b>,</b>
+                       <b>const Tensor&amp; </b><i>left_8bit_tensor</i><b>,</b>
+                       <b>const Tensor&amp; </b><i>left_scales_tensor</i><b>,</b>
+                       <b>const Tensor&amp; </b><i>right_8bit_tensor</i><b>,</b>
+                       <b>const Tensor&amp; </b><i>right_scales_tensor</i><b>,</b>
+                       <b>const Tensor&amp; </b><i>bias_tensor</i><b>, </b><b>bool </b><i>add_onto_val</i><b>,</b>
+                       <b>const EPILOGUE&amp; </b><i>epilogue_val</i><b>, </b><b>int </b><i>promotion_steps_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>wgmma_matmul_8bit</b>() writes output = left_scale &#x00B7; right_scale &#x00B7; (left_8bit &#x00B7; right_8bit&#x1D40;) (+ bias) (+ output).</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>output_tensor</i></td><td>{..., columns} bfloat16: written over, or added onto</td></tr>
+<tr class="odd"><td class="name"><i>left_8bit_tensor</i>, <i>left_scales_tensor</i></td><td><b>round_8bit</b>'s of left {..., sum_length}: x in a linear layer</td></tr>
+<tr><td class="name"><i>right_8bit_tensor</i>, <i>right_scales_tensor</i></td><td><b>round_8bit</b>'s of right {columns, sum_length}: W</td></tr>
+<tr class="odd"><td class="name"><i>bias_tensor</i></td><td>{columns} bfloat16, or Tensor() for none</td></tr>
+<tr><td class="name"><i>add_onto_val</i></td><td>true: added onto what output holds; false: written over</td></tr>
+<tr class="odd"><td class="name"><i>epilogue_val</i></td><td>what is done to each pair of results as it is stored; not given: WgmmaMatmul8bitStore, nothing</td></tr>
+<tr><td class="name"><i>promotion_steps_val</i></td><td>every how many steps (WGMMA_MATMUL_8BIT_BLOCK_K values of k each) the tensor cores' sum moves into float registers; 0: never. Not given: WGMMA_MATMUL_8BIT_PROMOTION_STEPS</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>wgmma_matmul_8bit</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li>The promotion steps are less than 0.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr class="odd"><td class="name"><a href="linear_8bit_backward.htm">linear_8bit_backward</a></td><td>Work out the gradients of input, weight and bias</td></tr>
+<tr><td class="name"><a href="linear_8bit_forward.htm">linear_8bit_forward</a></td><td>Write output = input &#x00B7; weight&#x1D40; + bias with the product in 8 bits</td></tr>
+<tr class="odd"><td class="name"><a href="wgmma_matmul_8bit_check_shapes.htm">wgmma_matmul_8bit_check_shapes</a></td><td>Stop with a message unless the product&#x27;s tensors fit</td></tr>
+<tr><td class="name"><a href="wgmma_matmul_8bit_kernel.htm">wgmma_matmul_8bit_kernel</a></td><td>Work out one square of output with one warpgroup</td></tr>
+<tr class="odd"><td class="name"><a href="wgmma_matmul_8bit_tensor_map.htm">wgmma_matmul_8bit_tensor_map</a></td><td>Give TMA&#x27;s description of an E4M3 matrix&#x27;s tiles</td></tr>
+</table>
+</body></html>

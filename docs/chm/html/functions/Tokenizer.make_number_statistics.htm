@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tokenizer.make_number_statistics</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tokenizer.make_number_statistics</h1>
+<p class="lead">Return each number's mean and spread over some rows</p>
+<p class="place">Function in <a href="../files/tuner/structures/cost_model/Tokenizer.h.htm">tuner/structures/cost_model/Tokenizer.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/cost_model/Tokenizer.h"</b>
+
+<b>std::map&lt;std::string, NumberStatistic&gt; Tokenizer::make_number_statistics(</b>
+        <b>const std::vector&lt;KernelSettingRow&gt;&amp; </b><i>kernel_setting_rows</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tokenizer::make_number_statistics</b>() returns each number's mean and spread over some rows, after log2(1 + number), by its name. Only the rows that know the number count; a number no row knows, or one that never moves, gets spread 1, so it goes in unscaled.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_setting_rows</i></td><td>the rows, the first training batch's</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tokenizer::make_number_statistics</b>() returns each number's mean and spread over some rows, after log2(1 + number), by its name.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.list_number_names.htm">Tokenizer.list_number_names</a></td><td>Return the names of the numbers on one side of dictionary.json</td></tr>
+<tr><td class="name"><a href="Tokenizer.make_number_statistic.htm">Tokenizer.make_number_statistic</a></td><td>Return one number&#x27;s mean and spread over the rows that know it</td></tr>
+</table>
+</body></html>

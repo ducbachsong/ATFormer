@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>adamw_update_8bit</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>adamw_update_8bit</h1>
+<p class="lead">Do one AdamW step on all the parameters</p>
+<p class="place">Function in <a href="../files/kernels/adamw_8bit.cuh.htm">kernels/adamw_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/adamw_8bit.cuh"</b>
+
+<b>void adamw_update_8bit(</b><b>nv_bfloat16* </b><i>params_ptr</i><b>, </b><b>const nv_bfloat16* </b><i>grads_ptr</i><b>,</b>
+        <b>__nv_fp8_e4m3* </b><i>m_ptr</i><b>, </b><b>float* </b><i>m_scales_ptr</i><b>, </b><b>__nv_fp8_e4m3* </b><i>sqrt_v_ptr</i><b>,</b>
+        <b>float* </b><i>sqrt_v_scales_ptr</i><b>, </b><b>size_t </b><i>params_in_slice_val</i><b>,</b>
+        <b>size_t </b><i>decayed_count_val</i><b>, </b><b>const float* </b><i>grad_norm_ptr</i><b>,</b>
+        <b>float </b><i>max_norm_val</i><b>, </b><b>float </b><i>learning_rate_val</i><b>, </b><b>float </b><i>beta1_val</i><b>,</b>
+        <b>float </b><i>beta2_val</i><b>, </b><b>float </b><i>eps_val</i><b>, </b><b>float </b><i>weight_decay_val</i><b>, </b><b>int </b><i>t_val</i><b>,</b>
+        <b>float* </b><i>master_params_ptr</i><b>,</b>
+        <b>int </b><i>threads_per_block_val</i><b> = ADAMW_8BIT_THREADS_PER_BLOCK</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>adamw_update_8bit</b>() does one AdamW step on all the parameters: it checks the launch, counts and addresses, then launches <a href="adamw_8bit_kernel.htm"><b>adamw_8bit_kernel</b></a>().</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>params_ptr</i>, <i>grads_ptr</i></td><td>bfloat16: the parameters (matrices first) and their gradients</td></tr>
+<tr class="odd"><td class="name"><i>m_ptr</i>, <i>m_scales_ptr</i></td><td>m / scale, 1 byte per value; one scale per ADAMW_VALUES_PER_SCALE values; all 0 at the start</td></tr>
+<tr><td class="name"><i>sqrt_v_ptr</i>, <i>sqrt_v_scales_ptr</i></td><td>sqrt(v) / scale, the same</td></tr>
+<tr class="odd"><td class="name"><i>params_in_slice_val</i></td><td>values to update: this GPU's slice</td></tr>
+<tr><td class="name"><i>decayed_count_val</i></td><td>the first this many values get weight decay (the matrices)</td></tr>
+<tr class="odd"><td class="name"><i>grad_norm_ptr</i></td><td>norm of all the gradients</td></tr>
+<tr><td class="name"><i>max_norm_val</i></td><td>clip to this norm; 0: no clipping</td></tr>
+<tr class="odd"><td class="name"><i>learning_rate_val</i></td><td>the learning rate of this step</td></tr>
+<tr><td class="name"><i>beta1_val</i>, <i>beta2_val</i>, <i>eps_val</i></td><td>0.9, 0.95, 1e-8</td></tr>
+<tr class="odd"><td class="name"><i>weight_decay_val</i></td><td>0.1</td></tr>
+<tr><td class="name"><i>t_val</i></td><td>the step number: 1, 2, 3, ...</td></tr>
+<tr class="odd"><td class="name"><i>master_params_ptr</i></td><td>float copy of the params; nullptr: none</td></tr>
+<tr><td class="name"><i>threads_per_block_val</i></td><td>the block size: whole warps, at most HARDWARE_MAX_THREADS_PER_BLOCK; not given: ADAMW_8BIT_THREADS_PER_BLOCK. Any size gives the same bits; only the time changes.</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>adamw_update_8bit</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li><i>params_in_slice_val</i> or <i>decayed_count_val</i> is not a multiple of 4, or <i>decayed_count_val</i> is larger than <i>params_in_slice_val</i>.</li><li>A pointer does not start on the bytes its float4 loads need.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="adamw_8bit_kernel.htm">adamw_8bit_kernel</a></td><td>Do one AdamW step on every value</td></tr>
+<tr class="odd"><td class="name"><a href="check_threads_per_block.htm">check_threads_per_block</a></td><td>Stop with a message unless a launch&#x27;s block size is whole warps and within CUDA&#x27;s limit</td></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr class="odd"><td class="name"><a href="run_adamw_step.htm">run_adamw_step</a></td><td>Move every parameter one AdamW step against its gradient</td></tr>
+</table>
+</body></html>

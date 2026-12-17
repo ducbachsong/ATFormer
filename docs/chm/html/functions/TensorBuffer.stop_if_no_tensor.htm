@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>TensorBuffer.stop_if_no_tensor</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>TensorBuffer.stop_if_no_tensor</h1>
+<p class="lead">Stop with a message if there is no tensor k</p>
+<p class="place">Function in <a href="../files/common/tensor_buffer.cuh.htm">common/tensor_buffer.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor_buffer.cuh"</b>
+
+<b>void TensorBuffer::stop_if_no_tensor(</b><b>int </b><i>k</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>TensorBuffer::stop_if_no_tensor</b>() stops with a message if there is no tensor k.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>k</i></td><td>the index asked for</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>TensorBuffer::stop_if_no_tensor</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li><i>k</i> is less than 0, or not less than the number of tensors added.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="TensorBuffer.num_tensors.htm">TensorBuffer.num_tensors</a></td><td>Give how many tensors were added</td></tr>
+<tr class="odd"><td class="name"><a href="TensorBuffer.tensor.htm">TensorBuffer.tensor</a></td><td>Give tensor k, a view sharing the buffer&#x27;s memory</td></tr>
+</table>
+</body></html>

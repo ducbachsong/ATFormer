@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelObjectFile.make_file_stem_from_compiled_values</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelObjectFile.make_file_stem_from_compiled_values</h1>
+<p class="lead">Return the file name a copy's object file and log share</p>
+<p class="place">Function in <a href="../files/tuner/structures/build/KernelObjectFile.h.htm">tuner/structures/build/KernelObjectFile.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/build/KernelObjectFile.h"</b>
+
+<b>static std::string KernelObjectFile::make_file_stem_from_compiled_values(</b>
+        <b>const std::vector&lt;int&gt;&amp; </b><i>compiled_values</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>KernelObjectFile::make_file_stem_from_compiled_values</b>() returns the file name, without its extension, that a copy's object file and log share: its compiled knobs' values joined by "_".</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>compiled_values</i></td><td>one value for each compiled knob</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelObjectFile::make_file_stem_from_compiled_values</b>() returns the compiled knobs' values joined by &#x201C;_&#x201D;.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="KernelObjectFile.make_log_path.htm">KernelObjectFile.make_log_path</a></td><td>Return the path of a copy&#x27;s log</td></tr>
+<tr class="odd"><td class="name"><a href="build_kernel.htm">build_kernel</a></td><td>Compile the source once for each combination of the compiled knobs&#x27; values it is given</td></tr>
+</table>
+</body></html>

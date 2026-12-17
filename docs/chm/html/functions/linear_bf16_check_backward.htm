@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>linear_bf16_check_backward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>linear_bf16_check_backward</h1>
+<p class="lead">Stop with a message unless a backward's tensors fit</p>
+<p class="place">Function in <a href="../files/kernels/linear_8bit.cuh.htm">kernels/linear_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/linear_8bit.cuh"</b>
+
+<b>void linear_bf16_check_backward(</b><b>const char* </b><i>name_ptr</i><b>,</b>
+                                <b>const Tensor&amp; </b><i>input_grad_tensor</i><b>,</b>
+                                <b>const Tensor&amp; </b><i>weight_grad_tensor</i><b>,</b>
+                                <b>const Tensor&amp; </b><i>bias_grad_tensor</i><b>,</b>
+                                <b>const Tensor&amp; </b><i>output_grad_tensor</i><b>,</b>
+                                <b>const Tensor&amp; </b><i>input_tensor</i><b>,</b>
+                                <b>const Tensor&amp; </b><i>weight_tensor</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>linear_bf16_check_backward</b>() stops with a message unless a backward's tensors fit.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>name_ptr</i></td><td>the caller's name, for the message</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>linear_bf16_check_backward</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li>The shapes do not fit: input and input_grad {..., in_features}, output_grad {..., out_features} with the same rows, weight and weight_grad {out_features, in_features}, bias_grad {out_features} or none.</li><li>A tensor is not bfloat16.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="linear_8bit_backward.htm">linear_8bit_backward</a></td><td>Work out the gradients of input, weight and bias</td></tr>
+</table>
+</body></html>

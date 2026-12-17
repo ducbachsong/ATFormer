@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>build_kernel</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>build_kernel</h1>
+<p class="lead">Compile the source once for each combination of the compiled knobs' values it is given</p>
+<p class="place">Function in <a href="../files/tools/build_kernel.cpp.htm">tools/build_kernel.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/build_kernel.cpp</b>
+
+<b>std::vector&lt;KernelObjectFile&gt; build_kernel(</b>
+        <b>const KernelBuildConfig&amp; </b><i>kernel_build_config</i><b>,</b>
+        <b>const std::vector&lt;std::vector&lt;int&gt;&gt;&amp; </b><i>compiled_combinations</i><b>,</b>
+        <b>const std::string&amp; </b><i>source_path</i><b>, </b><b>const std::string&amp; </b><i>kernel_flags_path</i><b>,</b>
+        <b>const std::string&amp; </b><i>build_folder</i><b> = default_build_folder</b><b>);</b></pre>
+<h2>Description</h2>
+<p><a href="../programs/build_kernel.htm"><b>build_kernel</b></a>() compiles the source once for each combination of the compiled knobs' values it is given, all at once, each into its own object file with its log beside it, and returns every copy with how its build ended.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_build_config</i></td><td>the kernel, for its name and its knobs</td></tr>
+<tr class="odd"><td class="name"><i>compiled_combinations</i></td><td>the combinations to build, as <a href="make_compiled_combinations.htm"><b>make_compiled_combinations</b></a>() gives them</td></tr>
+<tr><td class="name"><i>source_path</i></td><td>the kernel's copy file, which nvcc compiles</td></tr>
+<tr class="odd"><td class="name"><i>kernel_flags_path</i></td><td>the kernel's flags, as <a href="write_kernel_flags.htm"><b>write_kernel_flags</b></a>() writes them</td></tr>
+<tr><td class="name"><i>build_folder</i></td><td>where the kernel's folder of object files goes; default_build_folder when not given</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><a href="../programs/build_kernel.htm"><b>build_kernel</b></a>() returns every copy with how its build ended.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/build_kernel.htm">build_kernel (program)</a></td><td>Build the timing program for one kernel</td></tr>
+<tr class="odd"><td class="name"><a href="CompiledKnob.count_compiled_combinations.htm">CompiledKnob.count_compiled_combinations</a></td><td>Return how many combinations of the compiled knobs&#x27; values there are</td></tr>
+<tr><td class="name"><a href="CompiledKnob.get_compiled_knobs.htm">CompiledKnob.get_compiled_knobs</a></td><td>Return the kernel&#x27;s compiled knobs</td></tr>
+<tr class="odd"><td class="name"><a href="KernelCopyBuildResult.has_built.htm">KernelCopyBuildResult.has_built</a></td><td>Return whether nvcc built the copy</td></tr>
+<tr><td class="name"><a href="KernelObjectFile.cpu_count.htm">KernelObjectFile.cpu_count</a></td><td>Return how many commands the machine can run at once</td></tr>
+<tr class="odd"><td class="name"><a href="KernelObjectFile.get_all_commands.htm">KernelObjectFile.get_all_commands</a></td><td>Return the nvcc commands of the copies, in their order</td></tr>
+<tr><td class="name"><a href="KernelObjectFile.make_file_stem_from_compiled_values.htm">KernelObjectFile.make_file_stem_from_compiled_values</a></td><td>Return the file name a copy&#x27;s object file and log share</td></tr>
+<tr class="odd"><td class="name"><a href="KernelObjectFile.make_log_path.htm">KernelObjectFile.make_log_path</a></td><td>Return the path of a copy&#x27;s log</td></tr>
+<tr><td class="name"><a href="KernelObjectFile.run_commands_in_parallel.htm">KernelObjectFile.run_commands_in_parallel</a></td><td>Run every copy&#x27;s nvcc command</td></tr>
+<tr class="odd"><td class="name"><a href="build_command.htm">build_command</a></td><td>Return the nvcc command that compiles the source into an object file at the compiled knobs&#x27; values</td></tr>
+<tr><td class="name"><a href="print_build_start.htm">print_build_start</a></td><td>Print the line that starts the build</td></tr>
+<tr class="odd"><td class="name"><a href="print_kernel_copy_build_result.htm">print_kernel_copy_build_result</a></td><td>Print one line for a copy whose build ended</td></tr>
+</table>
+</body></html>

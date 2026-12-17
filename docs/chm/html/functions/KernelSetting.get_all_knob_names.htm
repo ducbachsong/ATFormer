@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelSetting.get_all_knob_names</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelSetting.get_all_knob_names</h1>
+<p class="lead">Return the knobs' names from a settings file's first line</p>
+<p class="place">Function in <a href="../files/tuner/structures/run/KernelSetting.h.htm">tuner/structures/run/KernelSetting.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/run/KernelSetting.h"</b>
+
+<b>static std::vector&lt;std::string&gt; KernelSetting::get_all_knob_names(</b>
+        <b>const std::string&amp; </b><i>settings_path</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>KernelSetting::get_all_knob_names</b>() returns the knobs' names from a settings file's first line, in the order its settings give their values.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>settings_path</i></td><td>the settings file to read</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelSetting::get_all_knob_names</b>() returns the knobs' names from a settings file's first line, in the order its settings give their values.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>cannot_open</b> (&#x201C;cannot open the file&#x201D;)</td><td><i>settings_path</i> cannot be opened.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/time_kernel_settings.htm">time_kernel_settings (program)</a></td><td>Time one kernel&#x27;s settings, as the training&#x27;s timing worker</td></tr>
+<tr class="odd"><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr><td class="name"><a href="CompiledKnob.find_compiled_knob_places.htm">CompiledKnob.find_compiled_knob_places</a></td><td>Return where each compiled knob&#x27;s value sits in a line of the data set</td></tr>
+</table>
+</body></html>

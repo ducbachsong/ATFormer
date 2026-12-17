@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>write_data_set</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>write_data_set</h1>
+<p class="lead">Write a kernel's data set of settings</p>
+<p class="place">Program</p>
+<h2>Synopsis</h2>
+<pre><b>make data</b>
+<b>build/write_data_set</b></pre>
+<h2>Description</h2>
+<p><b>write_data_set</b> writes the data set of the kernel that <b>built_kernel_name</b> names in <i>tuner/config.h</i>. It runs on the CPU, from the repository's root, before the build and the training, which both read the file.</p>
+<p>The data set holds <b>data_set_settings</b> different settings, or every one when the kernel has fewer. Each knob's value is picked at random from its list in <i>data_set_config.json</i>, by a Gaussian over the values' places in the list. The seed is new each run, so each data set is a new pick.</p>
+<p>It prints the path of the file it wrote.</p>
+<h2>Exit status</h2>
+<table class="list">
+<tr><th>Status</th><th>Meaning</th></tr>
+<tr><td class="name"><b>0</b></td><td>The data set was written.</td></tr>
+<tr class="odd"><td class="name"><b>1</b></td><td>An error stopped it; it prints the error.</td></tr>
+</table>
+<h2>Files</h2>
+<table class="list">
+<tr><th>File</th><th>What it is for</th></tr>
+<tr><td class="name"><i>configs/kernels_build_config.json</i></td><td>the kernel and its knobs</td></tr>
+<tr class="odd"><td class="name"><i>configs/data_set_config.json</i></td><td>each knob's values</td></tr>
+<tr><td class="name"><i>data/&lt;kernel&gt;.csv</i></td><td>written: the knobs' names on the first line, then one setting a line</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="build_kernel.htm">build_kernel (program)</a></td><td>Build the timing program for one kernel</td></tr>
+<tr class="odd"><td class="name"><a href="train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr><td class="name"><a href="../functions/KernelBuildConfig.read_kernel_build_config.htm">KernelBuildConfig.read_kernel_build_config</a></td><td>Return the kernel with this name from kernels_build_config.json and data_set_config.json</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/write_kernel_settings.htm">write_kernel_settings</a></td><td>Write a kernel&#x27;s data set of settings to a CSV file</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>time_filled_kernel_settings</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>time_filled_kernel_settings</h1>
+<p class="lead">Time each setting the model filled in and return its TFLOP/s</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>std::vector&lt;double&gt; time_filled_kernel_settings(</b><b>TimingWorker&amp; </b><i>timing_worker</i><b>,</b>
+        <b>std::set&lt;std::vector&lt;int&gt;&gt;&amp; </b><i>crashed_compiled_values</i><b>,</b>
+        <b>const std::vector&lt;std::size_t&gt;&amp; </b><i>compiled_knob_places</i><b>,</b>
+        <b>const std::vector&lt;FilledKernelSetting&gt;&amp; </b><i>filled_kernel_settings</i><b>,</b>
+        <b>int </b><i>warmup_run_count</i><b>, </b><b>int </b><i>timed_run_count</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>time_filled_kernel_settings</b>() times each setting the model filled in and returns its TFLOP/s, in the same order: 0 for one that did not run, whether it failed or ran too slow.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>timing_worker</i></td><td>the worker that times the settings; a new one takes its place when a setting crashes</td></tr>
+<tr class="odd"><td class="name"><i>crashed_compiled_values</i></td><td>the copies that crashed, by their compiled knobs' values; a new crash is added</td></tr>
+<tr><td class="name"><i>compiled_knob_places</i></td><td>where each compiled knob's value sits in a setting</td></tr>
+<tr class="odd"><td class="name"><i>filled_kernel_settings</i></td><td>the settings, every knob filled in</td></tr>
+<tr><td class="name"><i>warmup_run_count</i></td><td>runs before the timed ones, not counted</td></tr>
+<tr class="odd"><td class="name"><i>timed_run_count</i></td><td>runs whose mean is a setting's time</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>time_filled_kernel_settings</b>() returns its TFLOP/s, in the same order: 0 for one that did not run, whether it failed or ran too slow.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="KernelRunResult.has_run.htm">KernelRunResult.has_run</a></td><td>Return whether the kernel ran to the end, so its numbers can be used</td></tr>
+<tr><td class="name"><a href="run_validation.htm">run_validation</a></td><td>Measure the model at the validation shapes</td></tr>
+<tr class="odd"><td class="name"><a href="time_kernel_setting.htm">time_kernel_setting</a></td><td>Time one setting through the timing worker and return how its run ended</td></tr>
+</table>
+</body></html>

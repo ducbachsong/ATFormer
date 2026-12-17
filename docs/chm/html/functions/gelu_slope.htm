@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>gelu_slope</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>gelu_slope</h1>
+<p class="lead">Give gelu'(x), the slope the backward multiplies output_grad by</p>
+<p class="place">Function in <a href="../files/kernels/gelu.cuh.htm">kernels/gelu.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/gelu.cuh"</b>
+
+<b>__device__ float gelu_slope(</b><b>float </b><i>x_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>gelu_slope</b>() gives gelu'(x), the slope the backward multiplies output_grad by. 1 - tanh&#x00B2; reuses the tanh.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>x_val</i></td><td>one input value</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>gelu_slope</b>() returns gelu'(x), the slope the backward multiplies output_grad by.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="GeluBf16BackwardEpilogue.with_side.htm">GeluBf16BackwardEpilogue.with_side</a></td><td>Give the pair times gelu&#x27; of the pair&#x27;s gelu_input</td></tr>
+<tr class="odd"><td class="name"><a href="category_head_input_grad_kernel.htm">category_head_input_grad_kernel</a></td><td>Write one value of the GELU input&#x27;s gradient</td></tr>
+</table>
+</body></html>

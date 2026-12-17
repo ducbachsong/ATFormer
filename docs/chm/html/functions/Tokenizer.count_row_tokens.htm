@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tokenizer.count_row_tokens</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tokenizer.count_row_tokens</h1>
+<p class="lead">Return how many tokens a row has</p>
+<p class="place">Function in <a href="../files/tuner/structures/cost_model/Tokenizer.h.htm">tuner/structures/cost_model/Tokenizer.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/cost_model/Tokenizer.h"</b>
+
+<b>std::size_t Tokenizer::count_row_tokens(</b><b>std::size_t </b><i>knob_count</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tokenizer::count_row_tokens</b>() returns how many tokens a row has: the kernel's, one for each knob and one for each field.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>knob_count</i></td><td>how many knobs a setting has</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tokenizer::count_row_tokens</b>() returns how many tokens a row has: the kernel's, one for each knob and one for each field.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.list_field_names.htm">Tokenizer.list_field_names</a></td><td>Return the names of a row&#x27;s fields after the kernel and the knobs</td></tr>
+<tr><td class="name"><a href="make_fill_batch.htm">make_fill_batch</a></td><td>Return the settings as they stand, laid out as the model reads them</td></tr>
+<tr class="odd"><td class="name"><a href="make_grpo_batch.htm">make_grpo_batch</a></td><td>Return a GRPO step&#x27;s rows laid out as the model reads them</td></tr>
+<tr><td class="name"><a href="make_train_batch.htm">make_train_batch</a></td><td>Return a pretraining batch&#x27;s rows laid out as the model reads them</td></tr>
+</table>
+</body></html>

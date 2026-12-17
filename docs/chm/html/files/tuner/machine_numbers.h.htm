@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>tuner/machine_numbers.h</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>machine_numbers.h</h1><p class="place">File in <a href="index.htm">tuner/</a></p><p>Reads the numbers that describe the GPU the tuner runs on and stay the same all through a run: its SMs, its L2, its top SM clock, its FP8 peak and memory bandwidth, and the driver&#x27;s and CUDA&#x27;s versions. Each setting&#x27;s row holds them, by dictionary.json&#x27;s names, so a model trained on one GPU learns what holds there.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/read_machine_numbers.htm">read_machine_numbers</a></td><td>Return the GPU&#x27;s numbers, by their names in dictionary.json</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/read_device_attribute.htm">read_device_attribute</a></td><td>Return one of the GPU&#x27;s attributes, as CUDA gives it</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/compute_peak_fp8_tflops.htm">compute_peak_fp8_tflops</a></td><td>Return the tensor cores&#x27; FP8 peak at the GPU&#x27;s top SM clock</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/compute_peak_bandwidth_gigabytes_per_second.htm">compute_peak_bandwidth_gigabytes_per_second</a></td><td>Return the memory&#x27;s peak bandwidth, in GB/s</td></tr>
+</table>
+</body></html>

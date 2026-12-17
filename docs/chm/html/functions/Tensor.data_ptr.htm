@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tensor.data_ptr</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tensor.data_ptr</h1>
+<p class="lead">Give the address alone, any dtype</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>void* Tensor::data_ptr(</b><b>) const;</b>
+
+<b>template &lt;typename T&gt;</b>
+<b>T* Tensor::data_ptr(</b><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tensor::data_ptr</b>() gives the address alone, any dtype: for alignment checks, and for cuBLAS.</p>
+<p><b>Tensor::data_ptr</b>() gives the first value's address as T*; the wrong T stops the program.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>T</i></td><td>float, half, nv_bfloat16, int or __nv_fp8_e4m3: the tensor's dtype</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tensor::data_ptr</b>() returns the address alone, any dtype: for alignment checks, and for cuBLAS.</p>
+</body></html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>tuner/timing_worker.h</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>timing_worker.h</h1><p class="place">File in <a href="index.htm">tuner/</a></p><p>How the training program and its workers work together. The training program starts the kernel&#x27;s timing program, build/&lt;kernel&gt;/&lt;kernel&gt;, as a process of its own, and the two talk through two pipes, one line at a time: the training program sends a request, the run counts and a setting&#x27;s values, and the worker answers with how the setting&#x27;s run ended, its milliseconds and its TFLOP/s, and the GPU&#x27;s state after it. A setting that crashes the GPU breaks the CUDA context of the process that ran it, so only the worker is lost: the training program sees it stop answering, counts the setting as crashed and starts a new worker.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/make_timing_program_path.htm">make_timing_program_path</a></td><td>Return the path of a kernel&#x27;s timing program, which make build links</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/start_timing_worker.htm">start_timing_worker</a></td><td>Start a worker that runs the timing program</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/request_timing.htm">request_timing</a></td><td>Ask the worker to time one setting and return how its run ended</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/stop_timing_worker.htm">stop_timing_worker</a></td><td>End a worker that still answers</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../functions/kill_timing_worker.htm">kill_timing_worker</a></td><td>End a worker at once</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="../../functions/close_timing_worker_pipes.htm">close_timing_worker_pipes</a></td><td>Close this program&#x27;s ends of a worker&#x27;s pipes</td></tr>
+<tr><td class="number">7</td><td class="name"><a href="../../functions/write_line.htm">write_line</a></td><td>Write one line into a pipe</td></tr>
+<tr class="odd"><td class="number">8</td><td class="name"><a href="../../functions/read_reply_line.htm">read_reply_line</a></td><td>Return the worker&#x27;s next line</td></tr>
+<tr><td class="number">9</td><td class="name"><a href="../../functions/make_timing_request_line.htm">make_timing_request_line</a></td><td>Return a request as one line</td></tr>
+<tr class="odd"><td class="number">10</td><td class="name"><a href="../../functions/read_timing_request.htm">read_timing_request</a></td><td>Return the request one line holds</td></tr>
+<tr><td class="number">11</td><td class="name"><a href="../../functions/make_timing_reply_line.htm">make_timing_reply_line</a></td><td>Return an answer as one line</td></tr>
+<tr class="odd"><td class="number">12</td><td class="name"><a href="../../functions/read_timing_reply.htm">read_timing_reply</a></td><td>Return the answer one line holds, as make_timing_reply_line writes it</td></tr>
+<tr><td class="number">13</td><td class="name"><a href="../../functions/read_gpu_state.htm">read_gpu_state</a></td><td>Read the GPU&#x27;s state from the rest of an answer line</td></tr>
+<tr class="odd"><td class="number">14</td><td class="name"><a href="../../functions/make_status_text.htm">make_status_text</a></td><td>Return the word dictionary.json&#x27;s status uses for how a run ended</td></tr>
+<tr><td class="number">15</td><td class="name"><a href="../../functions/read_status_text.htm">read_status_text</a></td><td>Return how a run ended from dictionary.json&#x27;s word for it</td></tr>
+</table>
+</body></html>

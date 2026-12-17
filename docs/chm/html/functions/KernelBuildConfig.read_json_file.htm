@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelBuildConfig.read_json_file</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelBuildConfig.read_json_file</h1>
+<p class="lead">Return a JSON file as it is, its keys in the file's order</p>
+<p class="place">Function in <a href="../files/tuner/structures/build/KernelBuildConfig.h.htm">tuner/structures/build/KernelBuildConfig.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/build/KernelBuildConfig.h"</b>
+
+<b>static nlohmann::ordered_json KernelBuildConfig::read_json_file(</b>
+        <b>const std::string&amp; </b><i>path</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>KernelBuildConfig::read_json_file</b>() returns a JSON file as it is, its keys in the file's order.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>path</i></td><td>the file to read</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelBuildConfig::read_json_file</b>() returns a JSON file as it is, its keys in the file's order.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>cannot_open</b> (&#x201C;cannot open the file&#x201D;)</td><td><i>path</i> cannot be opened.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="KernelBuildConfig.read_kernels_build_config.htm">KernelBuildConfig.read_kernels_build_config</a></td><td>Return the kernels in kernels_build_config.json</td></tr>
+</table>
+</body></html>

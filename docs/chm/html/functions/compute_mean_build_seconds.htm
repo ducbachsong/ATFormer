@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>compute_mean_build_seconds</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>compute_mean_build_seconds</h1>
+<p class="lead">Return how long a copy took to build on average</p>
+<p class="place">Function in <a href="../files/tools/build_kernel.cpp.htm">tools/build_kernel.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/build_kernel.cpp</b>
+
+<b>double compute_mean_build_seconds(</b>
+        <b>const std::vector&lt;KernelObjectFile&gt;&amp; </b><i>kernel_object_files</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>compute_mean_build_seconds</b>() returns how long a copy took to build on average, over every copy, failed builds included: the time one core spends on one copy.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_object_files</i></td><td>every copy <a href="../programs/build_kernel.htm"><b>build_kernel</b></a>() returned</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>compute_mean_build_seconds</b>() returns how long a copy took to build on average, over every copy, failed builds included: the time one core spends on one copy.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/build_kernel.htm">build_kernel (program)</a></td><td>Build the timing program for one kernel</td></tr>
+</table>
+</body></html>

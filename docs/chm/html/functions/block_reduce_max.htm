@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>block_reduce_max</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>block_reduce_max</h1>
+<p class="lead">Give the largest value_val over the block</p>
+<p class="place">Function in <a href="../files/common/cuda_common.h.htm">common/cuda_common.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/cuda_common.h"</b>
+
+<b>__device__ float block_reduce_max(</b><b>float </b><i>value_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>block_reduce_max</b>() gives the largest <i>value_val</i> over the block, in every thread, as <a href="block_reduce_sum.htm"><b>block_reduce_sum</b></a>().</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>value_val</i></td><td>this thread's part</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>block_reduce_max</b>() returns the largest <i>value_val</i> over the block, in every thread, as <a href="block_reduce_sum.htm"><b>block_reduce_sum</b></a>().</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="warp_reduce_max.htm">warp_reduce_max</a></td><td>Give the largest value_val over the warp&#x27;s HARDWARE_THREADS_PER_WARP threads</td></tr>
+</table>
+</body></html>

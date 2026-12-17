@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>has_hidden_knobs</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>has_hidden_knobs</h1>
+<p class="lead">Return whether any of the settings still has a hidden knob</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>bool is_filling = has_hidden_knobs(</b><b>filled_kernel_settings</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>has_hidden_knobs</b>() returns whether any of the settings still has a hidden knob.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>filled_kernel_settings</i></td><td>the settings</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>has_hidden_knobs</b>() returns true if any of the settings still has a hidden knob, and false otherwise.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="fill_knobs_by_likeliest_values.htm">fill_knobs_by_likeliest_values</a></td><td>Fill in every hidden knob with its likeliest value</td></tr>
+<tr class="odd"><td class="name"><a href="fill_knobs_by_sampling.htm">fill_knobs_by_sampling</a></td><td>Fill in every hidden knob, each value drawn by the model&#x27;s chances</td></tr>
+</table>
+</body></html>

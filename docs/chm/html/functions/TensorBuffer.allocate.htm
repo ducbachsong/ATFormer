@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>TensorBuffer.allocate</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>TensorBuffer.allocate</h1>
+<p class="lead">Get one zeroed allocation for every tensor added</p>
+<p class="place">Function in <a href="../files/common/tensor_buffer.cuh.htm">common/tensor_buffer.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor_buffer.cuh"</b>
+
+<b>void TensorBuffer::allocate(</b><b>DType </b><i>dtype</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>TensorBuffer::allocate</b>() gets one zeroed allocation for every tensor added; each tensor and group becomes a view of its part.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>dtype</i></td><td>of every value</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>TensorBuffer::allocate</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li>It is called a second time.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="TensorBuffer.numel.htm">TensorBuffer.numel</a></td><td>Give how many values all the tensors hold</td></tr>
+<tr class="odd"><td class="name"><a href="TensorBuffer.numel_of.htm">TensorBuffer.numel_of</a></td><td>Give how many values a shape holds</td></tr>
+</table>
+</body></html>

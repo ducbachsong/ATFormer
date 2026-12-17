@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>TensorBuffer.zeros_like</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>TensorBuffer.zeros_like</h1>
+<p class="lead">Make a buffer with other's tensors and groups</p>
+<p class="place">Function in <a href="../files/common/tensor_buffer.cuh.htm">common/tensor_buffer.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor_buffer.cuh"</b>
+
+<b>TensorBuffer TensorBuffer::zeros_like(</b><b>const TensorBuffer&amp; </b><i>other</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>TensorBuffer::zeros_like</b>() makes a buffer with other's tensors and groups, in memory of its own, all zeros: grads laid out as params.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>other</i></td><td>the buffer to copy the layout of</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>TensorBuffer::zeros_like</b>() returns the new buffer.</p>
+</body></html>

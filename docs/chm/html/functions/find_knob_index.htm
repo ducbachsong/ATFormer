@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>find_knob_index</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>find_knob_index</h1>
+<p class="lead">Return where a knob's value sits in a setting</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>std::size_t find_knob_index(</b><b>const std::vector&lt;std::string&gt;&amp; </b><i>knob_names</i><b>,</b>
+                            <b>const std::string&amp; </b><i>knob_name</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>find_knob_index</b>() returns where a knob's value sits in a setting: its place among the knobs' names.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>knob_names</i></td><td>the knobs' names, in the order the settings give their values</td></tr>
+<tr class="odd"><td class="name"><i>knob_name</i></td><td>the knob</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>find_knob_index</b>() returns where a knob's value sits in a setting: its place among the knobs' names.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>not_found</b> (&#x201C;not found&#x201D;)</td><td><i>knob_names</i> does not hold <i>knob_name</i>.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="compute_next_knob_distributions.htm">compute_next_knob_distributions</a></td><td>Return each setting&#x27;s chances for the hidden knob the model is surest of</td></tr>
+<tr class="odd"><td class="name"><a href="fill_knob.htm">fill_knob</a></td><td>Write a value into one hidden knob of a setting the model fills in</td></tr>
+<tr><td class="name"><a href="make_grpo_batch.htm">make_grpo_batch</a></td><td>Return a GRPO step&#x27;s rows laid out as the model reads them</td></tr>
+</table>
+</body></html>

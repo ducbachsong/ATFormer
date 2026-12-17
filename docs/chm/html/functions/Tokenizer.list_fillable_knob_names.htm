@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tokenizer.list_fillable_knob_names</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tokenizer.list_fillable_knob_names</h1>
+<p class="lead">Return the knobs a row can hide, in the setting's order</p>
+<p class="place">Function in <a href="../files/tuner/structures/cost_model/Tokenizer.h.htm">tuner/structures/cost_model/Tokenizer.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/cost_model/Tokenizer.h"</b>
+
+<b>std::vector&lt;std::string&gt; Tokenizer::list_fillable_knob_names(</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>knob_names</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tokenizer::list_fillable_knob_names</b>() returns the knobs a row can hide, in the setting's order: every knob read by its value. The sizes are always shown: they are the shape the model writes a setting for.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>knob_names</i></td><td>the knobs' names, in the order the setting gives their values</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tokenizer::list_fillable_knob_names</b>() returns the knobs a row can hide, in the setting's order: every knob read by its value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.is_size_knob.htm">Tokenizer.is_size_knob</a></td><td>Return whether a knob is a size</td></tr>
+<tr><td class="name"><a href="make_train_batch.htm">make_train_batch</a></td><td>Return a pretraining batch&#x27;s rows laid out as the model reads them</td></tr>
+</table>
+</body></html>

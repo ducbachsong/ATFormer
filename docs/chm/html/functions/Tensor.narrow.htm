@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tensor.narrow</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tensor.narrow</h1>
+<p class="lead">Give some rows</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>Tensor Tensor::narrow(</b><b>int </b><i>dim</i><b>, </b><b>size_t </b><i>start</i><b>, </b><b>size_t </b><i>length</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tensor::narrow</b>() gives some rows: rows 1 and 2 of a 4x3 tensor are narrow(0, 1, 2), a 2x3 tensor.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>dim</i></td><td>only 0: other dims would not be in row order</td></tr>
+<tr class="odd"><td class="name"><i>start</i>, <i>length</i></td><td>the first row and how many</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tensor::narrow</b>() returns some rows: rows 1 and 2 of a 4x3 tensor are narrow(0, 1, 2), a 2x3 tensor.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li><i>dim</i> is not 0.</li><li><i>start</i> + <i>length</i> goes past dim 0's values.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tensor.Tensor.htm">Tensor.Tensor</a></td><td>Make a tensor with no values</td></tr>
+</table>
+</body></html>

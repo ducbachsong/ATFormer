@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_learning_rate</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_learning_rate</h1>
+<p class="lead">Return a step's learning rate within its stage</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>float make_learning_rate(</b><b>int </b><i>stage_step_number</i><b>, </b><b>int </b><i>stage_steps</i><b>,</b>
+                         <b>int </b><i>stage_warmup_steps</i><b>, </b><b>float </b><i>peak_learning_rate</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_learning_rate</b>() returns a step's learning rate within its stage: a straight line up to the stage's peak over its first warmup steps, then half a cosine down to min_learning_rate at its last step.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>stage_step_number</i></td><td>which step of its stage this is, from 1</td></tr>
+<tr class="odd"><td class="name"><i>stage_steps</i></td><td>the stage's steps in all</td></tr>
+<tr><td class="name"><i>stage_warmup_steps</i></td><td>the stage's steps that rise to the peak</td></tr>
+<tr class="odd"><td class="name"><i>peak_learning_rate</i></td><td>the stage's peak</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_learning_rate</b>() returns a step's learning rate within its stage: a straight line up to the stage's peak over its first warmup steps, then half a cosine down to min_learning_rate at its last step.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+</table>
+</body></html>

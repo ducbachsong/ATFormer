@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>tensor_convert</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>tensor_convert</h1>
+<p class="lead">Launch tensor_convert_kernel for the dtype of from</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>template &lt;typename To&gt;</b>
+<b>void tensor_convert(</b><b>To* </b><i>to</i><b>, </b><b>const void* </b><i>from</i><b>, </b><b>DType </b><i>from_dtype</i><b>, </b><b>size_t </b><i>n</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>tensor_convert</b>() launches <a href="tensor_convert_kernel.htm"><b>tensor_convert_kernel</b></a>() for the dtype of <i>from</i>.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>to</i></td><td>the result</td></tr>
+<tr class="odd"><td class="name"><i>from</i></td><td>the values</td></tr>
+<tr><td class="name"><i>from_dtype</i></td><td>float, half or bfloat16</td></tr>
+<tr class="odd"><td class="name"><i>n</i></td><td>how many</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>tensor_convert</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tensor.copy_.htm">Tensor.copy_</a></td><td>Copy other&#x27;s values in</td></tr>
+<tr class="odd"><td class="name"><a href="tensor_convert_kernel.htm">tensor_convert_kernel</a></td><td>Convert n values between float dtypes</td></tr>
+</table>
+</body></html>

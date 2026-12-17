@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>wgmma_matmul_8bit_descriptor</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>wgmma_matmul_8bit_descriptor</h1>
+<p class="lead">Give the WGMMA descriptor of a tile in shared memory</p>
+<p class="place">Function in <a href="../files/kernels/linear_8bit.cuh.htm">kernels/linear_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/linear_8bit.cuh"</b>
+
+<b>uint64_t left_descriptor_val = wgmma_matmul_8bit_descriptor(</b><b>left_tile_ptr</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>wgmma_matmul_8bit_descriptor</b>() gives the WGMMA descriptor of a tile in shared memory, (it counts bytes).</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>tile_ptr</i></td><td>the tile's first value to read, in shared memory</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>wgmma_matmul_8bit_descriptor</b>() returns the WGMMA descriptor of a tile in shared memory, (it counts bytes).</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="wgmma_matmul_8bit_multiply_add.htm">wgmma_matmul_8bit_multiply_add</a></td><td>Add left tile &#x00B7; right tile&#x1D40; into the sums on the E4M3 tensor cores</td></tr>
+</table>
+</body></html>

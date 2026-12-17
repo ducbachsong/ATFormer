@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>fill_knob</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>fill_knob</h1>
+<p class="lead">Write a value into one hidden knob of a setting the model fills in</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void fill_knob(</b><b>FilledKernelSetting&amp; </b><i>filled_kernel_setting</i><b>,</b>
+               <b>const std::string&amp; </b><i>knob_name</i><b>, </b><b>int </b><i>knob_value</i><b>,</b>
+               <b>const std::vector&lt;std::string&gt;&amp; </b><i>knob_names</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>fill_knob</b>() writes a value into one hidden knob of a setting the model fills in: the knob is hidden no more, and it is the last one filled so far.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>filled_kernel_setting</i></td><td>the setting; written</td></tr>
+<tr class="odd"><td class="name"><i>knob_name</i></td><td>the hidden knob</td></tr>
+<tr><td class="name"><i>knob_value</i></td><td>the value the model chose for it</td></tr>
+<tr class="odd"><td class="name"><i>knob_names</i></td><td>the knobs' names, in the order the setting gives their values</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>fill_knob</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="fill_knobs_by_likeliest_values.htm">fill_knobs_by_likeliest_values</a></td><td>Fill in every hidden knob with its likeliest value</td></tr>
+<tr class="odd"><td class="name"><a href="fill_knobs_by_sampling.htm">fill_knobs_by_sampling</a></td><td>Fill in every hidden knob, each value drawn by the model&#x27;s chances</td></tr>
+<tr><td class="name"><a href="find_knob_index.htm">find_knob_index</a></td><td>Return where a knob&#x27;s value sits in a setting</td></tr>
+</table>
+</body></html>

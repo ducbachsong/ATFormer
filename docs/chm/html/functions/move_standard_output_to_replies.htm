@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>move_standard_output_to_replies</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>move_standard_output_to_replies</h1>
+<p class="lead">Return a descriptor of its own for the answers</p>
+<p class="place">Function in <a href="../files/tools/time_kernel_settings.cu.htm">tools/time_kernel_settings.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/time_kernel_settings.cu</b>
+
+<b>int move_standard_output_to_replies(</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>move_standard_output_to_replies</b>() returns a descriptor of its own for the answers, the pipe the training program reads, and points standard output at standard error, so nothing else this program or the kernel prints can land among the answers.</p>
+<h2>Return Value</h2>
+<p><b>move_standard_output_to_replies</b>() returns a descriptor of its own for the answers, the pipe the training program reads, and points standard output at standard error, so nothing else this program or the kernel prints can land among the answers.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>command_failed</b> (&#x201C;a command failed&#x201D;)</td><td><b>dup</b>() cannot copy the standard output's descriptor.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/time_kernel_settings.htm">time_kernel_settings (program)</a></td><td>Time one kernel&#x27;s settings, as the training&#x27;s timing worker</td></tr>
+</table>
+</body></html>

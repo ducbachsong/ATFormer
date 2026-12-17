@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tensor.equal</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tensor.equal</h1>
+<p class="lead">Tell if other holds the same values bit for bit</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>bool Tensor::equal(</b><b>const Tensor&amp; </b><i>other</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tensor::equal</b>() tells if other holds the same values bit for bit, as libtorch's a.equal(b).</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>other</i></td><td>any tensor</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tensor::equal</b>() returns true if other holds the same values bit for bit, as libtorch's a.equal(b), and false otherwise.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+</table>
+</body></html>

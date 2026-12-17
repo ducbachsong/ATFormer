@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_knob_value_text</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_knob_value_text</h1>
+<p class="lead">Return a knob and one of its values as one line of text</p>
+<p class="place">Function in <a href="../files/tests/test_dictionary.cpp.htm">tests/test_dictionary.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tests/test_dictionary.cpp</b>
+
+<b>std::string make_knob_value_text(</b><b>const std::string&amp; </b><i>knob_name</i><b>,</b>
+                                 <b>const std::string&amp; </b><i>value_text</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_knob_value_text</b>() returns a knob and one of its values as one line of text.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>knob_name</i></td><td>the knob</td></tr>
+<tr class="odd"><td class="name"><i>value_text</i></td><td>the value, as dictionary.json writes it; empty for the knob alone</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_knob_value_text</b>() returns a knob and one of its values as one line of text.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="add_kernel_values_without_token.htm">add_kernel_values_without_token</a></td><td>Add to the list every value of one kernel&#x27;s knobs that has no token id</td></tr>
+<tr class="odd"><td class="name"><a href="add_unused_knob_tokens.htm">add_unused_knob_tokens</a></td><td>Add to the list every knob token that no kernel&#x27;s settings can give</td></tr>
+<tr><td class="name"><a href="collect_used_knob_values.htm">collect_used_knob_values</a></td><td>Return every knob value some kernel takes</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>compute_mean_peak_percent</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>compute_mean_peak_percent</h1>
+<p class="lead">Return the percent of the FP8 peak the settings' mean TFLOP/s reaches</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>float compute_mean_peak_percent(</b><b>const std::vector&lt;double&gt;&amp; </b><i>setting_tflops</i><b>,</b>
+                                <b>double </b><i>peak_fp8_tflops</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>compute_mean_peak_percent</b>() returns the percent of the FP8 peak the settings' mean TFLOP/s reaches.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>setting_tflops</i></td><td>each setting's TFLOP/s; 0 for one that did not run</td></tr>
+<tr class="odd"><td class="name"><i>peak_fp8_tflops</i></td><td>the GPU's FP8 peak at its top SM clock</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>compute_mean_peak_percent</b>() returns the percent of the FP8 peak the settings' mean TFLOP/s reaches.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="convert_tflops_to_peak_percent.htm">convert_tflops_to_peak_percent</a></td><td>Return the percent of the FP8 peak a setting&#x27;s TFLOP/s reaches</td></tr>
+<tr><td class="name"><a href="run_validation.htm">run_validation</a></td><td>Measure the model at the validation shapes</td></tr>
+</table>
+</body></html>

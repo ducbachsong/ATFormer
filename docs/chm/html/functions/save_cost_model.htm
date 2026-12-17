@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>save_cost_model</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>save_cost_model</h1>
+<p class="lead">Save the model to its folder</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void save_cost_model(</b><b>const CostModelParameters&amp; </b><i>cost_model_parameters</i><b>,</b>
+                     <b>const nlohmann::ordered_json&amp; </b><i>model_config_json</i><b>,</b>
+                     <b>const std::string&amp; </b><i>model_folder</i><b>, </b><b>int </b><i>step_number</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>save_cost_model</b>() saves the model to its folder: model.safetensors, config.json and a copy of dictionary.json. Each file is written under another name first and renamed when whole, so a run stopped during a save leaves the last whole file.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>cost_model_parameters</i></td><td>the model's parameters</td></tr>
+<tr class="odd"><td class="name"><i>model_config_json</i></td><td>config.json, as <a href="make_model_config.htm"><b>make_model_config</b></a>() gives it</td></tr>
+<tr><td class="name"><i>model_folder</i></td><td>the folder to save to, as <a href="make_model_folder.htm"><b>make_model_folder</b></a>() gives it</td></tr>
+<tr class="odd"><td class="name"><i>step_number</i></td><td>the last step trained before the save</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>save_cost_model</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="copy_dictionary.htm">copy_dictionary</a></td><td>Copy dictionary.json beside the model</td></tr>
+<tr><td class="name"><a href="list_tensor_names.htm">list_tensor_names</a></td><td>Return the name of every one of the model&#x27;s tensors</td></tr>
+<tr class="odd"><td class="name"><a href="list_tensors.htm">list_tensors</a></td><td>Return every one of the model&#x27;s tensors</td></tr>
+<tr><td class="name"><a href="write_model_config.htm">write_model_config</a></td><td>Write config.json with the step the save comes after</td></tr>
+<tr class="odd"><td class="name"><a href="write_safetensors.htm">write_safetensors</a></td><td>Write the tensors into one safetensors file</td></tr>
+</table>
+</body></html>

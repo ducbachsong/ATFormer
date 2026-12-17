@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>wgmma_matmul_8bit_tensor_map</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>wgmma_matmul_8bit_tensor_map</h1>
+<p class="lead">Give TMA's description of an E4M3 matrix's tiles</p>
+<p class="place">Function in <a href="../files/kernels/linear_8bit.cuh.htm">kernels/linear_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/linear_8bit.cuh"</b>
+
+<b>CUtensorMap left_map_val = wgmma_matmul_8bit_tensor_map(</b>
+        <b>left_8bit_tensor.data_ptr(), </b><b>rows_val, </b><b>sum_length_val,</b>
+        <b>HARDWARE_WGMMA_M</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>wgmma_matmul_8bit_tensor_map</b>() gives TMA's description of an E4M3 matrix's tiles.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>matrix_ptr</i></td><td>its first byte, on a 16-byte piece</td></tr>
+<tr class="odd"><td class="name"><i>matrix_rows_val</i>, <i>matrix_bytes_per_row_val</i></td><td>its shape; bytes per row (= values: one E4M3 each) a multiple of 16</td></tr>
+<tr><td class="name"><i>box_rows_val</i></td><td>rows of a tile: HARDWARE_WGMMA_M or WGMMA_MATMUL_8BIT_BLOCK_COLUMNS</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>wgmma_matmul_8bit_tensor_map</b>() returns TMA's description of an E4M3 matrix's tiles.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li>The driver has no <b>cuTensorMapEncodeTiled</b>: it needs a driver for CUDA 12 or later.</li><li><b>cuTensorMapEncodeTiled</b> fails for the matrix.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr class="odd"><td class="name"><a href="wgmma_matmul_8bit.htm">wgmma_matmul_8bit</a></td><td>Write output = left_scale &#x00B7; right_scale &#x00B7; (left_8bit &#x00B7; right_8bit&#x1D40;) (+ bias) (+ output)</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>print_build_start</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>print_build_start</h1>
+<p class="lead">Print the line that starts the build</p>
+<p class="place">Function in <a href="../files/tools/build_kernel.cpp.htm">tools/build_kernel.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/build_kernel.cpp</b>
+
+<b>void print_build_start(</b><b>const std::string&amp; </b><i>kernel_name</i><b>,</b>
+                       <b>std::size_t </b><i>copy_count</i><b>, </b><b>std::size_t </b><i>combination_count</i><b>,</b>
+                       <b>std::size_t </b><i>worker_count</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>print_build_start</b>() prints the line that starts the build: the kernel, how many copies it builds (with build_mode data_set, how many the data set's settings use of how many there are) and how many build at once.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_name</i></td><td>the kernel's name</td></tr>
+<tr class="odd"><td class="name"><i>copy_count</i></td><td>how many copies the build has</td></tr>
+<tr><td class="name"><i>combination_count</i></td><td>how many combinations of the compiled knobs' values there are</td></tr>
+<tr class="odd"><td class="name"><i>worker_count</i></td><td>how many copies build at once</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>print_build_start</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="build_kernel.htm">build_kernel</a></td><td>Compile the source once for each combination of the compiled knobs&#x27; values it is given</td></tr>
+</table>
+</body></html>

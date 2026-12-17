@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>run_kernel_once</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>run_kernel_once</h1>
+<p class="lead">Launch the kernel once and time it</p>
+<p class="place">Function in <a href="../files/tuner/kernel_runs/attention_output_8bit_baseline_run.cuh.htm">tuner/kernel_runs/attention_output_8bit_baseline_run.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/kernel_runs/attention_output_8bit_baseline_run.cuh"</b>
+
+<b>KernelRunResult run_kernel_once(</b><b>const KernelInput&amp; </b><i>kernel_input</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>run_kernel_once</b>() is the run phase: it launches the kernel once, with the copy built for <i>kernel_input</i>'s compiled knobs and its launched knobs, and returns how the run ended and the milliseconds the kernel took on the GPU. When no copy was built for those compiled knobs, it launches nothing and returns compile_failed.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_input</i></td><td>what the kernel runs on; the kernel writes its output</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>run_kernel_once</b>() returns how the run ended and the milliseconds the kernel took on the GPU.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="kernel_copies.htm">kernel_copies</a></td><td>Return the table of the kernel&#x27;s compiled copies</td></tr>
+<tr class="odd"><td class="name"><a href="make_kernel_entry_view.htm">make_kernel_entry_view</a></td><td>Return the entry viewed at this run&#x27;s sizes</td></tr>
+<tr><td class="name"><a href="run_kernel_several_times.htm">run_kernel_several_times</a></td><td>Run the kernel warmup_run_count times without keeping the time</td></tr>
+<tr class="odd"><td class="name"><a href="time_kernel_launch.htm">time_kernel_launch</a></td><td>Call launch once and return how the run ended and the milliseconds it took on the GPU</td></tr>
+<tr><td class="name"><a href="time_requested_setting.htm">time_requested_setting</a></td><td>Time one requested setting and return how its run ended</td></tr>
+</table>
+</body></html>

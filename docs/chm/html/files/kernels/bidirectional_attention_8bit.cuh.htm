@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>kernels/bidirectional_attention_8bit.cuh</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>bidirectional_attention_8bit.cuh</h1><p class="place">File in <a href="index.htm">kernels/</a></p><p>Attention in which every token of a setting sees every other one, since a setting&#x27;s tokens are a set with no order. Query, key and value are rounded to E4M3 first, as main&#x27;s causal attention_8bit.cuh rounds them, and the sums run in float. A setting has few tokens, so one block holds all of one head&#x27;s tokens in shared memory.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/bidirectional_attention_8bit_forward.htm">bidirectional_attention_8bit_forward</a></td><td>Round query, key and value to E4M3 and write the attention over every token</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/bidirectional_attention_8bit_backward.htm">bidirectional_attention_8bit_backward</a></td><td>Write qkv_grad, the attention&#x27;s backward</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/bidirectional_attention_8bit_forward_kernel.htm">bidirectional_attention_8bit_forward_kernel</a></td><td>Write one (setting, head)&#x27;s attention and keep its probabilities</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/bidirectional_attention_8bit_backward_kernel.htm">bidirectional_attention_8bit_backward_kernel</a></td><td>Write one (setting, head)&#x27;s query, key and value gradients</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../functions/count_bidirectional_attention_8bit_shared_bytes.htm">count_bidirectional_attention_8bit_shared_bytes</a></td><td>Return the shared memory a block needs for one (setting, head)</td></tr>
+</table>
+</body></html>

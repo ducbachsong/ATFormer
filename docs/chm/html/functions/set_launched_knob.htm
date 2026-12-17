@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>set_launched_knob</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>set_launched_knob</h1>
+<p class="lead">Set a launched knob by its name</p>
+<p class="place">Function in <a href="../files/tuner/kernel_runs/attention_output_8bit_baseline_run.cuh.htm">tuner/kernel_runs/attention_output_8bit_baseline_run.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/kernel_runs/attention_output_8bit_baseline_run.cuh"</b>
+
+<b>bool set_launched_knob(</b><b>KernelInput&amp; </b><i>kernel_input</i><b>,</b>
+                       <b>const std::string&amp; </b><i>knob_name</i><b>, </b><b>int </b><i>knob_value</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>set_launched_knob</b>() sets a launched knob by its name, and says whether the knob is one of the kernel's launched knobs: the entry knows its own.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_input</i></td><td>what the kernel runs on; the knob changes in its entry</td></tr>
+<tr class="odd"><td class="name"><i>knob_name</i></td><td>the knob's name</td></tr>
+<tr><td class="name"><i>knob_value</i></td><td>its value</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>set_launched_knob</b>() returns true if the knob is one of the kernel's launched knobs: the entry knows its own, and false otherwise.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="set_kernel_knob.htm">set_kernel_knob</a></td><td>Set one of the kernel&#x27;s knobs by its name</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelSetting.open_settings_file</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelSetting.open_settings_file</h1>
+<p class="lead">Return a settings file opened for take_next_settings</p>
+<p class="place">Function in <a href="../files/tuner/structures/run/KernelSetting.h.htm">tuner/structures/run/KernelSetting.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/run/KernelSetting.h"</b>
+
+<b>static std::ifstream KernelSetting::open_settings_file(</b>
+        <b>const std::string&amp; </b><i>settings_path</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>KernelSetting::open_settings_file</b>() returns a settings file opened for take_next_settings, past its first line of names.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>settings_path</i></td><td>the settings file to open: a first line of names, then one setting a line</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelSetting::open_settings_file</b>() returns a settings file opened for take_next_settings, past its first line of names.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>cannot_open</b> (&#x201C;cannot open the file&#x201D;)</td><td><i>settings_path</i> cannot be opened.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="group_compiled_combinations.htm">group_compiled_combinations</a></td><td>Return the combinations of the compiled knobs&#x27; values the data set&#x27;s settings use</td></tr>
+</table>
+</body></html>

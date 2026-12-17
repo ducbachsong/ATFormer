@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>add_kernel_copy</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>add_kernel_copy</h1>
+<p class="lead">Add the copy of the kernel built for these compiled knobs' values</p>
+<p class="place">Function in <a href="../files/tuner/kernel_runs/attention_output_8bit_baseline_run.cuh.htm">tuner/kernel_runs/attention_output_8bit_baseline_run.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/kernel_runs/attention_output_8bit_baseline_run.cuh"</b>
+
+<b>template &lt;int... COMPILED_VALUES&gt;</b>
+<b>bool add_kernel_copy(</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>add_kernel_copy</b>() adds the copy of the kernel built for these compiled knobs' values, in kernels_build_config.json's order, to the table of copies. Returns true, so the kernel's kernel_copy.cu, which build_kernel.cpp writes, can call it when the program starts by keeping its result.</p>
+<h2>Return Value</h2>
+<p><b>add_kernel_copy</b>() returns true.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="kernel_copies.htm">kernel_copies</a></td><td>Return the table of the kernel&#x27;s compiled copies</td></tr>
+</table>
+</body></html>

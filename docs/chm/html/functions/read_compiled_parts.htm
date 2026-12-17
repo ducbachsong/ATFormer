@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>read_compiled_parts</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>read_compiled_parts</h1>
+<p class="lead">Read the parts of a stack line or a used line</p>
+<p class="place">Function in <a href="../files/tuner/compile_log.h.htm">tuner/compile_log.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/compile_log.h"</b>
+
+<b>void read_compiled_parts(</b><b>CompiledFunction&amp; </b><i>compiled_function</i><b>,</b>
+                         <b>const std::string&amp; </b><i>parts_text</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>read_compiled_parts</b>() reads the parts of a stack line or a used line, each a number and what it counts, into a function's numbers. A part that starts with no number, or counts something else, is left out.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>compiled_function</i></td><td>the function; written</td></tr>
+<tr class="odd"><td class="name"><i>parts_text</i></td><td>the parts, apart by commas</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>read_compiled_parts</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="read_compiled_line.htm">read_compiled_line</a></td><td>Read one line of the log into the functions</td></tr>
+<tr class="odd"><td class="name"><a href="trim_spaces.htm">trim_spaces</a></td><td>Return the text without the spaces at its start and end</td></tr>
+</table>
+</body></html>

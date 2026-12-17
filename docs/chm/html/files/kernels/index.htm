@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>kernels/</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>kernels/</h1><p>The cost model&#x27;s own layers, which its training runs on the GPU.</p><table class="list"><tr><th>#</th><th>Name</th><th>What it holds</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="adamw_8bit.cuh.htm">adamw_8bit.cuh</a></td><td>Gradient clipping and one AdamW step for a bfloat16 model, with m and v in 8 bits (FP8 E4M3)</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="attention_8bit.cuh.htm">attention_8bit.cuh</a></td><td>Query, key and value of a bfloat16 model rounded to 8 bits (FP8 E4M3, one scale per head row), and turned back</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="bidirectional_attention_8bit.cuh.htm">bidirectional_attention_8bit.cuh</a></td><td>Attention in which every token of a setting sees every other one, since a setting&#x27;s tokens are a set with no order</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="category_head.cuh.htm">category_head.cuh</a></td><td>The cost model&#x27;s last step, and its backward</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="cross_entropy_loss.cuh.htm">cross_entropy_loss.cuh</a></td><td>The cost model&#x27;s loss on its hidden knobs, and its gradient: at each token, the negative log of the softmax&#x27;s probability of the knob&#x27;s real value, times the token&#x27;s loss scale, added up</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="gelu.cuh.htm">gelu.cuh</a></td><td>GPT-2&#x27;s tanh GELU and its slope, in float, for one value: what the GELU kernels and their epilogues work out</td></tr>
+<tr><td class="number">7</td><td class="name"><a href="gelu_8bit.cuh.htm">gelu_8bit.cuh</a></td><td>GPT-2&#x27;s MLP GELU for a bfloat16 model whose linear layers multiply in 8 bits, done inside those layers&#x27; products</td></tr>
+<tr class="odd"><td class="number">8</td><td class="name"><a href="grad_norm.cuh.htm">grad_norm.cuh</a></td><td>The norm of all the bfloat16 gradients together, added onto one tensor at a time</td></tr>
+<tr><td class="number">9</td><td class="name"><a href="layer_norm.cuh.htm">layer_norm.cuh</a></td><td>LayerNorm in bfloat16</td></tr>
+<tr class="odd"><td class="number">10</td><td class="name"><a href="linear_8bit.cuh.htm">linear_8bit.cuh</a></td><td>A linear layer of a bfloat16 model with its three products in 8 bits (FP8 E4M3) on an H100&#x27;s tensor cores</td></tr>
+<tr><td class="number">11</td><td class="name"><a href="residual.cuh.htm">residual.cuh</a></td><td>The residual add in bfloat16, around each block&#x27;s attention and MLP</td></tr>
+<tr class="odd"><td class="number">12</td><td class="name"><a href="token_embedding.cuh.htm">token_embedding.cuh</a></td><td>The cost model&#x27;s first step and its backward</td></tr>
+</table>
+</body></html>

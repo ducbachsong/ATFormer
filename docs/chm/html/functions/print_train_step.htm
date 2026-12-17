@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>print_train_step</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>print_train_step</h1>
+<p class="lead">Print a training step on a line of its own when it is a print_loss_every-th one</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void print_train_step(</b><b>const TrainStepResult&amp; </b><i>train_step_result</i><b>,</b>
+                      <b>int </b><i>step_number</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>print_train_step</b>() prints a training step on a line of its own when it is a print_loss_every-th one: its number, its loss, the gradients' norm before clipping, the learning rate, how long it took and how many settings a second it trained on.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>train_step_result</i></td><td>what the step gave, as <a href="train_cost_model_step.htm"><b>train_cost_model_step</b></a>() gives it</td></tr>
+<tr class="odd"><td class="name"><i>step_number</i></td><td>which step it was, from 1</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>print_train_step</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+</table>
+</body></html>

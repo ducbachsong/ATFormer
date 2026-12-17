@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tokenizer.make_number_statistic</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tokenizer.make_number_statistic</h1>
+<p class="lead">Return one number's mean and spread over the rows that know it</p>
+<p class="place">Function in <a href="../files/tuner/structures/cost_model/Tokenizer.h.htm">tuner/structures/cost_model/Tokenizer.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/cost_model/Tokenizer.h"</b>
+
+<b>static NumberStatistic Tokenizer::make_number_statistic(</b>
+        <b>const std::vector&lt;KernelSettingRow&gt;&amp; </b><i>kernel_setting_rows</i><b>,</b>
+        <b>const std::string&amp; </b><i>number_name</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>Tokenizer::make_number_statistic</b>() returns one number's mean and spread over the rows that know it, after log2(1 + number).</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_setting_rows</i></td><td>the rows</td></tr>
+<tr class="odd"><td class="name"><i>number_name</i></td><td>the number's name in dictionary.json</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tokenizer::make_number_statistic</b>() returns one number's mean and spread over the rows that know it, after log2(1 + number).</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="KernelSettingRow.has_number_value.htm">KernelSettingRow.has_number_value</a></td><td>Return whether the number with this name is known for the setting</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.make_number_statistics.htm">Tokenizer.make_number_statistics</a></td><td>Return each number&#x27;s mean and spread over some rows</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>tools/</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>tools/</h1><p>The programs, each one file with a main.</p><table class="list"><tr><th>#</th><th>Name</th><th>What it holds</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="build_kernel.cpp.htm">build_kernel.cpp</a></td><td>The program that builds the timing program for one kernel, on the CPU, using every core at once</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="time_kernel_settings.cu.htm">time_kernel_settings.cu</a></td><td>The timing program, which the training program runs as its timing worker, linked with every built copy of one kernel</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="train_cost_model.cu.htm">train_cost_model.cu</a></td><td>The program that tunes one kernel on the GPU, and its cost model, a small transformer that writes a fast setting for a shape, one knob at a time, with everything that trains it</td></tr>
+</table>
+</body></html>

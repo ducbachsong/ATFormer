@@ -113,7 +113,8 @@ tmux new-session -s qkv "make train 2>&1 | tee logs/qkv_train.log"
 
 Each target compiles the program it runs into `build/` first: `make train` builds the training program,
 `build/train_cost_model`, when it changed. `make relink` links the kernel's timing program again after a change to
-`tools/time_kernel_settings.cu` alone, and `make clean` deletes `build/`.
+`tools/time_kernel_settings.cu` alone, `make chm` compiles the help file, `docs/ATFormer.chm`, from its pages, and
+`make clean` deletes `build/`.
 
 Reattach to the run with `tmux attach -t qkv`. The model is saved to `models/qkv_8bit_baseline/` every 500 steps and
 at the end. To tune another kernel, change `built_kernel_name` in `tuner/config.h` and run the steps again: the
@@ -205,6 +206,22 @@ How to read them:
 After changing a flow, change its `.puml` in the same commit and render its SVG again, with `plantuml -tsvg
 docs/<diagram>.puml` (which needs Java), or in VS Code with the PlantUML extension: Alt+D previews the diagram, and
 "PlantUML: Export Current Diagram" writes the SVG.
+
+### Help file
+
+Every function written here, and every program, has a page in `docs/ATFormer.chm`, a Windows help file: double-click
+it. Its Contents tab walks the repository's folders and files down to each function, its Index tab finds a function by
+its name, and its Search tab finds a word in any page. A file's page lists its functions; a function's page gives what
+it does, each parameter's meaning, what it returns, the errors it can give, and the functions it calls and that call
+it. A copy downloaded from the web opens with blank pages until it is unblocked: right-click it, Properties, Unblock.
+
+Its project in `docs/chm/` is laid out as HTML Help projects usually are: the project (`ATFormer.hhp`), the contents
+tree (`ATFormer.hhc`) and the index (`ATFormer.hhk`) at its root, the stylesheet in `styles/`, and the pages, written
+by hand, in `html/`: `functions/` one for each function, `programs/` one for each program, and `files/` the
+repository's own folders, with a page for each folder (`index.htm`) and for each source file
+(`files/tuner/data_set.h.htm`). After a change, compile the help file again with `make chm`, which needs `chmcmd`, Free
+Pascal's CHM compiler (`sudo apt install fp-utils` on Ubuntu); Microsoft's `hhc.exe` compiles the same
+`docs/chm/ATFormer.hhp`. A change to a function changes its page in the same commit.
 
 ### Kernels
 
@@ -871,8 +888,12 @@ ATFormer/
 │   ├── 4_train_cost_model_activity_diagram.puml        step 4, make train
 │   ├── 4_1_time_kernel_setting_activity_diagram.puml   inside step 4: timing one setting
 │   ├── 5_cost_model_activity_diagram.puml              step 5, python/cost_model.py
-│   └── dictionary_tokens.md                            every token of dictionary.json, and where its value comes from
-├── Makefile                       test, data, build, relink, train, clean
+│   ├── dictionary_tokens.md                            every token of dictionary.json, and where its value comes from
+│   ├── ATFormer.chm                                    the help file: a page for each function and program
+│   └── chm/                                            the help file's project: ATFormer.hhp, .hhc (contents) and
+│       ├── styles/                                     .hhk (index); its stylesheet; its pages, written by hand:
+│       └── html/                                       functions/, programs/, and files/ as the repository's folders
+├── Makefile                       test, data, build, relink, train, chm, clean
 ├── data/                          written: <kernel>.csv
 ├── models/                        written: <kernel>/ with model.safetensors, config.json, dictionary.json
 ├── build/                         written: the programs, and <kernel>/ with its object files, logs and timing

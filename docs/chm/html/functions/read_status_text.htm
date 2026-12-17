@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>read_status_text</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>read_status_text</h1>
+<p class="lead">Return how a run ended from dictionary.json's word for it</p>
+<p class="place">Function in <a href="../files/tuner/timing_worker.h.htm">tuner/timing_worker.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/timing_worker.h"</b>
+
+<b>RunStatus read_status_text(</b><b>const std::string&amp; </b><i>status_text</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>read_status_text</b>() returns how a run ended from dictionary.json's word for it.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>status_text</i></td><td>the word, as <a href="make_status_text.htm"><b>make_status_text</b></a>() gives it</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>read_status_text</b>() returns how a run ended from dictionary.json's word for it.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>unknown_value</b> (&#x201C;unknown value&#x201D;)</td><td><i>status_text</i> is no status dictionary.json knows.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="read_timing_reply.htm">read_timing_reply</a></td><td>Return the answer one line holds, as make_timing_reply_line writes it</td></tr>
+</table>
+</body></html>

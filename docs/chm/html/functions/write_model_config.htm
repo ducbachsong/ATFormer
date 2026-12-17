@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>write_model_config</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>write_model_config</h1>
+<p class="lead">Write config.json with the step the save comes after</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void write_model_config(</b><b>const nlohmann::ordered_json&amp; </b><i>model_config_json</i><b>,</b>
+                        <b>int </b><i>step_number</i><b>, </b><b>const std::string&amp; </b><i>path</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>write_model_config</b>() writes config.json with the step the save comes after.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>model_config_json</i></td><td>config.json, as <a href="make_model_config.htm"><b>make_model_config</b></a>() gives it</td></tr>
+<tr class="odd"><td class="name"><i>step_number</i></td><td>the last step trained before the save</td></tr>
+<tr><td class="name"><i>path</i></td><td>the file to write</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>write_model_config</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>cannot_open</b> (&#x201C;cannot open the file&#x201D;)</td><td>The unfinished file cannot be opened, or writing it fails.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="save_cost_model.htm">save_cost_model</a></td><td>Save the model to its folder</td></tr>
+</table>
+</body></html>

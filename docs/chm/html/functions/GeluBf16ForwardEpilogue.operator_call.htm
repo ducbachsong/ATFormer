@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>GeluBf16ForwardEpilogue.operator()</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>GeluBf16ForwardEpilogue.operator()</h1>
+<p class="lead">Write gelu of the pair and give the pair back to be stored</p>
+<p class="place">Function in <a href="../files/structures/GeluBf16ForwardEpilogue.cuh.htm">structures/GeluBf16ForwardEpilogue.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "structures/GeluBf16ForwardEpilogue.cuh"</b>
+
+<b>__device__ float2 GeluBf16ForwardEpilogue::operator()(</b><b>float2 </b><i>pair_val</i><b>,</b>
+        <b>size_t </b><i>index_val</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>GeluBf16ForwardEpilogue::operator</b>() writes gelu of the pair, rounded to bfloat16 first as gelu_input holds it; gives the pair back to be stored.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>pair_val</i></td><td>two neighbouring results of the linear (bias added), in float</td></tr>
+<tr class="odd"><td class="name"><i>index_val</i></td><td>the first one's index in gelu_input and gelu_output</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>GeluBf16ForwardEpilogue::operator</b>() returns the pair back to be stored.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="GeluBf16ForwardEpilogue.side_of.htm">GeluBf16ForwardEpilogue.side_of</a></td><td>Give gelu of the pair: what gelu_output gets</td></tr>
+</table>
+</body></html>

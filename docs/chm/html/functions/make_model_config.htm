@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_model_config</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_model_config</h1>
+<p class="lead">Return the saved model's config.json</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>nlohmann::ordered_json make_model_config(</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>knob_names</i><b>, </b><b>std::size_t </b><i>vocab_size</i><b>,</b>
+        <b>std::size_t </b><i>token_count</i><b>, </b><b>double </b><i>peak_fp8_tflops</i><b>,</b>
+        <b>const std::map&lt;std::string, NumberStatistic&gt;&amp; </b><i>number_statistics</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_model_config</b>() returns the saved model's config.json, all but the step, which each save sets: the kernel, the knobs in the order their tokens go in, the model's sizes, its attention heads' size, its layer norms' epsilon, how a size is normalized, a row's tokens, the FP8 peak, and each number's mean and spread.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>knob_names</i></td><td>the knobs' names, in the order a setting's tokens go into the model</td></tr>
+<tr class="odd"><td class="name"><i>vocab_size</i></td><td>the token ids dictionary.json gives</td></tr>
+<tr><td class="name"><i>token_count</i></td><td>how many tokens a setting's row has</td></tr>
+<tr class="odd"><td class="name"><i>peak_fp8_tflops</i></td><td>the GPU's FP8 peak at its top SM clock</td></tr>
+<tr><td class="name"><i>number_statistics</i></td><td>each number's mean and spread, as the tokenizer's make_number_statistics gives them</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_model_config</b>() returns the saved model's config.json, all but the step, which each save sets: the kernel, the knobs in the order their tokens go in, the model's sizes, its attention heads' size, its layer norms' epsilon, how a size is normalized, a row's tokens, the FP8 peak, and each number's mean and spread.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+</table>
+</body></html>

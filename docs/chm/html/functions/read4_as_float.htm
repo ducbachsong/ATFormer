@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>read4_as_float</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>read4_as_float</h1>
+<p class="lead">Give first[0 .. 3] as a float4</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>template &lt;typename T&gt;</b>
+<b>__device__ float4 read4_as_float(</b><b>const T* </b><i>first</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>read4_as_float</b>() gives first[0 .. 3] as a float4.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>first</i></td><td>float, half or nv_bfloat16 (T)</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>read4_as_float</b>() returns first[0 .. 3] as a float4.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="adamw_8bit_kernel.htm">adamw_8bit_kernel</a></td><td>Do one AdamW step on every value</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>stop_timing_worker</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>stop_timing_worker</h1>
+<p class="lead">End a worker that still answers</p>
+<p class="place">Function in <a href="../files/tuner/timing_worker.h.htm">tuner/timing_worker.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/timing_worker.h"</b>
+
+<b>void stop_timing_worker(</b><b>TimingWorker&amp; </b><i>timing_worker</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>stop_timing_worker</b>() ends a worker that still answers: closes its request pipe, which it reads as the end of its work, and waits for it to exit.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>timing_worker</i></td><td>the worker, as <a href="start_timing_worker.htm"><b>start_timing_worker</b></a>() starts it; it is gone after</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>stop_timing_worker</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="close_timing_worker_pipes.htm">close_timing_worker_pipes</a></td><td>Close this program&#x27;s ends of a worker&#x27;s pipes</td></tr>
+</table>
+</body></html>

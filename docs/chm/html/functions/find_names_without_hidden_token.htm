@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>find_names_without_hidden_token</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>find_names_without_hidden_token</h1>
+<p class="lead">Return every knob, category and number that has no hidden token</p>
+<p class="place">Function in <a href="../files/tests/test_dictionary.cpp.htm">tests/test_dictionary.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tests/test_dictionary.cpp</b>
+
+<b>std::vector&lt;std::string&gt; find_names_without_hidden_token(</b>
+        <b>const Tokenizer&amp; </b><i>tokenizer</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>find_names_without_hidden_token</b>() returns every knob read by its value, category and number that has no hidden token: a row that hides it would have no token to stand in for it.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>tokenizer</i></td><td>the tokenizer, holding dictionary.json</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>find_names_without_hidden_token</b>() returns every knob read by its value, category and number that has no hidden token: a row that hides it would have no token to stand in for it.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/test_dictionary.htm">test_dictionary (program)</a></td><td>Check dictionary.json against the kernels the configs list</td></tr>
+<tr class="odd"><td class="name"><a href="add_categories_without_hidden_token.htm">add_categories_without_hidden_token</a></td><td>Add to the list every category on one side of dictionary.json that has no hidden token</td></tr>
+<tr><td class="name"><a href="add_knobs_without_hidden_token.htm">add_knobs_without_hidden_token</a></td><td>Add to the list every knob read by its value that has no hidden token</td></tr>
+<tr class="odd"><td class="name"><a href="add_numbers_without_hidden_token.htm">add_numbers_without_hidden_token</a></td><td>Add to the list every number on one side of dictionary.json that has no hidden token</td></tr>
+</table>
+</body></html>

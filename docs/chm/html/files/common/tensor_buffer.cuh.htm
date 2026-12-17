@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>common/tensor_buffer.cuh</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>tensor_buffer.cuh</h1><p class="place">File in <a href="index.htm">common/</a></p><p>Many tensors in one GPU allocation, one after the other, in groups.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/TensorBuffer.add.htm">TensorBuffer::add</a></td><td>Add one tensor and give its index k</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/TensorBuffer.add_many.htm">TensorBuffer::add_many</a></td><td>Add tensors one after the other as one group</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/TensorBuffer.allocate.htm">TensorBuffer::allocate</a></td><td>Get one zeroed allocation for every tensor added</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/TensorBuffer.zeros_like.htm">TensorBuffer::zeros_like</a></td><td>Make a buffer with other&#x27;s tensors and groups</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../functions/TensorBuffer.tensor.htm">TensorBuffer::tensor</a></td><td>Give tensor k, a view sharing the buffer&#x27;s memory</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="../../functions/TensorBuffer.flat.htm">TensorBuffer::flat</a></td><td>Give every value as one flat tensor</td></tr>
+<tr><td class="number">7</td><td class="name"><a href="../../functions/TensorBuffer.num_tensors.htm">TensorBuffer::num_tensors</a></td><td>Give how many tensors were added</td></tr>
+<tr class="odd"><td class="number">8</td><td class="name"><a href="../../functions/TensorBuffer.numel.htm">TensorBuffer::numel</a></td><td>Give how many values all the tensors hold</td></tr>
+<tr><td class="number">9</td><td class="name"><a href="../../functions/TensorBuffer.group.htm">TensorBuffer::group</a></td><td>Give every value of group g as one flat tensor</td></tr>
+<tr class="odd"><td class="number">10</td><td class="name"><a href="../../functions/TensorBuffer.group_size.htm">TensorBuffer::group_size</a></td><td>Give how many tensors group g has</td></tr>
+<tr><td class="number">11</td><td class="name"><a href="../../functions/TensorBuffer.num_groups.htm">TensorBuffer::num_groups</a></td><td>Give how many groups were added</td></tr>
+<tr class="odd"><td class="number">12</td><td class="name"><a href="../../functions/TensorBuffer.next_tensor_index.htm">TensorBuffer::next_tensor_index</a></td><td>Give the index the next tensor added will get</td></tr>
+<tr><td class="number">13</td><td class="name"><a href="../../functions/TensorBuffer.next_group_index.htm">TensorBuffer::next_group_index</a></td><td>Give the index the next group added will get</td></tr>
+<tr class="odd"><td class="number">14</td><td class="name"><a href="../../functions/TensorBuffer.stop_if_no_tensor.htm">TensorBuffer::stop_if_no_tensor</a></td><td>Stop with a message if there is no tensor k</td></tr>
+<tr><td class="number">15</td><td class="name"><a href="../../functions/TensorBuffer.stop_if_no_group.htm">TensorBuffer::stop_if_no_group</a></td><td>Stop with a message if there is no group g</td></tr>
+<tr class="odd"><td class="number">16</td><td class="name"><a href="../../functions/TensorBuffer.stop_if_not_allocated.htm">TensorBuffer::stop_if_not_allocated</a></td><td>Stop with a message if allocate() has not run yet</td></tr>
+<tr><td class="number">17</td><td class="name"><a href="../../functions/TensorBuffer.numel_of.htm">TensorBuffer::numel_of</a></td><td>Give how many values a shape holds</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>kernels/category_head.cuh</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>category_head.cuh</h1><p class="place">File in <a href="index.htm">kernels/</a></p><p>The cost model&#x27;s last step, and its backward. The readout&#x27;s linear layer and GELU run before it as one 8-bit product (gelu_8bit.cuh); this file turns each token&#x27;s GELU output into one logit for each value of each knob: a sum of each value times the knob value&#x27;s row of weights, plus its bias, in float. At a hidden knob&#x27;s token, the softmax of its own knob&#x27;s logits is the model&#x27;s choice of the knob&#x27;s value; the loss leaves every other token&#x27;s logits out.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/category_head_forward.htm">category_head_forward</a></td><td>Write each row&#x27;s logits</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/category_head_backward.htm">category_head_backward</a></td><td>Write the gradient of the readout&#x27;s GELU input</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/category_head_forward_kernel.htm">category_head_forward_kernel</a></td><td>Write one logit</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/category_head_input_grad_kernel.htm">category_head_input_grad_kernel</a></td><td>Write one value of the GELU input&#x27;s gradient</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../functions/category_head_weight_grad_kernel.htm">category_head_weight_grad_kernel</a></td><td>Write one weight&#x27;s gradient</td></tr>
+</table>
+</body></html>

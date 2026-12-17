@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelSetting.read_kernel_setting</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelSetting.read_kernel_setting</h1>
+<p class="lead">Return the setting one line of a settings file holds</p>
+<p class="place">Function in <a href="../files/tuner/structures/run/KernelSetting.h.htm">tuner/structures/run/KernelSetting.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/run/KernelSetting.h"</b>
+
+<b>static KernelSetting KernelSetting::read_kernel_setting(</b>
+        <b>const std::string&amp; </b><i>line</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>KernelSetting::read_kernel_setting</b>() returns the setting one line of a settings file holds: its values apart by commas.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>line</i></td><td>the line, without its end</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelSetting::read_kernel_setting</b>() returns the setting one line of a settings file holds: its values apart by commas.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="KernelSetting.take_next_settings.htm">KernelSetting.take_next_settings</a></td><td>Return the file&#x27;s next count settings, or the ones left when fewer are</td></tr>
+<tr class="odd"><td class="name"><a href="group_compiled_combinations.htm">group_compiled_combinations</a></td><td>Return the combinations of the compiled knobs&#x27; values the data set&#x27;s settings use</td></tr>
+<tr><td class="name"><a href="read_timing_request.htm">read_timing_request</a></td><td>Return the request one line holds</td></tr>
+</table>
+</body></html>

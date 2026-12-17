@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>add_kernel_values_without_token</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>add_kernel_values_without_token</h1>
+<p class="lead">Add to the list every value of one kernel's knobs that has no token id</p>
+<p class="place">Function in <a href="../files/tests/test_dictionary.cpp.htm">tests/test_dictionary.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tests/test_dictionary.cpp</b>
+
+<b>void add_kernel_values_without_token(</b><b>std::vector&lt;std::string&gt;&amp; </b><i>problems</i><b>,</b>
+        <b>const KernelBuildConfig&amp; </b><i>kernel_build_config</i><b>,</b>
+        <b>const Tokenizer&amp; </b><i>tokenizer</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>add_kernel_values_without_token</b>() adds to the list every value of one kernel's knobs that has no token id: the kernel, the knob and the value.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>problems</i></td><td>the values found so far without a token id; written</td></tr>
+<tr class="odd"><td class="name"><i>kernel_build_config</i></td><td>the kernel, with its knobs' values</td></tr>
+<tr><td class="name"><i>tokenizer</i></td><td>the tokenizer, holding dictionary.json</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>add_kernel_values_without_token</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="find_values_without_token.htm">find_values_without_token</a></td><td>Return every knob value of every kernel that has no token id</td></tr>
+<tr class="odd"><td class="name"><a href="has_token.htm">has_token</a></td><td>Return whether the tokenizer can turn this one knob value into a token id</td></tr>
+<tr><td class="name"><a href="make_knob_value_text.htm">make_knob_value_text</a></td><td>Return a knob and one of its values as one line of text</td></tr>
+</table>
+</body></html>

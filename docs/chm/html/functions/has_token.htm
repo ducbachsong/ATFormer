@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>has_token</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>has_token</h1>
+<p class="lead">Return whether the tokenizer can turn this one knob value into a token id</p>
+<p class="place">Function in <a href="../files/tests/test_dictionary.cpp.htm">tests/test_dictionary.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tests/test_dictionary.cpp</b>
+
+<b>bool has_token(</b><b>const Tokenizer&amp; </b><i>tokenizer</i><b>, </b><b>const std::string&amp; </b><i>knob_name</i><b>,</b>
+               <b>int </b><i>knob_value</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>has_token</b>() returns whether the tokenizer can turn this one knob value into a token id.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>tokenizer</i></td><td>the tokenizer, holding dictionary.json</td></tr>
+<tr class="odd"><td class="name"><i>knob_name</i></td><td>the knob's name</td></tr>
+<tr><td class="name"><i>knob_value</i></td><td>one of its values</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>has_token</b>() returns true if the tokenizer can turn this one knob value into a token id, and false otherwise.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tokenizer.convert_setting_to_token_ids.htm">Tokenizer.convert_setting_to_token_ids</a></td><td>Return one setting&#x27;s token ids</td></tr>
+<tr class="odd"><td class="name"><a href="add_kernel_values_without_token.htm">add_kernel_values_without_token</a></td><td>Add to the list every value of one kernel&#x27;s knobs that has no token id</td></tr>
+</table>
+</body></html>

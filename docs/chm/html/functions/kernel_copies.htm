@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>kernel_copies</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>kernel_copies</h1>
+<p class="lead">Return the table of the kernel's compiled copies</p>
+<p class="place">Function in <a href="../files/tuner/kernel_runs/attention_output_8bit_baseline_run.cuh.htm">tuner/kernel_runs/attention_output_8bit_baseline_run.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/kernel_runs/attention_output_8bit_baseline_run.cuh"</b>
+
+<b>std::map&lt;std::vector&lt;int&gt;, KernelCopy&gt;&amp; kernel_copy_table = kernel_copies(</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>kernel_copies</b>() returns the table of the kernel's compiled copies, each found by its compiled knobs' values in kernels_build_config.json's order.</p>
+<h2>Return Value</h2>
+<p><b>kernel_copies</b>() returns the table of the kernel's compiled copies, each found by its compiled knobs' values in kernels_build_config.json's order.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="add_kernel_copy.htm">add_kernel_copy</a></td><td>Add the copy of the kernel built for these compiled knobs&#x27; values</td></tr>
+<tr class="odd"><td class="name"><a href="run_kernel_once.htm">run_kernel_once</a></td><td>Launch the kernel once and time it</td></tr>
+</table>
+</body></html>

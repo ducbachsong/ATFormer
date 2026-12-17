@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_throttle_reason_text</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_throttle_reason_text</h1>
+<p class="lead">Return dictionary.json's name for why the GPU holds its clocks back</p>
+<p class="place">Function in <a href="../files/tuner/gpu_state.h.htm">tuner/gpu_state.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/gpu_state.h"</b>
+
+<b>const char* throttle_reason_text = make_throttle_reason_text(</b><b>throttle_reasons</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_throttle_reason_text</b>() returns dictionary.json's name for why the GPU holds its clocks back. NVML can give several reasons at once; the worst is kept, the hardware's own brakes first, since it slows the run the most.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>throttle_reasons</i></td><td>NVML's reasons, one bit each</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_throttle_reason_text</b>() returns dictionary.json's name for why the GPU holds its clocks back.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="add_gpu_state.htm">add_gpu_state</a></td><td>Read the GPU&#x27;s state now and add it to the run&#x27;s result</td></tr>
+</table>
+</body></html>

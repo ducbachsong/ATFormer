@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelSetting.make_shape</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelSetting.make_shape</h1>
+<p class="lead">Return the setting's shape</p>
+<p class="place">Function in <a href="../files/tuner/structures/run/KernelSetting.h.htm">tuner/structures/run/KernelSetting.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/run/KernelSetting.h"</b>
+
+<b>std::vector&lt;int&gt; KernelSetting::make_shape(</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>knob_names</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>KernelSetting::make_shape</b>() returns the setting's shape: its m, n and k, in that order.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>knob_names</i></td><td>the knobs' names, in the order the setting gives their values</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelSetting::make_shape</b>() returns the setting's shape: its m, n and k, in that order.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="make_kernel_setting_row.htm">make_kernel_setting_row</a></td><td>Return a timed setting&#x27;s row</td></tr>
+</table>
+</body></html>

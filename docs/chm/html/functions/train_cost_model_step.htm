@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>train_cost_model_step</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>train_cost_model_step</h1>
+<p class="lead">Train the model one step on a batch and return what the step gave</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>TrainStepResult train_cost_model_step(</b>
+        <b>const CostModelTrainState&amp; </b><i>cost_model_train_state</i><b>,</b>
+        <b>const CostModelActivations&amp; </b><i>activations</i><b>,</b>
+        <b>const CostModelWorkspace&amp; </b><i>workspace</i><b>, </b><b>const TrainBatch&amp; </b><i>train_batch</i><b>,</b>
+        <b>int </b><i>step_number</i><b>, </b><b>float </b><i>learning_rate</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>train_cost_model_step</b>() trains the model one step on a batch and returns what the step gave, its learning rate and its time included.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>cost_model_train_state</i></td><td>the model, its gradients and AdamW's state; they change</td></tr>
+<tr class="odd"><td class="name"><i>activations</i></td><td>the batch's buffers, as many rows as the batch has; written</td></tr>
+<tr><td class="name"><i>workspace</i></td><td>the buffers the step shares, for as many rows</td></tr>
+<tr class="odd"><td class="name"><i>train_batch</i></td><td>the batch, as <a href="make_train_batch.htm"><b>make_train_batch</b></a>() or <a href="make_grpo_batch.htm"><b>make_grpo_batch</b></a>() gives it</td></tr>
+<tr><td class="name"><i>step_number</i></td><td>which step this is, counted from 1 over both stages</td></tr>
+<tr class="odd"><td class="name"><i>learning_rate</i></td><td>how far this step moves the parameters, from its stage's schedule</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>train_cost_model_step</b>() returns what the step gave, its learning rate and its time included.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="copy_train_batch.htm">copy_train_batch</a></td><td>Copy a batch to the GPU, where the model reads it</td></tr>
+<tr><td class="name"><a href="run_train_step.htm">run_train_step</a></td><td>Train the model one step on a batch and return the batch&#x27;s loss before the step and the gradients&#x27; norm</td></tr>
+</table>
+</body></html>

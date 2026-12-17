@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelRunResult.set_speed</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelRunResult.set_speed</h1>
+<p class="lead">Add the run's speed from its milliseconds</p>
+<p class="place">Function in <a href="../files/tuner/structures/run/KernelRunResult.h.htm">tuner/structures/run/KernelRunResult.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/run/KernelRunResult.h"</b>
+
+<b>void KernelRunResult::set_speed(</b><b>std::size_t </b><i>m</i><b>, </b><b>std::size_t </b><i>n</i><b>, </b><b>std::size_t </b><i>k</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>KernelRunResult::set_speed</b>() adds the run's speed from its milliseconds: the tflops it reached. A run that did not run keeps it at 0.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>m</i></td><td>the output's rows</td></tr>
+<tr class="odd"><td class="name"><i>n</i></td><td>the output's columns</td></tr>
+<tr><td class="name"><i>k</i></td><td>the length of each sum</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelRunResult::set_speed</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="KernelRunResult.compute_tflops.htm">KernelRunResult.compute_tflops</a></td><td>Return how many TFLOP/s a product of these sizes ran at in this time</td></tr>
+<tr class="odd"><td class="name"><a href="KernelRunResult.has_run.htm">KernelRunResult.has_run</a></td><td>Return whether the kernel ran to the end, so its numbers can be used</td></tr>
+<tr><td class="name"><a href="time_requested_setting.htm">time_requested_setting</a></td><td>Time one requested setting and return how its run ended</td></tr>
+</table>
+</body></html>

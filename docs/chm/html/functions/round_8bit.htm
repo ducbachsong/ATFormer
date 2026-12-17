@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>round_8bit</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>round_8bit</h1>
+<p class="lead">Write input rounded to E4M3, one power-of-2 scale per row</p>
+<p class="place">Function in <a href="../files/common/round_8bit.cuh.htm">common/round_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/round_8bit.cuh"</b>
+
+<b>void round_8bit(</b><b>const Tensor&amp; </b><i>rounded_tensor</i><b>, </b><b>const Tensor&amp; </b><i>scales_tensor</i><b>,</b>
+                <b>const Tensor&amp; </b><i>input_tensor</i><b>, </b><b>bool </b><i>turned_val</i><b>,</b>
+                <b>int </b><i>threads_per_block_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>round_8bit</b>() writes input rounded to E4M3, one power-of-2 scale per row.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>rounded_tensor</i></td><td>{rows, row_length} E4M3 (more dims allowed when not turned, as input's): written</td></tr>
+<tr class="odd"><td class="name"><i>scales_tensor</i></td><td>{rows} float (input's dims but the last, when not turned): written</td></tr>
+<tr><td class="name"><i>input_tensor</i></td><td>bfloat16: {..., row_length}, or turned {..., rows} (row_length = all the other dims); row_length a multiple of ROUND_8BIT_ROW_LENGTH_MULTIPLE; starting on 16 bytes</td></tr>
+<tr class="odd"><td class="name"><i>turned_val</i></td><td>true: input holds the matrix turned round</td></tr>
+<tr><td class="name"><i>threads_per_block_val</i></td><td>a row's block size: whole warps, at most HARDWARE_MAX_THREADS_PER_BLOCK; 0 (not given: ROUND_8BIT_THREADS_PER_BLOCK): <a href="round_8bit_threads_for.htm"><b>round_8bit_threads_for</b></a>() the row's width. Each thread holds the fewest loads of 1, 2, 4, 8, 16 its row needs; a row longer than ROUND_8BIT_MAX_LOADS_PER_THREAD loads a thread (the head's logits' gradient, 50,304 wide: 24.6 at 256) goes to the tile kernels instead. Any size gives the same bits; only the time changes. The tile kernels' block size is fixed by the tile.</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>round_8bit</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li>The tensors do not fit: <i>input_tensor</i> must be bfloat16 {..., row_length}, starting on 16 bytes, with row_length a multiple of the rounding's row multiple, <i>rounded_tensor</i> E4M3 {rows, row_length} and <i>scales_tensor</i> float {rows}.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="check_threads_per_block.htm">check_threads_per_block</a></td><td>Stop with a message unless a launch&#x27;s block size is whole warps and within CUDA&#x27;s limit</td></tr>
+<tr class="odd"><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr><td class="name"><a href="linear_8bit_backward.htm">linear_8bit_backward</a></td><td>Work out the gradients of input, weight and bias</td></tr>
+<tr class="odd"><td class="name"><a href="linear_8bit_forward.htm">linear_8bit_forward</a></td><td>Write output = input &#x00B7; weight&#x1D40; + bias with the product in 8 bits</td></tr>
+<tr><td class="name"><a href="round_8bit_by_tiles.htm">round_8bit_by_tiles</a></td><td>Run the tile kernels on input {rows, columns}</td></tr>
+<tr class="odd"><td class="name"><a href="round_8bit_threads_for.htm">round_8bit_threads_for</a></td><td>Give round_8bit&#x27;s block size for rows as they sit, from their width</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>print_grpo_step</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>print_grpo_step</h1>
+<p class="lead">Print a GRPO step on a line of its own when it is a print_loss_every-th one</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void print_grpo_step(</b><b>const TrainStepResult&amp; </b><i>train_step_result</i><b>,</b>
+                     <b>float </b><i>mean_peak_percent</i><b>, </b><b>int </b><i>step_number</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>print_grpo_step</b>() prints a GRPO step on a line of its own when it is a print_loss_every-th one: its number, its loss, how close to the FP8 peak the settings the model filled in came on average, the gradients' norm before clipping, the learning rate and how long the training step took, the timing aside.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>train_step_result</i></td><td>what the step gave, as <a href="train_cost_model_step.htm"><b>train_cost_model_step</b></a>() gives it</td></tr>
+<tr class="odd"><td class="name"><i>mean_peak_percent</i></td><td>the percent of the FP8 peak the step's settings reached, their mean</td></tr>
+<tr><td class="name"><i>step_number</i></td><td>which step it was, counted from 1 over both stages</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>print_grpo_step</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+</table>
+</body></html>

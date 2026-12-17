@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Error.join</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Error.join</h1>
+<p class="lead">Return the message with the details after it</p>
+<p class="place">Function in <a href="../files/tuner/structures/Error.h.htm">tuner/structures/Error.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/Error.h"</b>
+
+<b>template &lt;typename... Details&gt;</b>
+<b>static std::string Error::join(</b><b>const std::string&amp; </b><i>message</i><b>,</b>
+                               <b>const Details&amp;... details</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>Error::join</b>() returns the message with the details after it.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>message</i></td><td>the message</td></tr>
+<tr class="odd"><td class="name"><i>details</i></td><td>the values to add</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Error::join</b>() returns the message with the details after it.</p>
+</body></html>

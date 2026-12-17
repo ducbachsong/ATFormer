@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>collect_token_ids</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>collect_token_ids</h1>
+<p class="lead">Add every token id in a part of dictionary.json to the list</p>
+<p class="place">Function in <a href="../files/tests/test_dictionary.cpp.htm">tests/test_dictionary.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tests/test_dictionary.cpp</b>
+
+<b>void collect_token_ids(</b><b>std::vector&lt;int&gt;&amp; </b><i>token_ids</i><b>,</b>
+                       <b>const nlohmann::ordered_json&amp; </b><i>part_json</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>collect_token_ids</b>() adds every token id in a part of dictionary.json to the list, looking inside each group it holds.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>token_ids</i></td><td>the token ids found so far; written</td></tr>
+<tr class="odd"><td class="name"><i>part_json</i></td><td>a part of dictionary.json: token ids, or groups of them</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>collect_token_ids</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="find_token_id_problems.htm">find_token_id_problems</a></td><td>Return each token id that is missing between 1 and the count of tokens</td></tr>
+</table>
+</body></html>

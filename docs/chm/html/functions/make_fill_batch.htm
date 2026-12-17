@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_fill_batch</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_fill_batch</h1>
+<p class="lead">Return the settings as they stand, laid out as the model reads them</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>TrainBatch make_fill_batch(</b>
+        <b>const std::vector&lt;FilledKernelSetting&gt;&amp; </b><i>filled_kernel_settings</i><b>,</b>
+        <b>const Tokenizer&amp; </b><i>tokenizer</i><b>,</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>knob_names</i><b>,</b>
+        <b>const std::map&lt;std::string, NumberStatistic&gt;&amp; </b><i>number_statistics</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_fill_batch</b>() returns the settings as they stand, laid out as the model reads them and padded with empty rows to batch_settings: each hides the knobs still hidden and every field, since none of them has run. Nothing is trained on them, so no token has a loss.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>filled_kernel_settings</i></td><td>the settings; at most batch_settings of them</td></tr>
+<tr class="odd"><td class="name"><i>tokenizer</i></td><td>dictionary.json's tokenizer</td></tr>
+<tr><td class="name"><i>knob_names</i></td><td>the knobs' names, in the order the settings give their values</td></tr>
+<tr class="odd"><td class="name"><i>number_statistics</i></td><td>each number's mean and spread, as the tokenizer's make_number_statistics gives them</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_fill_batch</b>() returns the settings as they stand, laid out as the model reads them and padded with empty rows to batch_settings: each hides the knobs still hidden and every field, since none of them has run.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tokenizer.convert_row_to_tokens.htm">Tokenizer.convert_row_to_tokens</a></td><td>Return one setting&#x27;s row of tokens</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.count_row_tokens.htm">Tokenizer.count_row_tokens</a></td><td>Return how many tokens a row has</td></tr>
+<tr><td class="name"><a href="Tokenizer.list_field_names.htm">Tokenizer.list_field_names</a></td><td>Return the names of a row&#x27;s fields after the kernel and the knobs</td></tr>
+<tr class="odd"><td class="name"><a href="compute_next_knob_distributions.htm">compute_next_knob_distributions</a></td><td>Return each setting&#x27;s chances for the hidden knob the model is surest of</td></tr>
+<tr><td class="name"><a href="lay_out_train_batch.htm">lay_out_train_batch</a></td><td>Return rows of tokens laid out as the model reads them</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>GradNormBf16.GradNormBf16</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>GradNormBf16.GradNormBf16</h1>
+<p class="lead">Make a GradNormBf16 on a float view of a buffer</p>
+<p class="place">Function in <a href="../files/structures/GradNormBf16.cuh.htm">structures/GradNormBf16.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "structures/GradNormBf16.cuh"</b>
+
+<b>GradNormBf16::GradNormBf16(</b><b>const Tensor&amp; </b><i>block_sums_tensor</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>GradNormBf16::GradNormBf16</b>() makes a GradNormBf16 on a {2, GRAD_NORM_BF16_BLOCKS} float view of a buffer; it allocates nothing.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>block_sums_tensor</i></td><td>row 0: the GRAD_NORM_BF16_BLOCKS block sums; row 1, value 0: the counter, 0 at the start</td></tr>
+</table>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li><i>block_sums_tensor</i> is not float {2, <b>GRAD_NORM_BF16_BLOCKS</b>}.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="run_adamw_step.htm">run_adamw_step</a></td><td>Move every parameter one AdamW step against its gradient</td></tr>
+</table>
+</body></html>

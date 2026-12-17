@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>round_8bit_delayed_largest</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>round_8bit_delayed_largest</h1>
+<p class="lead">Take a delayed scale's turn in a history</p>
+<p class="place">Function in <a href="../files/common/round_8bit.cuh.htm">common/round_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/round_8bit.cuh"</b>
+
+<b>bool round_8bit_delayed_largest(</b><b>const Round8bitHistory&amp; </b><i>history_val</i><b>,</b>
+                                <b>const unsigned*&amp; </b><i>scale_largest_ptr</i><b>,</b>
+                                <b>unsigned*&amp; </b><i>next_largest_ptr</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>round_8bit_delayed_largest</b>() takes a delayed scale's turn in a history, for a kernel that rounds a tensor it writes itself.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>history_val</i></td><td>the place's history</td></tr>
+<tr class="odd"><td class="name"><i>scale_largest_ptr</i></td><td>given: the largest the scale comes from (a float's bits, GPU memory)</td></tr>
+<tr><td class="name"><i>next_largest_ptr</i></td><td>given: where this tensor's largest goes (0 now)</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>round_8bit_delayed_largest</b>() returns false on the history's first call, when there is no largest yet and nothing is done, and true otherwise.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr class="odd"><td class="name"><a href="round_8bit_per_tensor.htm">round_8bit_per_tensor</a></td><td>Write the 8-bit copies of one matrix with one scale for the whole tensor</td></tr>
+</table>
+</body></html>

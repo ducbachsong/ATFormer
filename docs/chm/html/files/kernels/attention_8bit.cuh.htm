@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>kernels/attention_8bit.cuh</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>attention_8bit.cuh</h1><p class="place">File in <a href="index.htm">kernels/</a></p><p>Query, key and value of a bfloat16 model rounded to 8 bits (FP8 E4M3, one scale per head row), and turned back.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/attention_8bit_round_qkv.htm">attention_8bit_round_qkv</a></td><td>Round query, key and value to E4M3, each head row with its own scale</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/attention_8bit_scale.htm">attention_8bit_scale</a></td><td>Give a head row&#x27;s scale</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/attention_8bit_round_qkv_kernel.htm">attention_8bit_round_qkv_kernel</a></td><td>Split qkv into heads and round each head row to E4M3</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/attention_8bit_check_copies.htm">attention_8bit_check_copies</a></td><td>Stop with a message unless the rounding or the turn-back can run these tensors</td></tr>
+</table>
+</body></html>

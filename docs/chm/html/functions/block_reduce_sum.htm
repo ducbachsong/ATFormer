@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>block_reduce_sum</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>block_reduce_sum</h1>
+<p class="lead">Give the sum of value_val over the block, in every thread</p>
+<p class="place">Function in <a href="../files/common/cuda_common.h.htm">common/cuda_common.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/cuda_common.h"</b>
+
+<b>__device__ float block_reduce_sum(</b><b>float </b><i>value_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>block_reduce_sum</b>() gives the sum of <i>value_val</i> over the block, in every thread.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>value_val</i></td><td>this thread's part</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>block_reduce_sum</b>() returns the sum of <i>value_val</i> over the block, in every thread.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="category_head_weight_grad_kernel.htm">category_head_weight_grad_kernel</a></td><td>Write one weight&#x27;s gradient</td></tr>
+<tr class="odd"><td class="name"><a href="cross_entropy_loss_forward_backward_kernel.htm">cross_entropy_loss_forward_backward_kernel</a></td><td>Write the loss and the logits&#x27; gradients</td></tr>
+<tr><td class="name"><a href="grad_norm_bf16_kernel.htm">grad_norm_bf16_kernel</a></td><td>Work out the norm in one kernel, the same bits every run</td></tr>
+<tr class="odd"><td class="name"><a href="warp_reduce_sum.htm">warp_reduce_sum</a></td><td>Give the sum of value_val over the warp&#x27;s HARDWARE_THREADS_PER_WARP threads</td></tr>
+</table>
+</body></html>

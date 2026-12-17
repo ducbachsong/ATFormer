@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_safetensors_dtype_text</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_safetensors_dtype_text</h1>
+<p class="lead">Return the safetensors format's name for a tensor's dtype</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>const char* dtype_text = make_safetensors_dtype_text(</b><b>dtype</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_safetensors_dtype_text</b>() returns the safetensors format's name for a tensor's dtype.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>dtype</i></td><td>the tensor's dtype</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_safetensors_dtype_text</b>() returns the safetensors format's name for a tensor's dtype.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>unknown_value</b> (&#x201C;unknown value&#x201D;)</td><td><i>dtype</i> has no name in the safetensors format.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="make_safetensors_header.htm">make_safetensors_header</a></td><td>Return the safetensors header</td></tr>
+</table>
+</body></html>

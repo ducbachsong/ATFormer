@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>list_tensor_names</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>list_tensor_names</h1>
+<p class="lead">Return the name of every one of the model's tensors</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>std::vector&lt;std::string&gt; list_tensor_names(</b><b>std::size_t </b><i>saved_block_count</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>list_tensor_names</b>() returns the name of every one of the model's tensors, in <b>list_tensors</b>' order.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>saved_block_count</i></td><td>how many blocks the model has</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>list_tensor_names</b>() returns the name of every one of the model's tensors, in <b>list_tensors</b>' order.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="save_cost_model.htm">save_cost_model</a></td><td>Save the model to its folder</td></tr>
+</table>
+</body></html>

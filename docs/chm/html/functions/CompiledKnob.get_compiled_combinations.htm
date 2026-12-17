@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>CompiledKnob.get_compiled_combinations</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>CompiledKnob.get_compiled_combinations</h1>
+<p class="lead">Return every combination of the compiled knobs' values</p>
+<p class="place">Function in <a href="../files/tuner/structures/build/CompiledKnob.h.htm">tuner/structures/build/CompiledKnob.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/build/CompiledKnob.h"</b>
+
+<b>static std::vector&lt;std::vector&lt;int&gt;&gt; CompiledKnob::get_compiled_combinations(</b>
+        <b>const std::vector&lt;CompiledKnob&gt;&amp; </b><i>compiled_knobs</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>CompiledKnob::get_compiled_combinations</b>() returns every combination of the compiled knobs' values, one value for each knob in their order: one build each.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>compiled_knobs</i></td><td>the kernel's compiled knobs, as get_compiled_knobs gives them</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>CompiledKnob::get_compiled_combinations</b>() returns every combination of the compiled knobs' values, one value for each knob in their order: one build each.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="make_compiled_combinations.htm">make_compiled_combinations</a></td><td>Return the combinations of the compiled knobs&#x27; values to build</td></tr>
+</table>
+</body></html>

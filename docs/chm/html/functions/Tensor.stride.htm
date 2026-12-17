@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tensor.stride</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tensor.stride</h1>
+<p class="lead">Give how many values one step along dim d moves in memory</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>size_t Tensor::stride(</b><b>int </b><i>d</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tensor::stride</b>() gives how many values one step along dim d moves in memory: {4, 1} for a 2x4 matrix.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>d</i></td><td>the dim</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tensor::stride</b>() returns how many values one step along dim d moves in memory: {4, 1} for a 2x4 matrix.</p>
+</body></html>

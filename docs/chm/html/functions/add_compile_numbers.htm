@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>add_compile_numbers</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>add_compile_numbers</h1>
+<p class="lead">Add what ptxas reported for the copy's main kernel function</p>
+<p class="place">Function in <a href="../files/tuner/kernel_setting_row.h.htm">tuner/kernel_setting_row.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/kernel_setting_row.h"</b>
+
+<b>void add_compile_numbers(</b><b>KernelSettingRow&amp; </b><i>kernel_setting_row</i><b>,</b>
+                         <b>const std::string&amp; </b><i>log_path</i><b>,</b>
+                         <b>const std::string&amp; </b><i>main_kernel_name</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>add_compile_numbers</b>() adds what ptxas reported for the copy's main kernel function, the one kernels_build_config.json names. Throws not_found when the copy's log does not report it: the log is missing, or the name is wrong.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_setting_row</i></td><td>the setting's row; written</td></tr>
+<tr class="odd"><td class="name"><i>log_path</i></td><td>the log of a copy that built, as KernelObjectFile's make_log_path gives it</td></tr>
+<tr><td class="name"><i>main_kernel_name</i></td><td>the main function's name, as kernels_build_config.json gives it</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>add_compile_numbers</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>not_found</b> (&#x201C;not found&#x201D;)</td><td>The log at <i>log_path</i> has no function named <i>main_kernel_name</i>.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="find_main_compiled_function.htm">find_main_compiled_function</a></td><td>Return the kernel&#x27;s main function among the copy&#x27;s functions</td></tr>
+<tr class="odd"><td class="name"><a href="make_kernel_setting_row.htm">make_kernel_setting_row</a></td><td>Return a timed setting&#x27;s row</td></tr>
+<tr><td class="name"><a href="read_compiled_functions.htm">read_compiled_functions</a></td><td>Return every kernel function ptxas reported in a copy&#x27;s log</td></tr>
+</table>
+</body></html>

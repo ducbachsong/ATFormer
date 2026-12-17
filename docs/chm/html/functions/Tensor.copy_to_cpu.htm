@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tensor.copy_to_cpu</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tensor.copy_to_cpu</h1>
+<p class="lead">Copy numel values out to the CPU</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>template &lt;typename T&gt;</b>
+<b>void Tensor::copy_to_cpu(</b><b>T* </b><i>values</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tensor::copy_to_cpu</b>() copies numel values out to the CPU.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>values</i></td><td>room for numel values of the tensor's dtype</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tensor::copy_to_cpu</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tensor.tolist.htm">Tensor.tolist</a></td><td>Give every value on the CPU, flat, in row order</td></tr>
+<tr class="odd"><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+</table>
+</body></html>

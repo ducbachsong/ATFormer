@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>bidirectional_attention_8bit_backward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>bidirectional_attention_8bit_backward</h1>
+<p class="lead">Write qkv_grad, the attention's backward</p>
+<p class="place">Function in <a href="../files/kernels/bidirectional_attention_8bit.cuh.htm">kernels/bidirectional_attention_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/bidirectional_attention_8bit.cuh"</b>
+
+<b>void bidirectional_attention_8bit_backward(</b><b>const Tensor&amp; </b><i>qkv_grad</i><b>,</b>
+        <b>const Tensor&amp; </b><i>output_grad</i><b>, </b><b>const Tensor&amp; </b><i>probabilities</i><b>,</b>
+        <b>const Tensor&amp; </b><i>query_8bit</i><b>, </b><b>const Tensor&amp; </b><i>key_8bit</i><b>,</b>
+        <b>const Tensor&amp; </b><i>value_8bit</i><b>, </b><b>const Tensor&amp; </b><i>query_scales</i><b>,</b>
+        <b>const Tensor&amp; </b><i>key_scales</i><b>, </b><b>const Tensor&amp; </b><i>value_scales</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>bidirectional_attention_8bit_backward</b>() writes <i>qkv_grad</i>, written over, for <b>bidirectional_attention_8bit_forward</b>'s attention. The gradient through the rounding to E4M3 is taken as 1, as main's 8-bit attention takes it.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>qkv_grad</i></td><td>{settings, tokens, 3 x heads x head_size} bfloat16: written</td></tr>
+<tr class="odd"><td class="name"><i>output_grad</i></td><td>{settings, tokens, heads x head_size} bfloat16</td></tr>
+<tr><td class="name"><i>probabilities</i>, <i>query_8bit</i>, <i>key_8bit</i>, <i>value_8bit</i>, <i>query_scales</i>, <i>key_scales</i>, <i>value_scales</i></td><td>the forward's</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>bidirectional_attention_8bit_backward</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="bidirectional_attention_8bit_backward_kernel.htm">bidirectional_attention_8bit_backward_kernel</a></td><td>Write one (setting, head)&#x27;s query, key and value gradients</td></tr>
+<tr class="odd"><td class="name"><a href="count_bidirectional_attention_8bit_shared_bytes.htm">count_bidirectional_attention_8bit_shared_bytes</a></td><td>Return the shared memory a block needs for one (setting, head)</td></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr class="odd"><td class="name"><a href="run_block_backward.htm">run_block_backward</a></td><td>Work out one block&#x27;s gradients</td></tr>
+</table>
+</body></html>

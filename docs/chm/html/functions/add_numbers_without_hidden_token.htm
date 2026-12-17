@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>add_numbers_without_hidden_token</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>add_numbers_without_hidden_token</h1>
+<p class="lead">Add to the list every number on one side of dictionary.json that has no hidden token</p>
+<p class="place">Function in <a href="../files/tests/test_dictionary.cpp.htm">tests/test_dictionary.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tests/test_dictionary.cpp</b>
+
+<b>void add_numbers_without_hidden_token(</b><b>std::vector&lt;std::string&gt;&amp; </b><i>problems</i><b>,</b>
+                                      <b>const Tokenizer&amp; </b><i>tokenizer</i><b>,</b>
+                                      <b>const char* </b><i>side_key</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>add_numbers_without_hidden_token</b>() adds to the list every number on one side of dictionary.json that has no hidden token, or no token to go in with its value.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>problems</i></td><td>the names found so far without a hidden token; written</td></tr>
+<tr class="odd"><td class="name"><i>tokenizer</i></td><td>the tokenizer, holding dictionary.json</td></tr>
+<tr><td class="name"><i>side_key</i></td><td>dictionary_input_key or dictionary_hidden_key</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>add_numbers_without_hidden_token</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tokenizer.find_number_token_id.htm">Tokenizer.find_number_token_id</a></td><td>Return the token id of one number</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.list_number_names.htm">Tokenizer.list_number_names</a></td><td>Return the names of the numbers on one side of dictionary.json</td></tr>
+<tr><td class="name"><a href="find_names_without_hidden_token.htm">find_names_without_hidden_token</a></td><td>Return every knob, category and number that has no hidden token</td></tr>
+</table>
+</body></html>

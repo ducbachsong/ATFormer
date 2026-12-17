@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>residual_bf16_blocks</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>residual_bf16_blocks</h1>
+<p class="lead">Give the blocks for one load per thread, rounded up</p>
+<p class="place">Function in <a href="../files/kernels/residual.cuh.htm">kernels/residual.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/residual.cuh"</b>
+
+<b>int residual_bf16_blocks(</b><b>size_t </b><i>total_loads_val</i><b>,</b>
+        <b>int </b><i>threads_per_block_val</i><b> = RESIDUAL_BF16_THREADS_PER_BLOCK</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>residual_bf16_blocks</b>() gives the blocks for one load per thread, rounded up: 393,216 loads in blocks of 256 is 1536.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>total_loads_val</i></td><td>values / RESIDUAL_BF16_VALUES_PER_LOAD</td></tr>
+<tr class="odd"><td class="name"><i>threads_per_block_val</i></td><td>the block size; not given: RESIDUAL_BF16_THREADS_PER_BLOCK</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>residual_bf16_blocks</b>() returns the blocks for one load per thread, rounded up: 393,216 loads in blocks of 256 is 1536.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="residual_bf16_backward.htm">residual_bf16_backward</a></td><td>Copy output_grad into residual_grad and branch_output_grad</td></tr>
+<tr class="odd"><td class="name"><a href="residual_bf16_forward.htm">residual_bf16_forward</a></td><td>Write output = residual + branch_output in bfloat16</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tokenizer.count_vocab_size</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tokenizer.count_vocab_size</h1>
+<p class="lead">Return how many token ids there are, 0 included</p>
+<p class="place">Function in <a href="../files/tuner/structures/cost_model/Tokenizer.h.htm">tuner/structures/cost_model/Tokenizer.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/cost_model/Tokenizer.h"</b>
+
+<b>static int Tokenizer::count_vocab_size(</b>
+        <b>const nlohmann::ordered_json&amp; </b><i>dictionary</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>Tokenizer::count_vocab_size</b>() returns how many token ids there are, 0 included: the dictionary's largest token id + 1.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>dictionary</i></td><td>dictionary.json as it is in the file</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tokenizer::count_vocab_size</b>() returns how many token ids there are, 0 included: the dictionary's largest token id + 1.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tokenizer.Tokenizer.htm">Tokenizer.Tokenizer</a></td><td>Make a tokenizer holding dictionary.json and its vocab_size</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.find_largest_token_id.htm">Tokenizer.find_largest_token_id</a></td><td>Return the largest token id in a part of the dictionary</td></tr>
+</table>
+</body></html>

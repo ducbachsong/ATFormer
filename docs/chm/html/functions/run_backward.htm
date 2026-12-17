@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>run_backward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>run_backward</h1>
+<p class="lead">Work out every parameter's gradient from the loss's gradients of the logits</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void run_backward(</b><b>const CostModelParameters&amp; </b><i>gradients</i><b>,</b>
+                  <b>const CostModelParameters&amp; </b><i>cost_model_parameters</i><b>,</b>
+                  <b>const CostModelActivations&amp; </b><i>activations</i><b>,</b>
+                  <b>const CostModelWorkspace&amp; </b><i>workspace</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>run_backward</b>() works out every parameter's gradient from the loss's gradients of the logits, going through the forward's steps in reverse: the category head, the readout, the final layer norm, the blocks from the last to the first, then the embedding table and value_weight.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>gradients</i></td><td>where every gradient goes; must be 0 before, since some are added onto</td></tr>
+<tr class="odd"><td class="name"><i>cost_model_parameters</i></td><td>the model's parameters</td></tr>
+<tr><td class="name"><i>activations</i></td><td>what the forward kept</td></tr>
+<tr class="odd"><td class="name"><i>workspace</i></td><td>its category_logits_grad is read; its other gradient buffers are used only inside this call</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>run_backward</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="category_head_backward.htm">category_head_backward</a></td><td>Write the gradient of the readout&#x27;s GELU input</td></tr>
+<tr class="odd"><td class="name"><a href="layer_norm_bf16_backward.htm">layer_norm_bf16_backward</a></td><td>Add the gradients of input, weight and bias</td></tr>
+<tr><td class="name"><a href="linear_8bit_backward.htm">linear_8bit_backward</a></td><td>Work out the gradients of input, weight and bias</td></tr>
+<tr class="odd"><td class="name"><a href="run_block_backward.htm">run_block_backward</a></td><td>Work out one block&#x27;s gradients</td></tr>
+<tr><td class="name"><a href="run_train_step.htm">run_train_step</a></td><td>Train the model one step on a batch and return the batch&#x27;s loss before the step and the gradients&#x27; norm</td></tr>
+<tr class="odd"><td class="name"><a href="token_embedding_backward.htm">token_embedding_backward</a></td><td>Write the gradients of the table and value_weight from the tokens&#x27; gradients</td></tr>
+</table>
+</body></html>

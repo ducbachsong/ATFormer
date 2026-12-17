@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>open_nvml_device</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>open_nvml_device</h1>
+<p class="lead">Start NVML and return its handle to the GPU the tuner runs on</p>
+<p class="place">Function in <a href="../files/tuner/gpu_state.h.htm">tuner/gpu_state.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/gpu_state.h"</b>
+
+<b>nvmlDevice_t open_nvml_device(</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>open_nvml_device</b>() starts NVML and returns its handle to the GPU the tuner runs on, found by the PCI bus id CUDA gives it: NVML and CUDA may count the GPUs in different orders.</p>
+<h2>Return Value</h2>
+<p><b>open_nvml_device</b>() returns its handle to the GPU the tuner runs on, found by the PCI bus id CUDA gives it: NVML and CUDA may count the GPUs in different orders.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/time_kernel_settings.htm">time_kernel_settings (program)</a></td><td>Time one kernel&#x27;s settings, as the training&#x27;s timing worker</td></tr>
+<tr class="odd"><td class="name"><a href="check_cuda.htm">check_cuda</a></td><td>Throw when a CUDA call failed, with CUDA&#x27;s own words for why</td></tr>
+<tr><td class="name"><a href="check_nvml.htm">check_nvml</a></td><td>Throw when an NVML call failed, with NVML&#x27;s own words for why</td></tr>
+</table>
+</body></html>

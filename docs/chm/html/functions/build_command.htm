@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>build_command</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>build_command</h1>
+<p class="lead">Return the nvcc command that compiles the source into an object file at the compiled knobs' values</p>
+<p class="place">Function in <a href="../files/tools/build_kernel.cpp.htm">tools/build_kernel.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/build_kernel.cpp</b>
+
+<b>std::string build_command(</b><b>const std::vector&lt;CompiledKnob&gt;&amp; </b><i>compiled_knobs</i><b>,</b>
+                          <b>const std::vector&lt;int&gt;&amp; </b><i>compiled_values</i><b>,</b>
+                          <b>const std::string&amp; </b><i>source_path</i><b>,</b>
+                          <b>const std::string&amp; </b><i>kernel_flags_path</i><b>,</b>
+                          <b>const std::string&amp; </b><i>object_path</i><b>,</b>
+                          <b>const std::string&amp; </b><i>log_path</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>build_command</b>() returns the nvcc command that compiles the source into an object file at the compiled knobs' values, and writes what nvcc prints into a log, with ptxas's report of each function's registers, spills, stack and memory.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>compiled_knobs</i></td><td>the kernel's compiled knobs, for their names</td></tr>
+<tr class="odd"><td class="name"><i>compiled_values</i></td><td>one value for each compiled knob, in the same order</td></tr>
+<tr><td class="name"><i>source_path</i></td><td>the file nvcc compiles</td></tr>
+<tr class="odd"><td class="name"><i>kernel_flags_path</i></td><td>the kernel's flags, as <a href="write_kernel_flags.htm"><b>write_kernel_flags</b></a>() writes them</td></tr>
+<tr><td class="name"><i>object_path</i></td><td>where nvcc writes the object file</td></tr>
+<tr class="odd"><td class="name"><i>log_path</i></td><td>where what nvcc prints goes</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>build_command</b>() returns the nvcc command that compiles the source into an object file at the compiled knobs' values, and writes what nvcc prints into a log, with ptxas's report of each function's registers, spills, stack and memory.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="build_kernel.htm">build_kernel</a></td><td>Compile the source once for each combination of the compiled knobs&#x27; values it is given</td></tr>
+<tr class="odd"><td class="name"><a href="make_knob_macro_name.htm">make_knob_macro_name</a></td><td>Return the macro a compiled knob is passed as</td></tr>
+<tr><td class="name"><a href="make_nvcc_flags.htm">make_nvcc_flags</a></td><td>Return the flags every build uses, made from config.h&#x27;s build settings</td></tr>
+</table>
+</body></html>

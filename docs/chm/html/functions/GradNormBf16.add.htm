@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>GradNormBf16.add</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>GradNormBf16.add</h1>
+<p class="lead">Add grads onto the norm in grad_norm</p>
+<p class="place">Function in <a href="../files/kernels/grad_norm.cuh.htm">kernels/grad_norm.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/grad_norm.cuh"</b>
+
+<b>void GradNormBf16::add(</b><b>const Tensor&amp; </b><i>grads_tensor</i><b>,</b>
+                       <b>const Tensor&amp; </b><i>grad_norm_tensor</i><b>,</b>
+                       <b>int </b><i>threads_per_block_val</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>GradNormBf16::add</b>() adds grads onto the norm in grad_norm: grad_norm becomes sqrt(grad_norm&#x00B2; + the sum of grads' squares). From 0, one call a tensor gives the norm of all of them together.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>grads_tensor</i></td><td>one tensor's gradients, bfloat16, starting anywhere</td></tr>
+<tr class="odd"><td class="name"><i>grad_norm_tensor</i></td><td>1 float: the norm so far, read; then the norm with grads, written</td></tr>
+<tr><td class="name"><i>threads_per_block_val</i></td><td>the block size: whole warps, at most HARDWARE_MAX_THREADS_PER_BLOCK; not given: GRAD_NORM_BF16_THREADS. Another size adds the squares in another order, so the last bits can change; the same size gives the same bits every run.</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>GradNormBf16::add</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li><i>grad_norm_tensor</i> is not one float.</li><li><i>grads_tensor</i> is not bfloat16.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="check_threads_per_block.htm">check_threads_per_block</a></td><td>Stop with a message unless a launch&#x27;s block size is whole warps and within CUDA&#x27;s limit</td></tr>
+<tr class="odd"><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr><td class="name"><a href="grad_norm_bf16_kernel.htm">grad_norm_bf16_kernel</a></td><td>Work out the norm in one kernel, the same bits every run</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_timing_program_path</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_timing_program_path</h1>
+<p class="lead">Return the path of a kernel's timing program, which make build links</p>
+<p class="place">Function in <a href="../files/tuner/timing_worker.h.htm">tuner/timing_worker.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/timing_worker.h"</b>
+
+<b>std::string make_timing_program_path(</b><b>const std::string&amp; </b><i>kernel_name</i><b>,</b>
+        <b>const std::string&amp; </b><i>build_folder</i><b> = default_build_folder</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_timing_program_path</b>() returns the path of a kernel's timing program, which make build links: the kernel's name, in the kernel's folder.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_name</i></td><td>the kernel's name in kernels_build_config.json</td></tr>
+<tr class="odd"><td class="name"><i>build_folder</i></td><td>where the build puts each kernel's folder; default_build_folder when not given</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_timing_program_path</b>() returns the path of a kernel's timing program, which make build links: the kernel's name, in the kernel's folder.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+</table>
+</body></html>

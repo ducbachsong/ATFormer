@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>request_timing</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>request_timing</h1>
+<p class="lead">Ask the worker to time one setting and return how its run ended</p>
+<p class="place">Function in <a href="../files/tuner/timing_worker.h.htm">tuner/timing_worker.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/timing_worker.h"</b>
+
+<b>KernelRunResult request_timing(</b><b>TimingWorker&amp; </b><i>timing_worker</i><b>,</b>
+                               <b>const TimingRequest&amp; </b><i>timing_request</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>request_timing</b>() asks the worker to time one setting and returns how its run ended, with its milliseconds, TFLOP/s and the GPU's state when it ran. A worker that crashes, or gives no answer within its reply_seconds, gives crashed and is ended: a new one must be started before the next setting.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>timing_worker</i></td><td>the worker, as <a href="start_timing_worker.htm"><b>start_timing_worker</b></a>() starts it; ended when the setting crashes</td></tr>
+<tr class="odd"><td class="name"><i>timing_request</i></td><td>the setting and how many runs to give it</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>request_timing</b>() returns how its run ended, with its milliseconds, TFLOP/s and the GPU's state when it ran.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>command_failed</b> (&#x201C;a command failed&#x201D;)</td><td>The worker stopped on an error of the tuner's own, which would come back on every setting.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="kill_timing_worker.htm">kill_timing_worker</a></td><td>End a worker at once</td></tr>
+<tr class="odd"><td class="name"><a href="make_timing_request_line.htm">make_timing_request_line</a></td><td>Return a request as one line</td></tr>
+<tr><td class="name"><a href="read_reply_line.htm">read_reply_line</a></td><td>Return the worker&#x27;s next line</td></tr>
+<tr class="odd"><td class="name"><a href="read_timing_reply.htm">read_timing_reply</a></td><td>Return the answer one line holds, as make_timing_reply_line writes it</td></tr>
+<tr><td class="name"><a href="time_kernel_setting.htm">time_kernel_setting</a></td><td>Time one setting through the timing worker and return how its run ended</td></tr>
+<tr class="odd"><td class="name"><a href="write_line.htm">write_line</a></td><td>Write one line into a pipe</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>run_block_forward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>run_block_forward</h1>
+<p class="lead">Run one transformer block over the settings' tokens and write its output</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void run_block_forward(</b><b>const Tensor&amp; </b><i>output</i><b>, </b><b>const Tensor&amp; </b><i>input</i><b>,</b>
+                       <b>const CostModelBlockParameters&amp; </b><i>block</i><b>,</b>
+                       <b>const CostModelBlockActivations&amp; </b><i>block_activations</i><b>,</b>
+                       <b>const CostModelWorkspace&amp; </b><i>workspace</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>run_block_forward</b>() runs one transformer block over the settings' tokens and writes its output: attention between the tokens, then the MLP, each added back onto what came in. Keeps in <i>block_activations</i> what the block's backward reads.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>output</i></td><td>{settings, tokens, embedding_dim}: written</td></tr>
+<tr class="odd"><td class="name"><i>input</i></td><td>the tokens coming into the block, the same shape as output</td></tr>
+<tr><td class="name"><i>block</i></td><td>the block's parameters</td></tr>
+<tr class="odd"><td class="name"><i>block_activations</i></td><td>what this block keeps for its backward; written</td></tr>
+<tr><td class="name"><i>workspace</i></td><td>the buffers every block shares, used only inside this call</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>run_block_forward</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="bidirectional_attention_8bit_forward.htm">bidirectional_attention_8bit_forward</a></td><td>Round query, key and value to E4M3 and write the attention over every token</td></tr>
+<tr class="odd"><td class="name"><a href="gelu_8bit_forward.htm">gelu_8bit_forward</a></td><td>Write gelu_input = input &#x00B7; weight&#x1D40; + bias (the product in 8 bits) and gelu_output = gelu(gelu_input)</td></tr>
+<tr><td class="name"><a href="layer_norm_bf16_forward.htm">layer_norm_bf16_forward</a></td><td>Write output = LayerNorm(input) &#x00B7; weight + bias in bfloat16</td></tr>
+<tr class="odd"><td class="name"><a href="linear_8bit_forward.htm">linear_8bit_forward</a></td><td>Write output = input &#x00B7; weight&#x1D40; + bias with the product in 8 bits</td></tr>
+<tr><td class="name"><a href="residual_bf16_forward.htm">residual_bf16_forward</a></td><td>Write output = residual + branch_output in bfloat16</td></tr>
+<tr class="odd"><td class="name"><a href="run_forward.htm">run_forward</a></td><td>Work out every token&#x27;s logits</td></tr>
+</table>
+</body></html>

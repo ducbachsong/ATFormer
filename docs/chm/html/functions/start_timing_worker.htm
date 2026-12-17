@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>start_timing_worker</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>start_timing_worker</h1>
+<p class="lead">Start a worker that runs the timing program</p>
+<p class="place">Function in <a href="../files/tuner/timing_worker.h.htm">tuner/timing_worker.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/timing_worker.h"</b>
+
+<b>TimingWorker start_timing_worker(</b><b>const std::vector&lt;std::string&gt;&amp; </b><i>command</i><b>,</b>
+                                 <b>int </b><i>reply_seconds</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>start_timing_worker</b>() starts a worker, a command that runs the timing program as a process of its own with a pipe from this program as its standard input and a pipe to it as its standard output, and returns it once the timing program has made its inputs and said it is ready.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>command</i></td><td>the program and its arguments: the timing program, as <a href="make_timing_program_path.htm"><b>make_timing_program_path</b></a>() gives it</td></tr>
+<tr class="odd"><td class="name"><i>reply_seconds</i></td><td>how long an answer to one setting may take before the worker is taken as stuck</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>start_timing_worker</b>() returns it once the timing program has made its inputs and said it is ready.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>command_failed</b> (&#x201C;a command failed&#x201D;)</td><td>A pipe cannot be made, the timing program cannot be started, or it does not say it is ready within its time.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="kill_timing_worker.htm">kill_timing_worker</a></td><td>End a worker at once</td></tr>
+<tr><td class="name"><a href="read_reply_line.htm">read_reply_line</a></td><td>Return the worker&#x27;s next line</td></tr>
+<tr class="odd"><td class="name"><a href="time_kernel_setting.htm">time_kernel_setting</a></td><td>Time one setting through the timing worker and return how its run ended</td></tr>
+</table>
+</body></html>

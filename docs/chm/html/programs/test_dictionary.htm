@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>test_dictionary</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>test_dictionary</h1>
+<p class="lead">Check dictionary.json against the kernels the configs list</p>
+<p class="place">Program</p>
+<h2>Synopsis</h2>
+<pre><b>make test</b>
+<b>build/test_dictionary</b></pre>
+<h2>Description</h2>
+<p><b>test_dictionary</b> checks that <i>configs/dictionary.json</i> fits the kernels that <i>configs/kernels_build_config.json</i> lists. It runs on the CPU, from the repository's root.</p>
+<p>Every value <i>data_set_config.json</i> gives a knob must have a token id, so no setting can fail to become tokens in the middle of a run. Every token must be one that some row can hold, so the model has no row it never trains. Every knob read by its value, every category and every number needs a hidden token. The token ids must run from 1 with no gap and none twice.</p>
+<p>It prints each problem it finds, or one line that says the check passed.</p>
+<h2>Exit status</h2>
+<table class="list">
+<tr><th>Status</th><th>Meaning</th></tr>
+<tr><td class="name"><b>0</b></td><td>dictionary.json fits every kernel.</td></tr>
+<tr class="odd"><td class="name"><b>1</b></td><td>A problem was found, or an error stopped the check.</td></tr>
+</table>
+<h2>Files</h2>
+<table class="list">
+<tr><th>File</th><th>What it is for</th></tr>
+<tr><td class="name"><i>configs/dictionary.json</i></td><td>the tokens it checks</td></tr>
+<tr class="odd"><td class="name"><i>configs/kernels_build_config.json</i></td><td>the kernels and their knobs</td></tr>
+<tr><td class="name"><i>configs/data_set_config.json</i></td><td>each knob's values</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="write_data_set.htm">write_data_set (program)</a></td><td>Write a kernel&#x27;s data set of settings</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/KernelBuildConfig.read_kernels_build_config.htm">KernelBuildConfig.read_kernels_build_config</a></td><td>Return the kernels in kernels_build_config.json</td></tr>
+<tr><td class="name"><a href="../functions/find_names_without_hidden_token.htm">find_names_without_hidden_token</a></td><td>Return every knob, category and number that has no hidden token</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/find_token_id_problems.htm">find_token_id_problems</a></td><td>Return each token id that is missing between 1 and the count of tokens</td></tr>
+<tr><td class="name"><a href="../functions/find_unused_tokens.htm">find_unused_tokens</a></td><td>Return every token of dictionary.json&#x27;s kernels and knobs that no row can hold</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/find_values_without_token.htm">find_values_without_token</a></td><td>Return every knob value of every kernel that has no token id</td></tr>
+<tr><td class="name"><a href="../functions/print_check_result.htm">print_check_result</a></td><td>Print whether the check passed</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/print_problems.htm">print_problems</a></td><td>Print each problem of one kind on a line of its own</td></tr>
+</table>
+</body></html>

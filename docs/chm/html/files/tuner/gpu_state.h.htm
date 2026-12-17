@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>tuner/gpu_state.h</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>gpu_state.h</h1><p class="place">File in <a href="index.htm">tuner/</a></p><p>Reads the GPU&#x27;s state through NVML, NVIDIA&#x27;s management library, right after a run: its clocks, the power it draws and may draw, its temperature, and why it holds its clocks back. The timing program adds it to each run that ran, so the model learns how a setting&#x27;s time moves with the GPU&#x27;s state.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/open_nvml_device.htm">open_nvml_device</a></td><td>Start NVML and return its handle to the GPU the tuner runs on</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/add_gpu_state.htm">add_gpu_state</a></td><td>Read the GPU&#x27;s state now and add it to the run&#x27;s result</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/make_throttle_reason_text.htm">make_throttle_reason_text</a></td><td>Return dictionary.json&#x27;s name for why the GPU holds its clocks back</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/check_nvml.htm">check_nvml</a></td><td>Throw when an NVML call failed, with NVML&#x27;s own words for why</td></tr>
+</table>
+</body></html>

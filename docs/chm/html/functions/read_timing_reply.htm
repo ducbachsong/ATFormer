@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>read_timing_reply</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>read_timing_reply</h1>
+<p class="lead">Return the answer one line holds, as make_timing_reply_line writes it</p>
+<p class="place">Function in <a href="../files/tuner/timing_worker.h.htm">tuner/timing_worker.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/timing_worker.h"</b>
+
+<b>KernelRunResult read_timing_reply(</b><b>const std::string&amp; </b><i>line</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>read_timing_reply</b>() returns the answer one line holds, as <a href="make_timing_reply_line.htm"><b>make_timing_reply_line</b></a>() writes it.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>line</i></td><td>the line, without its end</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>read_timing_reply</b>() returns the answer one line holds, as <a href="make_timing_reply_line.htm"><b>make_timing_reply_line</b></a>() writes it.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="read_gpu_state.htm">read_gpu_state</a></td><td>Read the GPU&#x27;s state from the rest of an answer line</td></tr>
+<tr class="odd"><td class="name"><a href="read_status_text.htm">read_status_text</a></td><td>Return how a run ended from dictionary.json&#x27;s word for it</td></tr>
+<tr><td class="name"><a href="request_timing.htm">request_timing</a></td><td>Ask the worker to time one setting and return how its run ended</td></tr>
+</table>
+</body></html>

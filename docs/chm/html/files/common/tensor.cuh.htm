@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>common/tensor.cuh</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>tensor.cuh</h1><p class="place">File in <a href="index.htm">common/</a></p><p>A tensor on the GPU, a small version of libtorch&#x27;s at::Tensor, called the same way.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/Tensor.Tensor.htm">Tensor::Tensor</a></td><td>Make a tensor with no values</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/Tensor.empty.htm">Tensor::empty</a></td><td>Make a tensor in new GPU memory</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/Tensor.randn.htm">Tensor::randn</a></td><td>Make a random tensor</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/Tensor.from_blob.htm">Tensor::from_blob</a></td><td>Make a tensor on GPU memory that already exists</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../functions/Tensor.size.htm">Tensor::size</a></td><td>Give how many values along dim d</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="../../functions/Tensor.stride.htm">Tensor::stride</a></td><td>Give how many values one step along dim d moves in memory</td></tr>
+<tr><td class="number">7</td><td class="name"><a href="../../functions/Tensor.data_ptr.htm">Tensor::data_ptr</a></td><td>Give the address alone, any dtype</td></tr>
+<tr class="odd"><td class="number">8</td><td class="name"><a href="../../functions/Tensor.view.htm">Tensor::view</a></td><td>Give the same values in another shape</td></tr>
+<tr><td class="number">9</td><td class="name"><a href="../../functions/Tensor.first_values.htm">Tensor::first_values</a></td><td>Give the first values</td></tr>
+<tr class="odd"><td class="number">10</td><td class="name"><a href="../../functions/Tensor.narrow.htm">Tensor::narrow</a></td><td>Give some rows</td></tr>
+<tr><td class="number">11</td><td class="name"><a href="../../functions/Tensor.operator_subscript.htm">Tensor::operator[]</a></td><td>Give row i along dim 0, without that dim</td></tr>
+<tr class="odd"><td class="number">12</td><td class="name"><a href="../../functions/tensor_fill_kernel.htm">tensor_fill_kernel</a></td><td>Set n values to the same bytes</td></tr>
+<tr><td class="number">13</td><td class="name"><a href="../../functions/Tensor.fill_.htm">Tensor::fill_</a></td><td>Set every value</td></tr>
+<tr class="odd"><td class="number">14</td><td class="name"><a href="../../functions/Tensor.normal_.htm">Tensor::normal_</a></td><td>Set random values, made on the CPU as floats, rounded to the dtype</td></tr>
+<tr><td class="number">15</td><td class="name"><a href="../../functions/tensor_convert_kernel.htm">tensor_convert_kernel</a></td><td>Convert n values between float dtypes</td></tr>
+<tr class="odd"><td class="number">16</td><td class="name"><a href="../../functions/tensor_convert.htm">tensor_convert</a></td><td>Launch tensor_convert_kernel for the dtype of from</td></tr>
+<tr><td class="number">17</td><td class="name"><a href="../../functions/Tensor.copy_.htm">Tensor::copy_</a></td><td>Copy other&#x27;s values in</td></tr>
+<tr class="odd"><td class="number">18</td><td class="name"><a href="../../functions/Tensor.clone.htm">Tensor::clone</a></td><td>Give a copy in memory of its own</td></tr>
+<tr><td class="number">19</td><td class="name"><a href="../../functions/Tensor.to.htm">Tensor::to</a></td><td>Give the values as another dtype, in memory of their own</td></tr>
+<tr class="odd"><td class="number">20</td><td class="name"><a href="../../functions/Tensor.copy_from_cpu.htm">Tensor::copy_from_cpu</a></td><td>Copy numel values in from the CPU</td></tr>
+<tr><td class="number">21</td><td class="name"><a href="../../functions/Tensor.copy_to_cpu.htm">Tensor::copy_to_cpu</a></td><td>Copy numel values out to the CPU</td></tr>
+<tr class="odd"><td class="number">22</td><td class="name"><a href="../../functions/Tensor.tolist.htm">Tensor::tolist</a></td><td>Give every value on the CPU, flat, in row order</td></tr>
+<tr><td class="number">23</td><td class="name"><a href="../../functions/Tensor.item.htm">Tensor::item</a></td><td>Give the one value of a 1-value tensor</td></tr>
+<tr class="odd"><td class="number">24</td><td class="name"><a href="../../functions/Tensor.equal.htm">Tensor::equal</a></td><td>Tell if other holds the same values bit for bit</td></tr>
+<tr><td class="number">25</td><td class="name"><a href="../../functions/Tensor.random_uniform.htm">Tensor::random_uniform</a></td><td>Give a uniform number in (0, 1]</td></tr>
+<tr class="odd"><td class="number">26</td><td class="name"><a href="../../functions/Tensor.random_normal.htm">Tensor::random_normal</a></td><td>Give a normal number, mean 0, std 1, from two uniforms</td></tr>
+<tr><td class="number">27</td><td class="name"><a href="../../functions/read4_as_float.htm">read4_as_float</a></td><td>Give first[0 .. 3] as a float4</td></tr>
+<tr class="odd"><td class="number">28</td><td class="name"><a href="../../functions/write4_from_float.htm">write4_from_float</a></td><td>Write a float4 into first[0 .. 3], each value rounded to T</td></tr>
+<tr><td class="number">29</td><td class="name"><a href="../../functions/read8_as_float.htm">read8_as_float</a></td><td>Read first[0 .. 7] with one 16-byte load and give them as floats (exact)</td></tr>
+<tr class="odd"><td class="number">30</td><td class="name"><a href="../../functions/write8_from_float.htm">write8_from_float</a></td><td>Write 8 floats into first[0 .. 7] as bfloat16s with one 16-byte store</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>TensorBuffer.add_many</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>TensorBuffer.add_many</h1>
+<p class="lead">Add tensors one after the other as one group</p>
+<p class="place">Function in <a href="../files/common/tensor_buffer.cuh.htm">common/tensor_buffer.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor_buffer.cuh"</b>
+
+<b>int TensorBuffer::add_many(</b><b>const std::vector&lt;Shape&gt;&amp; </b><i>tensor_shapes</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>TensorBuffer::add_many</b>() adds tensors one after the other as one group, and gives the group's index g.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>tensor_shapes</i></td><td>at least one shape</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>TensorBuffer::add_many</b>() returns the group's index g.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li><i>tensor_shapes</i> is empty: a group needs at least one tensor.</li><li>The buffer has already been allocated.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="TensorBuffer.add.htm">TensorBuffer.add</a></td><td>Add one tensor and give its index k</td></tr>
+<tr class="odd"><td class="name"><a href="TensorBuffer.next_group_index.htm">TensorBuffer.next_group_index</a></td><td>Give the index the next group added will get</td></tr>
+<tr><td class="name"><a href="TensorBuffer.next_tensor_index.htm">TensorBuffer.next_tensor_index</a></td><td>Give the index the next tensor added will get</td></tr>
+</table>
+</body></html>

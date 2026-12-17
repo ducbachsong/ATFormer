@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_largest_shape</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_largest_shape</h1>
+<p class="lead">Return the largest shape any setting takes</p>
+<p class="place">Function in <a href="../files/tools/time_kernel_settings.cu.htm">tools/time_kernel_settings.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/time_kernel_settings.cu</b>
+
+<b>std::vector&lt;int&gt; make_largest_shape(</b>
+        <b>const KernelBuildConfig&amp; </b><i>kernel_build_config</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_largest_shape</b>() returns the largest shape any setting takes, its m, n and k in that order: each size knob's largest value in data_set_config.json. The validation shape's sizes lie between each list's smallest and largest, so it fits too.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_build_config</i></td><td>the kernel, for its size knobs' lists of values</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_largest_shape</b>() returns the largest shape any setting takes, its m, n and k in that order: each size knob's largest value in data_set_config.json.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/time_kernel_settings.htm">time_kernel_settings (program)</a></td><td>Time one kernel&#x27;s settings, as the training&#x27;s timing worker</td></tr>
+<tr class="odd"><td class="name"><a href="KernelSetting.is_shape_knob.htm">KernelSetting.is_shape_knob</a></td><td>Return whether a knob is one of the sizes</td></tr>
+</table>
+</body></html>

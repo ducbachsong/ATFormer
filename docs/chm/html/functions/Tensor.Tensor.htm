@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tensor.Tensor</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tensor.Tensor</h1>
+<p class="lead">Make a tensor with no values</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>Tensor::Tensor(</b><b>);</b>
+
+<b>Tensor::Tensor(</b><b>std::shared_ptr&lt;void&gt; </b><i>memory</i><b>, </b><b>void* </b><i>data</i><b>, </b><b>const Shape&amp; </b><i>shape</i><b>,</b>
+               <b>DType </b><i>dtype</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>Tensor::Tensor</b>() makes a tensor with no values: Tensor t; ... t = Tensor::zeros({4});</p>
+<p><b>Tensor::Tensor</b>() makes a tensor on memory, working out the strides and numel. Shape {} is 1 value with no dims.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>memory</i></td><td>frees the GPU memory; empty for from_blob</td></tr>
+<tr class="odd"><td class="name"><i>data</i></td><td>the first value</td></tr>
+<tr><td class="name"><i>shape</i>, <i>dtype</i></td><td>the tensor's</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tensor.empty.htm">Tensor.empty</a></td><td>Make a tensor in new GPU memory</td></tr>
+<tr class="odd"><td class="name"><a href="Tensor.first_values.htm">Tensor.first_values</a></td><td>Give the first values</td></tr>
+<tr><td class="name"><a href="Tensor.from_blob.htm">Tensor.from_blob</a></td><td>Make a tensor on GPU memory that already exists</td></tr>
+<tr class="odd"><td class="name"><a href="Tensor.narrow.htm">Tensor.narrow</a></td><td>Give some rows</td></tr>
+<tr><td class="name"><a href="Tensor.operator_subscript.htm">Tensor.operator[]</a></td><td>Give row i along dim 0, without that dim</td></tr>
+<tr class="odd"><td class="name"><a href="Tensor.view.htm">Tensor.view</a></td><td>Give the same values in another shape</td></tr>
+</table>
+</body></html>

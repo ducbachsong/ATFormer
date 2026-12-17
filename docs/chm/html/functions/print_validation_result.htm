@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>print_validation_result</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>print_validation_result</h1>
+<p class="lead">Print a validation on a line of its own</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void print_validation_result(</b><b>const ValidationResult&amp; </b><i>validation_result</i><b>,</b>
+                             <b>int </b><i>step_number</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>print_validation_result</b>() prints a validation on a line of its own: the step it came after, and how close to the FP8 peak the settings the model filled in for the validation shapes came, their mean.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>validation_result</i></td><td>what the validation gave, as <a href="run_validation.htm"><b>run_validation</b></a>() gives it</td></tr>
+<tr class="odd"><td class="name"><i>step_number</i></td><td>the last step trained before it, counted from 1 over both stages</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>print_validation_result</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+</table>
+</body></html>

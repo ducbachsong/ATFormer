@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_grpo_advantages</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_grpo_advantages</h1>
+<p class="lead">Return each setting's advantage within its group</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>std::vector&lt;float&gt; make_grpo_advantages(</b>
+        <b>const std::vector&lt;double&gt;&amp; </b><i>setting_tflops</i><b>, </b><b>double </b><i>peak_fp8_tflops</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_grpo_advantages</b>() returns each setting's advantage within its group: its reward, its TFLOP/s over the FP8 peak, less the group's mean reward. The advantage is not divided by the group's spread: the settings are timed with one run each, and in a group whose settings run alike, dividing would turn the timing's noise into full-size pushes.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>setting_tflops</i></td><td>each setting's TFLOP/s, a group's settings one after another</td></tr>
+<tr class="odd"><td class="name"><i>peak_fp8_tflops</i></td><td>the GPU's FP8 peak at its top SM clock</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_grpo_advantages</b>() returns each setting's advantage within its group: its reward, its TFLOP/s over the FP8 peak, less the group's mean reward.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+</table>
+</body></html>

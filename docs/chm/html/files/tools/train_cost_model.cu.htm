@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>tools/train_cost_model.cu</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>train_cost_model.cu</h1><p class="place">File in <a href="index.htm">tools/</a></p><p>The program that tunes one kernel on the GPU, and its cost model, a small transformer that writes a fast setting for a shape, one knob at a time, with everything that trains it.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/make_cost_model_train_state.htm">make_cost_model_train_state</a></td><td>Make the model ready to train</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/make_cost_model_parameters.htm">make_cost_model_parameters</a></td><td>Return the model&#x27;s tensors, every one 0 and in GPU memory of its own</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/init_cost_model_parameters.htm">init_cost_model_parameters</a></td><td>Give the model&#x27;s parameters their first values</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/make_cost_model_adamw_state.htm">make_cost_model_adamw_state</a></td><td>Return AdamW&#x27;s state at its start</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../functions/list_tensors.htm">list_tensors</a></td><td>Return every one of the model&#x27;s tensors</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="../../functions/make_adamw_8bit_state.htm">make_adamw_8bit_state</a></td><td>Return AdamW&#x27;s state at its start for one tensor</td></tr>
+<tr><td class="number">7</td><td class="name"><a href="../../functions/make_cost_model_activations.htm">make_cost_model_activations</a></td><td>Return the buffers the forward writes and the backward reads</td></tr>
+<tr class="odd"><td class="number">8</td><td class="name"><a href="../../functions/make_cost_model_workspace.htm">make_cost_model_workspace</a></td><td>Return the buffers the forward, the loss and the backward share</td></tr>
+<tr><td class="number">9</td><td class="name"><a href="../../functions/count_parameters.htm">count_parameters</a></td><td>Return how many parameters the model has</td></tr>
+<tr class="odd"><td class="number">10</td><td class="name"><a href="../../functions/compute_train_steps.htm">compute_train_steps</a></td><td>Return how many pretraining steps the model&#x27;s size calls for by Chinchilla&#x27;s rule</td></tr>
+<tr><td class="number">11</td><td class="name"><a href="../../functions/print_training_setup.htm">print_training_setup</a></td><td>Print what the run is about to do, before its first timing</td></tr>
+<tr class="odd"><td class="number">12</td><td class="name"><a href="../../functions/make_validation_shapes.htm">make_validation_shapes</a></td><td>Return validation_shape_count shapes the model never trains on</td></tr>
+<tr><td class="number">13</td><td class="name"><a href="../../functions/make_validation_shape.htm">make_validation_shape</a></td><td>Return a shape the model has never trained on</td></tr>
+<tr class="odd"><td class="number">14</td><td class="name"><a href="../../functions/pick_unlisted_size.htm">pick_unlisted_size</a></td><td>Return a random size that the data set does not list</td></tr>
+<tr><td class="number">15</td><td class="name"><a href="../../functions/time_kernel_setting.htm">time_kernel_setting</a></td><td>Time one setting through the timing worker and return how its run ended</td></tr>
+<tr class="odd"><td class="number">16</td><td class="name"><a href="../../functions/print_crashed_setting.htm">print_crashed_setting</a></td><td>Print a line for a setting that crashed</td></tr>
+<tr><td class="number">17</td><td class="name"><a href="../../functions/join_values.htm">join_values</a></td><td>Return numbers as one text, with the separator between each two</td></tr>
+<tr class="odd"><td class="number">18</td><td class="name"><a href="../../functions/make_model_folder.htm">make_model_folder</a></td><td>Return the folder the model is saved to</td></tr>
+<tr><td class="number">19</td><td class="name"><a href="../../functions/make_model_config.htm">make_model_config</a></td><td>Return the saved model&#x27;s config.json</td></tr>
+<tr class="odd"><td class="number">20</td><td class="name"><a href="../../functions/time_train_batch.htm">time_train_batch</a></td><td>Time the data set&#x27;s next settings until batch_settings of them are timed</td></tr>
+<tr><td class="number">21</td><td class="name"><a href="../../functions/make_train_batch.htm">make_train_batch</a></td><td>Return a pretraining batch&#x27;s rows laid out as the model reads them</td></tr>
+<tr class="odd"><td class="number">22</td><td class="name"><a href="../../functions/pick_hidden_names.htm">pick_hidden_names</a></td><td>Return the names a row hides</td></tr>
+<tr><td class="number">23</td><td class="name"><a href="../../functions/lay_out_train_batch.htm">lay_out_train_batch</a></td><td>Return rows of tokens laid out as the model reads them</td></tr>
+<tr class="odd"><td class="number">24</td><td class="name"><a href="../../functions/train_cost_model_step.htm">train_cost_model_step</a></td><td>Train the model one step on a batch and return what the step gave</td></tr>
+<tr><td class="number">25</td><td class="name"><a href="../../functions/copy_train_batch.htm">copy_train_batch</a></td><td>Copy a batch to the GPU, where the model reads it</td></tr>
+<tr class="odd"><td class="number">26</td><td class="name"><a href="../../functions/make_learning_rate.htm">make_learning_rate</a></td><td>Return a step&#x27;s learning rate within its stage</td></tr>
+<tr><td class="number">27</td><td class="name"><a href="../../functions/run_train_step.htm">run_train_step</a></td><td>Train the model one step on a batch and return the batch&#x27;s loss before the step and the gradients&#x27; norm</td></tr>
+<tr class="odd"><td class="number">28</td><td class="name"><a href="../../functions/run_forward.htm">run_forward</a></td><td>Work out every token&#x27;s logits</td></tr>
+<tr><td class="number">29</td><td class="name"><a href="../../functions/run_block_forward.htm">run_block_forward</a></td><td>Run one transformer block over the settings&#x27; tokens and write its output</td></tr>
+<tr class="odd"><td class="number">30</td><td class="name"><a href="../../functions/run_loss.htm">run_loss</a></td><td>Work out the loss of the forward&#x27;s choices and how it changes with each logit</td></tr>
+<tr><td class="number">31</td><td class="name"><a href="../../functions/run_backward.htm">run_backward</a></td><td>Work out every parameter&#x27;s gradient from the loss&#x27;s gradients of the logits</td></tr>
+<tr class="odd"><td class="number">32</td><td class="name"><a href="../../functions/run_block_backward.htm">run_block_backward</a></td><td>Work out one block&#x27;s gradients</td></tr>
+<tr><td class="number">33</td><td class="name"><a href="../../functions/run_adamw_step.htm">run_adamw_step</a></td><td>Move every parameter one AdamW step against its gradient</td></tr>
+<tr class="odd"><td class="number">34</td><td class="name"><a href="../../functions/print_train_step.htm">print_train_step</a></td><td>Print a training step on a line of its own when it is a print_loss_every-th one</td></tr>
+<tr><td class="number">35</td><td class="name"><a href="../../functions/make_grpo_settings.htm">make_grpo_settings</a></td><td>Return a GRPO step&#x27;s settings</td></tr>
+<tr class="odd"><td class="number">36</td><td class="name"><a href="../../functions/pick_grpo_hidden_knob_names.htm">pick_grpo_hidden_knob_names</a></td><td>Return the knobs a GRPO group hides</td></tr>
+<tr><td class="number">37</td><td class="name"><a href="../../functions/fill_knobs_by_sampling.htm">fill_knobs_by_sampling</a></td><td>Fill in every hidden knob, each value drawn by the model&#x27;s chances</td></tr>
+<tr class="odd"><td class="number">38</td><td class="name"><a href="../../functions/fill_knobs_by_likeliest_values.htm">fill_knobs_by_likeliest_values</a></td><td>Fill in every hidden knob with its likeliest value</td></tr>
+<tr><td class="number">39</td><td class="name"><a href="../../functions/has_hidden_knobs.htm">has_hidden_knobs</a></td><td>Return whether any of the settings still has a hidden knob</td></tr>
+<tr class="odd"><td class="number">40</td><td class="name"><a href="../../functions/compute_next_knob_distributions.htm">compute_next_knob_distributions</a></td><td>Return each setting&#x27;s chances for the hidden knob the model is surest of</td></tr>
+<tr><td class="number">41</td><td class="name"><a href="../../functions/make_fill_batch.htm">make_fill_batch</a></td><td>Return the settings as they stand, laid out as the model reads them</td></tr>
+<tr class="odd"><td class="number">42</td><td class="name"><a href="../../functions/make_knob_distribution.htm">make_knob_distribution</a></td><td>Return the model&#x27;s chances for one hidden knob&#x27;s values</td></tr>
+<tr><td class="number">43</td><td class="name"><a href="../../functions/find_knob_index.htm">find_knob_index</a></td><td>Return where a knob&#x27;s value sits in a setting</td></tr>
+<tr class="odd"><td class="number">44</td><td class="name"><a href="../../functions/sample_knob_value.htm">sample_knob_value</a></td><td>Return a value for a hidden knob drawn at random by the model&#x27;s chances</td></tr>
+<tr><td class="number">45</td><td class="name"><a href="../../functions/pick_likeliest_knob_value.htm">pick_likeliest_knob_value</a></td><td>Return a hidden knob&#x27;s likeliest value by the model&#x27;s chances</td></tr>
+<tr class="odd"><td class="number">46</td><td class="name"><a href="../../functions/fill_knob.htm">fill_knob</a></td><td>Write a value into one hidden knob of a setting the model fills in</td></tr>
+<tr><td class="number">47</td><td class="name"><a href="../../functions/time_filled_kernel_settings.htm">time_filled_kernel_settings</a></td><td>Time each setting the model filled in and return its TFLOP/s</td></tr>
+<tr class="odd"><td class="number">48</td><td class="name"><a href="../../functions/make_grpo_advantages.htm">make_grpo_advantages</a></td><td>Return each setting&#x27;s advantage within its group</td></tr>
+<tr><td class="number">49</td><td class="name"><a href="../../functions/make_grpo_batch.htm">make_grpo_batch</a></td><td>Return a GRPO step&#x27;s rows laid out as the model reads them</td></tr>
+<tr class="odd"><td class="number">50</td><td class="name"><a href="../../functions/compute_mean_peak_percent.htm">compute_mean_peak_percent</a></td><td>Return the percent of the FP8 peak the settings&#x27; mean TFLOP/s reaches</td></tr>
+<tr><td class="number">51</td><td class="name"><a href="../../functions/convert_tflops_to_peak_percent.htm">convert_tflops_to_peak_percent</a></td><td>Return the percent of the FP8 peak a setting&#x27;s TFLOP/s reaches</td></tr>
+<tr class="odd"><td class="number">52</td><td class="name"><a href="../../functions/print_grpo_step.htm">print_grpo_step</a></td><td>Print a GRPO step on a line of its own when it is a print_loss_every-th one</td></tr>
+<tr><td class="number">53</td><td class="name"><a href="../../functions/run_validation.htm">run_validation</a></td><td>Measure the model at the validation shapes</td></tr>
+<tr class="odd"><td class="number">54</td><td class="name"><a href="../../functions/print_validation_result.htm">print_validation_result</a></td><td>Print a validation on a line of its own</td></tr>
+<tr><td class="number">55</td><td class="name"><a href="../../functions/save_cost_model.htm">save_cost_model</a></td><td>Save the model to its folder</td></tr>
+<tr class="odd"><td class="number">56</td><td class="name"><a href="../../functions/list_tensor_names.htm">list_tensor_names</a></td><td>Return the name of every one of the model&#x27;s tensors</td></tr>
+<tr><td class="number">57</td><td class="name"><a href="../../functions/write_safetensors.htm">write_safetensors</a></td><td>Write the tensors into one safetensors file</td></tr>
+<tr class="odd"><td class="number">58</td><td class="name"><a href="../../functions/make_safetensors_header.htm">make_safetensors_header</a></td><td>Return the safetensors header</td></tr>
+<tr><td class="number">59</td><td class="name"><a href="../../functions/make_safetensors_dtype_text.htm">make_safetensors_dtype_text</a></td><td>Return the safetensors format&#x27;s name for a tensor&#x27;s dtype</td></tr>
+<tr class="odd"><td class="number">60</td><td class="name"><a href="../../functions/write_number.htm">write_number</a></td><td>Write one 64-bit number, in the CPU&#x27;s byte order</td></tr>
+<tr><td class="number">61</td><td class="name"><a href="../../functions/write_tensor_values.htm">write_tensor_values</a></td><td>Write one tensor&#x27;s values as they are on the GPU</td></tr>
+<tr class="odd"><td class="number">62</td><td class="name"><a href="../../functions/write_model_config.htm">write_model_config</a></td><td>Write config.json with the step the save comes after</td></tr>
+<tr><td class="number">63</td><td class="name"><a href="../../functions/copy_dictionary.htm">copy_dictionary</a></td><td>Copy dictionary.json beside the model</td></tr>
+<tr class="odd"><td class="number">64</td><td class="name"><a href="../../functions/print_saved_model.htm">print_saved_model</a></td><td>Print that the model was saved, and after which step</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>python/cost_model.py</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>cost_model.py</h1><p class="place">File in <a href="index.htm">python/</a></p><p>The tuner&#x27;s cost model in PyTorch, loaded from the folder a training run saves (models/&lt;kernel&gt;/: model.safetensors, config.json, dictionary.json). Given a shape, it writes a setting of the kernel&#x27;s other knobs, the one it takes to run fastest, without timing anything.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/gelu_tanh.htm">gelu_tanh</a></td><td>GPT-2&#x27;s tanh GELU, as the CUDA kernels use</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/CostModel.__init__.htm">CostModel.__init__</a></td><td>Make the model with config.json&#x27;s sizes and random weights</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/CostModel.load.htm">CostModel.load</a></td><td>Give the trained model from a saved folder</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/CostModel.rename_tensor.htm">CostModel.rename_tensor</a></td><td>Give the PyTorch layer&#x27;s name for a tensor model.safetensors names</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../functions/CostModel.forward.htm">CostModel.forward</a></td><td>Give each token&#x27;s logits from the rows&#x27; token ids and token values</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="../../functions/CostModel.tokenize.htm">CostModel.tokenize</a></td><td>Give one setting&#x27;s row as token ids and token values</td></tr>
+<tr><td class="number">7</td><td class="name"><a href="../../functions/CostModel.fill_setting.htm">CostModel.fill_setting</a></td><td>Give the setting the model writes for this shape</td></tr>
+</table>
+</body></html>

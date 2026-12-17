@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>list_tensors</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>list_tensors</h1>
+<p class="lead">Return every one of the model's tensors</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>std::vector&lt;Tensor&gt; list_tensors(</b>
+        <b>const CostModelParameters&amp; </b><i>cost_model_parameters</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>list_tensors</b>() returns every one of the model's tensors, in the order a setting passes through them.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>cost_model_parameters</i></td><td>the parameters or the gradients</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>list_tensors</b>() returns every one of the model's tensors, in the order a setting passes through them.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="count_parameters.htm">count_parameters</a></td><td>Return how many parameters the model has</td></tr>
+<tr class="odd"><td class="name"><a href="make_cost_model_adamw_state.htm">make_cost_model_adamw_state</a></td><td>Return AdamW&#x27;s state at its start</td></tr>
+<tr><td class="name"><a href="save_cost_model.htm">save_cost_model</a></td><td>Save the model to its folder</td></tr>
+</table>
+</body></html>

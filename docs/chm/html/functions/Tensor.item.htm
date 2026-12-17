@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tensor.item</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tensor.item</h1>
+<p class="lead">Give the one value of a 1-value tensor</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>template &lt;typename T&gt;</b>
+<b>T Tensor::item(</b><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tensor::item</b>() gives the one value of a 1-value tensor.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>T</i></td><td>the tensor's dtype</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tensor::item</b>() returns the one value of a 1-value tensor.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li>The tensor does not hold exactly 1 value.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+</table>
+</body></html>

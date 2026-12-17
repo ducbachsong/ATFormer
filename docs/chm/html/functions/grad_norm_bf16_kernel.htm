@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>grad_norm_bf16_kernel</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>grad_norm_bf16_kernel</h1>
+<p class="lead">Work out the norm in one kernel, the same bits every run</p>
+<p class="place">Function in <a href="../files/kernels/grad_norm.cuh.htm">kernels/grad_norm.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/grad_norm.cuh"</b>
+
+<b>__global__ void grad_norm_bf16_kernel(</b><b>float* </b><i>grad_norm_ptr</i><b>,</b>
+                                      <b>float* </b><i>block_sums_ptr</i><b>,</b>
+                                      <b>float* </b><i>blocks_done_ptr</i><b>,</b>
+                                      <b>const nv_bfloat16* </b><i>grads_ptr</i><b>,</b>
+                                      <b>size_t </b><i>grads_numel_val</i><b>,</b>
+                                      <b>size_t </b><i>head_values_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>grad_norm_bf16_kernel</b>() works out the norm in one kernel, the same bits every run.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>grad_norm_ptr</i></td><td>1 float: the norm so far, read; then the norm with grads, written</td></tr>
+<tr class="odd"><td class="name"><i>block_sums_ptr</i></td><td>one per block</td></tr>
+<tr><td class="name"><i>blocks_done_ptr</i></td><td>the counter of blocks done: 0 at the start, put back to 0 at the end</td></tr>
+<tr class="odd"><td class="name"><i>grads_ptr</i></td><td>the gradients, bfloat16</td></tr>
+<tr><td class="name"><i>grads_numel_val</i></td><td>how many</td></tr>
+<tr class="odd"><td class="name"><i>head_values_val</i></td><td>how many come before the first 16-byte boundary: 0 .. 7</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>grad_norm_bf16_kernel</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="GradNormBf16.add.htm">GradNormBf16.add</a></td><td>Add grads onto the norm in grad_norm</td></tr>
+<tr class="odd"><td class="name"><a href="block_reduce_sum.htm">block_reduce_sum</a></td><td>Give the sum of value_val over the block, in every thread</td></tr>
+<tr><td class="name"><a href="read8_as_float.htm">read8_as_float</a></td><td>Read first[0 .. 7] with one 16-byte load and give them as floats (exact)</td></tr>
+</table>
+</body></html>

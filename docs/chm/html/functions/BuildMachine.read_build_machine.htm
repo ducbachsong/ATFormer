@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>BuildMachine.read_build_machine</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>BuildMachine.read_build_machine</h1>
+<p class="lead">Return the machine the program runs on</p>
+<p class="place">Function in <a href="../files/tuner/structures/build/BuildMachine.h.htm">tuner/structures/build/BuildMachine.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/build/BuildMachine.h"</b>
+
+<b>static BuildMachine BuildMachine::read_build_machine(</b>
+        <b>const std::string&amp; </b><i>build_folder</i><b> = default_build_folder</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>BuildMachine::read_build_machine</b>() returns the machine the program runs on, read from Linux's /proc files, the disk and nvcc. What cannot be read is left empty or 0.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>build_folder</i></td><td>the folder the build writes to, for its disk's free space; default_build_folder when not given</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>BuildMachine::read_build_machine</b>() returns the machine the program runs on, read from Linux's /proc files, the disk and nvcc.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/build_kernel.htm">build_kernel (program)</a></td><td>Build the timing program for one kernel</td></tr>
+<tr class="odd"><td class="name"><a href="BuildMachine.count_cpu_cores.htm">BuildMachine.count_cpu_cores</a></td><td>Return how many physical cores /proc/cpuinfo lists</td></tr>
+<tr><td class="name"><a href="BuildMachine.measure_free_disk_gigabytes.htm">BuildMachine.measure_free_disk_gigabytes</a></td><td>Return the free space on the build folder&#x27;s disk, in gigabytes</td></tr>
+<tr class="odd"><td class="name"><a href="BuildMachine.read_cpu_info_value.htm">BuildMachine.read_cpu_info_value</a></td><td>Return the value of the first line of /proc/cpuinfo with this key</td></tr>
+<tr><td class="name"><a href="BuildMachine.read_memory_gigabytes.htm">BuildMachine.read_memory_gigabytes</a></td><td>Return one of /proc/meminfo&#x27;s amounts, in gigabytes</td></tr>
+<tr class="odd"><td class="name"><a href="BuildMachine.read_nvcc_version.htm">BuildMachine.read_nvcc_version</a></td><td>Return nvcc&#x27;s release, from the line of its version that names it</td></tr>
+<tr><td class="name"><a href="KernelObjectFile.cpu_count.htm">KernelObjectFile.cpu_count</a></td><td>Return how many commands the machine can run at once</td></tr>
+</table>
+</body></html>

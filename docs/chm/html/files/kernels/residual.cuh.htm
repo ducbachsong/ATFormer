@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>kernels/residual.cuh</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>residual.cuh</h1><p class="place">File in <a href="index.htm">kernels/</a></p><p>The residual add in bfloat16, around each block&#x27;s attention and MLP.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/residual_bf16_forward.htm">residual_bf16_forward</a></td><td>Write output = residual + branch_output in bfloat16</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/residual_bf16_forward_kernel.htm">residual_bf16_forward_kernel</a></td><td>Add residual and branch_output 8 values at a time</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/residual_bf16_backward.htm">residual_bf16_backward</a></td><td>Copy output_grad into residual_grad and branch_output_grad</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/residual_bf16_backward_kernel.htm">residual_bf16_backward_kernel</a></td><td>Copy 8 values (one 16-byte load) at a time, as the forward walks</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../functions/residual_bf16_blocks.htm">residual_bf16_blocks</a></td><td>Give the blocks for one load per thread, rounded up</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="../../functions/residual_bf16_check_shapes.htm">residual_bf16_check_shapes</a></td><td>Stop with a message unless the three tensors fit</td></tr>
+</table>
+</body></html>

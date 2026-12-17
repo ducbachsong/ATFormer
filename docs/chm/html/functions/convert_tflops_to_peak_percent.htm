@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>convert_tflops_to_peak_percent</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>convert_tflops_to_peak_percent</h1>
+<p class="lead">Return the percent of the FP8 peak a setting's TFLOP/s reaches</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>float convert_tflops_to_peak_percent(</b><b>double </b><i>tflops</i><b>, </b><b>double </b><i>peak_fp8_tflops</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>convert_tflops_to_peak_percent</b>() returns the percent of the FP8 peak a setting's TFLOP/s reaches.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>tflops</i></td><td>the setting's TFLOP/s</td></tr>
+<tr class="odd"><td class="name"><i>peak_fp8_tflops</i></td><td>the GPU's FP8 peak at its top SM clock</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>convert_tflops_to_peak_percent</b>() returns the percent of the FP8 peak a setting's TFLOP/s reaches.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="compute_mean_peak_percent.htm">compute_mean_peak_percent</a></td><td>Return the percent of the FP8 peak the settings&#x27; mean TFLOP/s reaches</td></tr>
+</table>
+</body></html>

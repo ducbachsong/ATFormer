@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_cost_model_train_state</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_cost_model_train_state</h1>
+<p class="lead">Make the model ready to train</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>CostModelTrainState make_cost_model_train_state(</b><b>std::size_t </b><i>vocab_size</i><b>,</b>
+        <b>std::size_t </b><i>category_count</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_cost_model_train_state</b>() makes the model ready to train: its parameters with their first values, their gradients at 0, and AdamW's state at its start.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>vocab_size</i></td><td>how many token ids there are, 0 included</td></tr>
+<tr class="odd"><td class="name"><i>category_count</i></td><td>how many values the knobs have, all together</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_cost_model_train_state</b>() returns the model's parameters, their gradients and AdamW's state, ready for the first step.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="init_cost_model_parameters.htm">init_cost_model_parameters</a></td><td>Give the model&#x27;s parameters their first values</td></tr>
+<tr><td class="name"><a href="make_cost_model_adamw_state.htm">make_cost_model_adamw_state</a></td><td>Return AdamW&#x27;s state at its start</td></tr>
+<tr class="odd"><td class="name"><a href="make_cost_model_parameters.htm">make_cost_model_parameters</a></td><td>Return the model&#x27;s tensors, every one 0 and in GPU memory of its own</td></tr>
+</table>
+</body></html>

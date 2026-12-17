@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>wgmma_matmul_8bit_multiply_add</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>wgmma_matmul_8bit_multiply_add</h1>
+<p class="lead">Add left tile &#x00B7; right tile&#x1D40; into the sums on the E4M3 tensor cores</p>
+<p class="place">Function in <a href="../files/kernels/linear_8bit.cuh.htm">kernels/linear_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/linear_8bit.cuh"</b>
+
+<b>__device__ void wgmma_matmul_8bit_multiply_add(</b>
+        <b>float (&amp;</b><i>sums_list</i><b>)[WGMMA_MATMUL_8BIT_COLUMN_GROUPS][HARDWARE_WGMMA_C_VALUES_PER_THREAD_PER_GROUP],</b>
+        <b>const uint8_t* </b><i>left_tile_ptr</i><b>, </b><b>const uint8_t* </b><i>right_tile_ptr</i><b>,</b>
+        <b>int </b><i>add_onto_sums_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>wgmma_matmul_8bit_multiply_add</b>() adds left tile &#x00B7; right tile&#x1D40; into sums {64, 64} on the E4M3 tensor cores, for the whole warpgroup.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>sums_list</i></td><td>this thread's 32 sums, in WGMMA's layout</td></tr>
+<tr class="odd"><td class="name"><i>left_tile_ptr</i>, <i>right_tile_ptr</i></td><td>the 32 values of k to use, in the shared memory tiles</td></tr>
+<tr><td class="name"><i>add_onto_sums_val</i></td><td>1: sums += the product; 0: sums = the product (what sums held is not read)</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>wgmma_matmul_8bit_multiply_add</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="wgmma_matmul_8bit_descriptor.htm">wgmma_matmul_8bit_descriptor</a></td><td>Give the WGMMA descriptor of a tile in shared memory</td></tr>
+<tr class="odd"><td class="name"><a href="wgmma_matmul_8bit_kernel.htm">wgmma_matmul_8bit_kernel</a></td><td>Work out one square of output with one warpgroup</td></tr>
+</table>
+</body></html>

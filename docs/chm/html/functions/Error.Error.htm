@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Error.Error</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Error.Error</h1>
+<p class="lead">Make an error from a message and its details</p>
+<p class="place">Function in <a href="../files/tuner/structures/Error.h.htm">tuner/structures/Error.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/Error.h"</b>
+
+<b>template &lt;typename... Details&gt;</b>
+<b>explicit Error::Error(</b><b>const std::string&amp; </b><i>message</i><b>, </b><b>const Details&amp;... details</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>Error::Error</b>() makes the error "message: detail, detail, ...".</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>message</i></td><td>one of error_message's</td></tr>
+<tr class="odd"><td class="name"><i>details</i></td><td>any number of values to add, of any type std::ostream can print: a path, a name, a number</td></tr>
+</table>
+</body></html>

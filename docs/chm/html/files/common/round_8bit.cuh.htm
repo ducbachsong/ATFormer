@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>common/round_8bit.cuh</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>round_8bit.cuh</h1><p class="place">File in <a href="index.htm">common/</a></p><p>A bfloat16 matrix rounded to FP8 E4M3: the 8-bit copies every 8-bit product reads.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/round_8bit.htm">round_8bit</a></td><td>Write input rounded to E4M3, one power-of-2 scale per row</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/round_8bit_rows_and_columns.htm">round_8bit_rows_and_columns</a></td><td>Write both 8-bit copies of one matrix</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/round_8bit_rows_kernel.htm">round_8bit_rows_kernel</a></td><td>Round one row to E4M3 per block, reading it once</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/round_8bit_largest_kernel.htm">round_8bit_largest_kernel</a></td><td>Find each row&#x27;s and each column&#x27;s largest |value|: the tile kernels&#x27; first read</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../functions/round_8bit_tile_kernel.htm">round_8bit_tile_kernel</a></td><td>Write the 8-bit copies of the input, one tile per block: the tile kernels&#x27; second read</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="../../functions/round_8bit_by_tiles.htm">round_8bit_by_tiles</a></td><td>Run the tile kernels on input {rows, columns}</td></tr>
+<tr><td class="number">7</td><td class="name"><a href="../../functions/round_8bit_tensor_largest_kernel.htm">round_8bit_tensor_largest_kernel</a></td><td>Max the largest |value| of a whole bfloat16 tensor onto largest_ptr</td></tr>
+<tr class="odd"><td class="number">8</td><td class="name"><a href="../../functions/round_8bit_per_tensor.htm">round_8bit_per_tensor</a></td><td>Write the 8-bit copies of one matrix with one scale for the whole tensor</td></tr>
+<tr><td class="number">9</td><td class="name"><a href="../../functions/round_8bit_delayed_largest.htm">round_8bit_delayed_largest</a></td><td>Take a delayed scale&#x27;s turn in a history</td></tr>
+<tr class="odd"><td class="number">10</td><td class="name"><a href="../../functions/round_8bit_threads_for.htm">round_8bit_threads_for</a></td><td>Give round_8bit&#x27;s block size for rows as they sit, from their width</td></tr>
+<tr><td class="number">11</td><td class="name"><a href="../../functions/round_8bit_scale.htm">round_8bit_scale</a></td><td>Give a row&#x27;s scale</td></tr>
+</table>
+</body></html>

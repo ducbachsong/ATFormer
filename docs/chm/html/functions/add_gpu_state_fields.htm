@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>add_gpu_state_fields</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>add_gpu_state_fields</h1>
+<p class="lead">Add the GPU's state after the run, when the timing worker read it</p>
+<p class="place">Function in <a href="../files/tuner/kernel_setting_row.h.htm">tuner/kernel_setting_row.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/kernel_setting_row.h"</b>
+
+<b>void add_gpu_state_fields(</b><b>KernelSettingRow&amp; </b><i>kernel_setting_row</i><b>,</b>
+                          <b>const KernelRunResult&amp; </b><i>kernel_run_result</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>add_gpu_state_fields</b>() adds the GPU's state after the run, when the timing worker read it.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_setting_row</i></td><td>the setting's row; written</td></tr>
+<tr class="odd"><td class="name"><i>kernel_run_result</i></td><td>how its run ended, with the GPU's state when it was read</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>add_gpu_state_fields</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="make_kernel_setting_row.htm">make_kernel_setting_row</a></td><td>Return a timed setting&#x27;s row</td></tr>
+</table>
+</body></html>

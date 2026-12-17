@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tensor.normal_</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tensor.normal_</h1>
+<p class="lead">Set random values, made on the CPU as floats, rounded to the dtype</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>const Tensor&amp; Tensor::normal_(</b><b>float </b><i>mean</i><b>, </b><b>float </b><i>std</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tensor::normal_</b>() sets random values, made on the CPU as floats, rounded to the dtype: one seed, the same numbers in every dtype.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>mean</i>, <i>std</i></td><td>normal_(0, 0.02)</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tensor::normal_</b>() returns the tensor itself.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li>The tensor is int32 or E4M3: it needs float, half or bfloat16.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tensor.copy_from_cpu.htm">Tensor.copy_from_cpu</a></td><td>Copy numel values in from the CPU</td></tr>
+<tr class="odd"><td class="name"><a href="Tensor.random_normal.htm">Tensor.random_normal</a></td><td>Give a normal number, mean 0, std 1, from two uniforms</td></tr>
+</table>
+</body></html>

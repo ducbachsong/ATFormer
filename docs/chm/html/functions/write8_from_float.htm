@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>write8_from_float</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>write8_from_float</h1>
+<p class="lead">Write 8 floats into first[0 .. 7] as bfloat16s with one 16-byte store</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>__device__ void write8_from_float(</b><b>nv_bfloat16* </b><i>first</i><b>,</b>
+                                  <b>const float (&amp;</b><i>values</i><b>)[VALUES_PER_BF16_LOAD]</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>write8_from_float</b>() writes 8 floats into first[0 .. 7] as bfloat16s with one 16-byte store.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>first</i></td><td>the first of the 8, on 16 bytes: written</td></tr>
+<tr class="odd"><td class="name"><i>values</i></td><td>the 8 floats</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>write8_from_float</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="layer_norm_bf16_backward_kernel.htm">layer_norm_bf16_backward_kernel</a></td><td>Work out the three gradients</td></tr>
+<tr class="odd"><td class="name"><a href="layer_norm_bf16_forward_kernel.htm">layer_norm_bf16_forward_kernel</a></td><td>Normalize the rows, one warp per row</td></tr>
+<tr><td class="name"><a href="residual_bf16_forward_kernel.htm">residual_bf16_forward_kernel</a></td><td>Add residual and branch_output 8 values at a time</td></tr>
+</table>
+</body></html>

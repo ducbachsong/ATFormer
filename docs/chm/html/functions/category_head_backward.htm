@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>category_head_backward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>category_head_backward</h1>
+<p class="lead">Write the gradient of the readout's GELU input</p>
+<p class="place">Function in <a href="../files/kernels/category_head.cuh.htm">kernels/category_head.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/category_head.cuh"</b>
+
+<b>void category_head_backward(</b><b>const Tensor&amp; </b><i>readout_input_grad</i><b>,</b>
+                            <b>const Tensor&amp; </b><i>category_weight_grad</i><b>,</b>
+                            <b>const Tensor&amp; </b><i>category_bias_grad</i><b>,</b>
+                            <b>const Tensor&amp; </b><i>category_logits_grad</i><b>,</b>
+                            <b>const Tensor&amp; </b><i>readout_input</i><b>,</b>
+                            <b>const Tensor&amp; </b><i>readout_hidden</i><b>,</b>
+                            <b>const Tensor&amp; </b><i>category_weight</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>category_head_backward</b>() writes the gradient of the readout's GELU input, and the gradients of <i>category_weight</i> and category_bias.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>readout_input_grad</i></td><td>{rows, embedding_dim} bfloat16: written</td></tr>
+<tr class="odd"><td class="name"><i>category_weight_grad</i></td><td>{categories, embedding_dim} bfloat16: written</td></tr>
+<tr><td class="name"><i>category_bias_grad</i></td><td>bfloat16: its first categories values written</td></tr>
+<tr class="odd"><td class="name"><i>category_logits_grad</i></td><td>{rows, categories} float</td></tr>
+<tr><td class="name"><i>readout_input</i></td><td>{rows, embedding_dim} bfloat16: the GELU's input in the forward</td></tr>
+<tr class="odd"><td class="name"><i>readout_hidden</i></td><td>{rows, embedding_dim} bfloat16: the GELU's output in the forward</td></tr>
+<tr><td class="name"><i>category_weight</i></td><td>{categories, embedding_dim} bfloat16</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>category_head_backward</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="category_head_input_grad_kernel.htm">category_head_input_grad_kernel</a></td><td>Write one value of the GELU input&#x27;s gradient</td></tr>
+<tr class="odd"><td class="name"><a href="category_head_weight_grad_kernel.htm">category_head_weight_grad_kernel</a></td><td>Write one weight&#x27;s gradient</td></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr class="odd"><td class="name"><a href="run_backward.htm">run_backward</a></td><td>Work out every parameter&#x27;s gradient from the loss&#x27;s gradients of the logits</td></tr>
+</table>
+</body></html>

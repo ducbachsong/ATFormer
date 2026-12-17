@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>adamw_8bit_kernel</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>adamw_8bit_kernel</h1>
+<p class="lead">Do one AdamW step on every value</p>
+<p class="place">Function in <a href="../files/kernels/adamw_8bit.cuh.htm">kernels/adamw_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/adamw_8bit.cuh"</b>
+
+<b>__global__ void adamw_8bit_kernel(</b><b>nv_bfloat16* </b><i>params_ptr</i><b>,</b>
+                                  <b>const nv_bfloat16* </b><i>grads_ptr</i><b>,</b>
+                                  <b>__nv_fp8_e4m3* </b><i>m_ptr</i><b>, </b><b>float* </b><i>m_scales_ptr</i><b>,</b>
+                                  <b>__nv_fp8_e4m3* </b><i>sqrt_v_ptr</i><b>,</b>
+                                  <b>float* </b><i>sqrt_v_scales_ptr</i><b>,</b>
+                                  <b>size_t </b><i>params_in_slice_val</i><b>,</b>
+                                  <b>size_t </b><i>decayed_count_val</i><b>,</b>
+                                  <b>const float* </b><i>grad_norm_ptr</i><b>,</b>
+                                  <b>float </b><i>max_norm_val</i><b>,</b>
+                                  <b>float </b><i>weight_decay_factor_val</i><b>,</b>
+                                  <b>float </b><i>beta1_val</i><b>, </b><b>float </b><i>beta2_val</i><b>,</b>
+                                  <b>float </b><i>eps_val</i><b>, </b><b>float </b><i>step_size_val</i><b>,</b>
+                                  <b>float </b><i>inverse_sqrt_bias_correction2_val</i><b>,</b>
+                                  <b>float* </b><i>master_params_ptr</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>adamw_8bit_kernel</b>() does one AdamW step on every value, keeping m and sqrt(v) in E4M3 with one scale per warp.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>params_ptr</i></td><td>bfloat16: written, the master rounded</td></tr>
+<tr class="odd"><td class="name"><i>grads_ptr</i></td><td>bfloat16</td></tr>
+<tr><td class="name"><i>m_ptr</i>, <i>m_scales_ptr</i></td><td>m / scale, 1 byte per value; one scale per ADAMW_VALUES_PER_SCALE values</td></tr>
+<tr class="odd"><td class="name"><i>sqrt_v_ptr</i>, <i>sqrt_v_scales_ptr</i></td><td>sqrt(v) / scale, 1 byte per value; one scale per ADAMW_VALUES_PER_SCALE values</td></tr>
+<tr><td class="name"><i>params_in_slice_val</i></td><td>values to update: this GPU's slice (all of them on one GPU)</td></tr>
+<tr class="odd"><td class="name"><i>decayed_count_val</i></td><td>the first this many values get weight decay (the matrices)</td></tr>
+<tr><td class="name"><i>grad_norm_ptr</i></td><td>norm of all the gradients</td></tr>
+<tr class="odd"><td class="name"><i>max_norm_val</i></td><td>clip to this norm; 0: no clipping</td></tr>
+<tr><td class="name"><i>weight_decay_factor_val</i></td><td>1 - learning_rate x weight_decay</td></tr>
+<tr class="odd"><td class="name"><i>beta1_val</i>, <i>beta2_val</i></td><td>how much of the old m and v stays: 0.9, 0.95</td></tr>
+<tr><td class="name"><i>eps_val</i></td><td>keeps the division from dividing by 0: 1e-8</td></tr>
+<tr class="odd"><td class="name"><i>step_size_val</i></td><td>learning_rate / (1 - beta1^t)</td></tr>
+<tr><td class="name"><i>inverse_sqrt_bias_correction2_val</i></td><td>1 / sqrt(1 - beta2^t)</td></tr>
+<tr class="odd"><td class="name"><i>master_params_ptr</i></td><td>float copy of the params; nullptr: read the bfloat16 params</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>adamw_8bit_kernel</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="adamw_8bit_update_param.htm">adamw_8bit_update_param</a></td><td>Move one parameter one AdamW step and give the new p</td></tr>
+<tr class="odd"><td class="name"><a href="adamw_sqrt_v_to_stored.htm">adamw_sqrt_v_to_stored</a></td><td>Give sqrt(v) / scale, but never 0 when sqrt(v) is not</td></tr>
+<tr><td class="name"><a href="adamw_update_8bit.htm">adamw_update_8bit</a></td><td>Do one AdamW step on all the parameters</td></tr>
+<tr class="odd"><td class="name"><a href="read4_as_float.htm">read4_as_float</a></td><td>Give first[0 .. 3] as a float4</td></tr>
+<tr><td class="name"><a href="warp_reduce_max.htm">warp_reduce_max</a></td><td>Give the largest value_val over the warp&#x27;s HARDWARE_THREADS_PER_WARP threads</td></tr>
+<tr class="odd"><td class="name"><a href="write4_from_float.htm">write4_from_float</a></td><td>Write a float4 into first[0 .. 3], each value rounded to T</td></tr>
+</table>
+</body></html>

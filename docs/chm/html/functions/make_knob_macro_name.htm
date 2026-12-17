@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_knob_macro_name</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_knob_macro_name</h1>
+<p class="lead">Return the macro a compiled knob is passed as</p>
+<p class="place">Function in <a href="../files/tools/build_kernel.cpp.htm">tools/build_kernel.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/build_kernel.cpp</b>
+
+<b>std::string make_knob_macro_name(</b><b>const std::string&amp; </b><i>knob_name</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_knob_macro_name</b>() returns the macro a compiled knob is passed as: knob_macro_prefix, then the knob's name in capitals.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>knob_name</i></td><td>the knob's name as kernels_build_config.json writes it</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_knob_macro_name</b>() returns the macro a compiled knob is passed as: knob_macro_prefix, then the knob's name in capitals.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="build_command.htm">build_command</a></td><td>Return the nvcc command that compiles the source into an object file at the compiled knobs&#x27; values</td></tr>
+<tr class="odd"><td class="name"><a href="write_kernel_copy_source.htm">write_kernel_copy_source</a></td><td>Write the kernel&#x27;s copy file into its folder</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>token_embedding_backward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>token_embedding_backward</h1>
+<p class="lead">Write the gradients of the table and value_weight from the tokens' gradients</p>
+<p class="place">Function in <a href="../files/kernels/token_embedding.cuh.htm">kernels/token_embedding.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/token_embedding.cuh"</b>
+
+<b>void token_embedding_backward(</b><b>const Tensor&amp; </b><i>embedding_table_grad</i><b>,</b>
+                              <b>const Tensor&amp; </b><i>value_weight_grad</i><b>,</b>
+                              <b>const Tensor&amp; </b><i>tokens_grad</i><b>,</b>
+                              <b>const Tensor&amp; </b><i>token_ids</i><b>,</b>
+                              <b>const Tensor&amp; </b><i>token_values</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>token_embedding_backward</b>() writes the gradients of the table and value_weight from the tokens' gradients: each table row's is the sum of the gradients of every token that copied it, and each value_weight row's the same sum with each token's gradient times its value. The gradients are written over, not added onto.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>embedding_table_grad</i></td><td>{vocab_size, embedding_dim} bfloat16: written</td></tr>
+<tr class="odd"><td class="name"><i>value_weight_grad</i></td><td>{vocab_size, embedding_dim} bfloat16: written</td></tr>
+<tr><td class="name"><i>tokens_grad</i></td><td>{settings, tokens, embedding_dim} bfloat16</td></tr>
+<tr class="odd"><td class="name"><i>token_ids</i></td><td>{settings, tokens} int: the forward's</td></tr>
+<tr><td class="name"><i>token_values</i></td><td>{settings, tokens} float: the forward's</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>token_embedding_backward</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr class="odd"><td class="name"><a href="run_backward.htm">run_backward</a></td><td>Work out every parameter&#x27;s gradient from the loss&#x27;s gradients of the logits</td></tr>
+<tr><td class="name"><a href="token_embedding_backward_kernel.htm">token_embedding_backward_kernel</a></td><td>Add up one row&#x27;s gradients</td></tr>
+</table>
+</body></html>

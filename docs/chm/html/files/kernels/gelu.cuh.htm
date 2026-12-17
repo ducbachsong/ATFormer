@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>kernels/gelu.cuh</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>gelu.cuh</h1><p class="place">File in <a href="index.htm">kernels/</a></p><p>GPT-2&#x27;s tanh GELU and its slope, in float, for one value: what the GELU kernels and their epilogues work out.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/gelu_value.htm">gelu_value</a></td><td>Give gelu(x) = 0.5 x (1 + tanh(s)), s = sqrt(2 / pi) (x + 0.044715 x&#x00B3;)</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/gelu_slope.htm">gelu_slope</a></td><td>Give gelu&#x27;(x), the slope the backward multiplies output_grad by</td></tr>
+</table>
+</body></html>

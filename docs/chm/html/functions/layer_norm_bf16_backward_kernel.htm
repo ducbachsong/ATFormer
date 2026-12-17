@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>layer_norm_bf16_backward_kernel</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>layer_norm_bf16_backward_kernel</h1>
+<p class="lead">Work out the three gradients</p>
+<p class="place">Function in <a href="../files/kernels/layer_norm.cuh.htm">kernels/layer_norm.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/layer_norm.cuh"</b>
+
+<b>template &lt;int LOADS_PER_LANE&gt;</b>
+<b>__global__ void layer_norm_bf16_backward_kernel(</b><b>nv_bfloat16* </b><i>input_grad_ptr</i><b>,</b>
+        <b>nv_bfloat16* </b><i>weight_grad_ptr</i><b>, </b><b>nv_bfloat16* </b><i>bias_grad_ptr</i><b>,</b>
+        <b>const nv_bfloat16* </b><i>output_grad_ptr</i><b>, </b><b>const nv_bfloat16* </b><i>input_ptr</i><b>,</b>
+        <b>const nv_bfloat16* </b><i>weight_ptr</i><b>, </b><b>const float* </b><i>mean_ptr</i><b>,</b>
+        <b>const float* </b><i>rstd_ptr</i><b>, </b><b>float* </b><i>block_sums_ptr</i><b>, </b><b>size_t </b><i>rows_val</i><b>,</b>
+        <b>size_t </b><i>embed_dim_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>layer_norm_bf16_backward_kernel</b>() works out the three gradients, one warp per row, 8 values a lane at a time.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>input_grad_ptr</i>, <i>weight_grad_ptr</i>, <i>bias_grad_ptr</i>, <i>output_grad_ptr</i></td><td>as in <a href="layer_norm_bf16_backward.htm"><b>layer_norm_bf16_backward</b></a>()</td></tr>
+<tr class="odd"><td class="name"><i>input_ptr</i>, <i>weight_ptr</i>, <i>mean_ptr</i>, <i>rstd_ptr</i></td><td>the forward's</td></tr>
+<tr><td class="name"><i>block_sums_ptr</i></td><td>{blocks, 2, embed_dim}: this block's row written</td></tr>
+<tr class="odd"><td class="name"><i>rows_val</i></td><td>batch_size x seq_len</td></tr>
+<tr><td class="name"><i>embed_dim_val</i></td><td>the row length: 768</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>layer_norm_bf16_backward_kernel</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="layer_norm_bf16_backward_kernel_launch.htm">layer_norm_bf16_backward_kernel_launch</a></td><td>Launch layer_norm_bf16_backward_kernel&lt;LOADS_PER_LANE&gt;</td></tr>
+<tr class="odd"><td class="name"><a href="read8_as_float.htm">read8_as_float</a></td><td>Read first[0 .. 7] with one 16-byte load and give them as floats (exact)</td></tr>
+<tr><td class="name"><a href="warp_reduce_sum.htm">warp_reduce_sum</a></td><td>Give the sum of value_val over the warp&#x27;s HARDWARE_THREADS_PER_WARP threads</td></tr>
+<tr class="odd"><td class="name"><a href="write8_from_float.htm">write8_from_float</a></td><td>Write 8 floats into first[0 .. 7] as bfloat16s with one 16-byte store</td></tr>
+</table>
+</body></html>

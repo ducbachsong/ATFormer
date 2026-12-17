@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>pick_unlisted_size</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>pick_unlisted_size</h1>
+<p class="lead">Return a random size that the data set does not list</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>int pick_unlisted_size(</b><b>const std::vector&lt;int&gt;&amp; </b><i>listed_sizes</i><b>,</b>
+                       <b>std::mt19937&amp; </b><i>validation_generator</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>pick_unlisted_size</b>() returns a size picked at random from the multiples of size_multiple between the listed sizes' smallest and largest that are not listed. With none, there is one listed size, and it is returned: the other sizes make the shape new.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>listed_sizes</i></td><td>the knob's sizes in data_set_config.json</td></tr>
+<tr class="odd"><td class="name"><i>validation_generator</i></td><td>picks the size; it moves on</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>pick_unlisted_size</b>() returns a size picked at random from the multiples of size_multiple between the listed sizes' smallest and largest that are not listed.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="make_validation_shape.htm">make_validation_shape</a></td><td>Return a shape the model has never trained on</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>run_block_backward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>run_block_backward</h1>
+<p class="lead">Work out one block's gradients</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void run_block_backward(</b><b>const Tensor&amp; </b><i>input_grad</i><b>,</b>
+                        <b>const CostModelBlockParameters&amp; </b><i>block_gradients</i><b>,</b>
+                        <b>const Tensor&amp; </b><i>output_grad</i><b>, </b><b>const Tensor&amp; </b><i>input</i><b>,</b>
+                        <b>const CostModelBlockParameters&amp; </b><i>block</i><b>,</b>
+                        <b>const CostModelBlockActivations&amp; </b><i>block_activations</i><b>,</b>
+                        <b>const CostModelWorkspace&amp; </b><i>workspace</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>run_block_backward</b>() works out one block's gradients, going through <b>run_block_forward</b>'s steps in reverse: the MLP branch, then the attention branch. Writes the gradient of the block's input and adds the block's parameter gradients onto <i>block_gradients</i>.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>input_grad</i></td><td>{settings, tokens, embedding_dim}: written</td></tr>
+<tr class="odd"><td class="name"><i>block_gradients</i></td><td>where the block's parameter gradients are added</td></tr>
+<tr><td class="name"><i>output_grad</i></td><td>the gradient of the block's output, the same shape as <i>input_grad</i></td></tr>
+<tr class="odd"><td class="name"><i>input</i></td><td>the block's input in the forward</td></tr>
+<tr><td class="name"><i>block</i></td><td>the block's parameters</td></tr>
+<tr class="odd"><td class="name"><i>block_activations</i></td><td>what this block's forward kept</td></tr>
+<tr><td class="name"><i>workspace</i></td><td>the buffers every block shares, used only inside this call</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>run_block_backward</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="bidirectional_attention_8bit_backward.htm">bidirectional_attention_8bit_backward</a></td><td>Write qkv_grad, the attention&#x27;s backward</td></tr>
+<tr class="odd"><td class="name"><a href="gelu_8bit_backward.htm">gelu_8bit_backward</a></td><td>Work out the backward of the linear after GELU and of GELU itself</td></tr>
+<tr><td class="name"><a href="layer_norm_bf16_backward.htm">layer_norm_bf16_backward</a></td><td>Add the gradients of input, weight and bias</td></tr>
+<tr class="odd"><td class="name"><a href="linear_8bit_backward.htm">linear_8bit_backward</a></td><td>Work out the gradients of input, weight and bias</td></tr>
+<tr><td class="name"><a href="residual_bf16_backward.htm">residual_bf16_backward</a></td><td>Copy output_grad into residual_grad and branch_output_grad</td></tr>
+<tr class="odd"><td class="name"><a href="run_backward.htm">run_backward</a></td><td>Work out every parameter&#x27;s gradient from the loss&#x27;s gradients of the logits</td></tr>
+</table>
+</body></html>

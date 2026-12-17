@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tensor.empty</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tensor.empty</h1>
+<p class="lead">Make a tensor in new GPU memory</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>Tensor tensor = Tensor::empty(</b><b>shape, </b><b>dtype</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>Tensor::empty</b>() makes a tensor in new GPU memory; its values are whatever was there.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>shape</i>, <i>dtype</i></td><td>the new tensor's</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tensor::empty</b>() returns the new tensor.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tensor.Tensor.htm">Tensor.Tensor</a></td><td>Make a tensor with no values</td></tr>
+<tr class="odd"><td class="name"><a href="Tensor.clone.htm">Tensor.clone</a></td><td>Give a copy in memory of its own</td></tr>
+<tr><td class="name"><a href="Tensor.randn.htm">Tensor.randn</a></td><td>Make a random tensor</td></tr>
+<tr class="odd"><td class="name"><a href="Tensor.to.htm">Tensor.to</a></td><td>Give the values as another dtype, in memory of their own</td></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+</table>
+</body></html>

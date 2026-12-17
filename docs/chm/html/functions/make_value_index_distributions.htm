@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_value_index_distributions</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_value_index_distributions</h1>
+<p class="lead">Return, for each knob, the distribution that picks a place in its list of values</p>
+<p class="place">Function in <a href="../files/tuner/data_set.h.htm">tuner/data_set.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/data_set.h"</b>
+
+<b>std::vector&lt;std::discrete_distribution&lt;std::size_t&gt;&gt; value_index_distributions = make_value_index_distributions(</b>
+        <b>knobs</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_value_index_distributions</b>() returns, for each knob, the distribution that picks a place in its list of values by the values' probabilities.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>knobs</i></td><td>the kernel's knobs</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_value_index_distributions</b>() returns one distribution for each knob, in the knobs' order.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Knob.make_value_index_distribution.htm">Knob.make_value_index_distribution</a></td><td>Return the distribution that picks a place in the knob&#x27;s list of values by the values&#x27; probabilities</td></tr>
+<tr class="odd"><td class="name"><a href="write_kernel_settings.htm">write_kernel_settings</a></td><td>Write a kernel&#x27;s data set of settings to a CSV file</td></tr>
+</table>
+</body></html>

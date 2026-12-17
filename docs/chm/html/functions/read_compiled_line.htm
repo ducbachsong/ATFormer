@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>read_compiled_line</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>read_compiled_line</h1>
+<p class="lead">Read one line of the log into the functions</p>
+<p class="place">Function in <a href="../files/tuner/compile_log.h.htm">tuner/compile_log.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/compile_log.h"</b>
+
+<b>void read_compiled_line(</b><b>std::vector&lt;CompiledFunction&gt;&amp; </b><i>compiled_functions</i><b>,</b>
+                        <b>std::string&amp; </b><i>properties_name</i><b>, </b><b>const std::string&amp; </b><i>line</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>read_compiled_line</b>() reads one line of the log into the functions: an entry line starts a new function, a properties line says which function the stack line after it is for, and a stack line or a used line fills in the last function's numbers.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>compiled_functions</i></td><td>the functions read so far; written</td></tr>
+<tr class="odd"><td class="name"><i>properties_name</i></td><td>the function the last properties line named; written</td></tr>
+<tr><td class="name"><i>line</i></td><td>the line</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>read_compiled_line</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="read_compiled_functions.htm">read_compiled_functions</a></td><td>Return every kernel function ptxas reported in a copy&#x27;s log</td></tr>
+<tr class="odd"><td class="name"><a href="read_compiled_parts.htm">read_compiled_parts</a></td><td>Read the parts of a stack line or a used line</td></tr>
+<tr><td class="name"><a href="trim_spaces.htm">trim_spaces</a></td><td>Return the text without the spaces at its start and end</td></tr>
+</table>
+</body></html>

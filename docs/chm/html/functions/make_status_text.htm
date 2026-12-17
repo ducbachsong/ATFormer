@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_status_text</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_status_text</h1>
+<p class="lead">Return the word dictionary.json's status uses for how a run ended</p>
+<p class="place">Function in <a href="../files/tuner/timing_worker.h.htm">tuner/timing_worker.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/timing_worker.h"</b>
+
+<b>std::string make_status_text(</b><b>RunStatus </b><i>status</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_status_text</b>() returns the word dictionary.json's status uses for how a run ended.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>status</i></td><td>how the run ended; never not_run, which a worker never answers</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_status_text</b>() returns the word dictionary.json's status uses for how a run ended.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>unknown_value</b> (&#x201C;unknown value&#x201D;)</td><td><i>status</i> has no word in dictionary.json.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="add_run_fields.htm">add_run_fields</a></td><td>Add how the run ended</td></tr>
+<tr class="odd"><td class="name"><a href="make_timing_reply_line.htm">make_timing_reply_line</a></td><td>Return an answer as one line</td></tr>
+</table>
+</body></html>

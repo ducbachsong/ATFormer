@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>TensorBuffer.stop_if_no_group</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>TensorBuffer.stop_if_no_group</h1>
+<p class="lead">Stop with a message if there is no group g</p>
+<p class="place">Function in <a href="../files/common/tensor_buffer.cuh.htm">common/tensor_buffer.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor_buffer.cuh"</b>
+
+<b>void TensorBuffer::stop_if_no_group(</b><b>int </b><i>g</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>TensorBuffer::stop_if_no_group</b>() stops with a message if there is no group g.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>g</i></td><td>the index asked for</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>TensorBuffer::stop_if_no_group</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li><i>g</i> is less than 0, or not less than the number of groups added.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="TensorBuffer.group.htm">TensorBuffer.group</a></td><td>Give every value of group g as one flat tensor</td></tr>
+<tr class="odd"><td class="name"><a href="TensorBuffer.group_size.htm">TensorBuffer.group_size</a></td><td>Give how many tensors group g has</td></tr>
+<tr><td class="name"><a href="TensorBuffer.num_groups.htm">TensorBuffer.num_groups</a></td><td>Give how many groups were added</td></tr>
+<tr class="odd"><td class="name"><a href="TensorBuffer.tensor.htm">TensorBuffer.tensor</a></td><td>Give tensor k, a view sharing the buffer&#x27;s memory</td></tr>
+</table>
+</body></html>

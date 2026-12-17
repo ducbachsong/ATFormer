@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>category_head_input_grad_kernel</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>category_head_input_grad_kernel</h1>
+<p class="lead">Write one value of the GELU input's gradient</p>
+<p class="place">Function in <a href="../files/kernels/category_head.cuh.htm">kernels/category_head.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/category_head.cuh"</b>
+
+<b>__global__ void category_head_input_grad_kernel(</b>
+        <b>nv_bfloat16* </b><i>readout_input_grad</i><b>, </b><b>const float* </b><i>category_logits_grad</i><b>,</b>
+        <b>const nv_bfloat16* </b><i>readout_input</i><b>, </b><b>const nv_bfloat16* </b><i>category_weight</i><b>,</b>
+        <b>std::size_t </b><i>rows</i><b>, </b><b>int </b><i>category_count</i><b>, </b><b>int </b><i>embedding_dim</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>category_head_input_grad_kernel</b>() writes one value of the GELU input's gradient: the sum over the category values of <i>category_logits_grad</i> x <i>category_weight</i>, times the GELU's slope at its input; one thread for each value.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>readout_input_grad</i></td><td>{rows, <i>embedding_dim</i>}: written</td></tr>
+<tr class="odd"><td class="name"><i>category_logits_grad</i></td><td>{rows, <i>category_count</i>}</td></tr>
+<tr><td class="name"><i>readout_input</i></td><td>{rows, <i>embedding_dim</i>}</td></tr>
+<tr class="odd"><td class="name"><i>category_weight</i></td><td>{<i>category_count</i>, <i>embedding_dim</i>}</td></tr>
+<tr><td class="name"><i>rows</i>, <i>category_count</i>, <i>embedding_dim</i></td><td>the sizes</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>category_head_input_grad_kernel</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="category_head_backward.htm">category_head_backward</a></td><td>Write the gradient of the readout&#x27;s GELU input</td></tr>
+<tr class="odd"><td class="name"><a href="gelu_slope.htm">gelu_slope</a></td><td>Give gelu&#x27;(x), the slope the backward multiplies output_grad by</td></tr>
+</table>
+</body></html>

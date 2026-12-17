@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>read8_as_float</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>read8_as_float</h1>
+<p class="lead">Read first[0 .. 7] with one 16-byte load and give them as floats (exact)</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>__device__ void read8_as_float(</b><b>float (&amp;</b><i>values</i><b>)[VALUES_PER_BF16_LOAD],</b>
+                               <b>const nv_bfloat16* </b><i>first</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>read8_as_float</b>() reads first[0 .. 7] with one 16-byte load and gives them as floats (exact).</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>values</i></td><td>written: the 8 floats</td></tr>
+<tr class="odd"><td class="name"><i>first</i></td><td>the first of the 8, on 16 bytes</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>read8_as_float</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="grad_norm_bf16_kernel.htm">grad_norm_bf16_kernel</a></td><td>Work out the norm in one kernel, the same bits every run</td></tr>
+<tr class="odd"><td class="name"><a href="layer_norm_bf16_backward_kernel.htm">layer_norm_bf16_backward_kernel</a></td><td>Work out the three gradients</td></tr>
+<tr><td class="name"><a href="layer_norm_bf16_forward_kernel.htm">layer_norm_bf16_forward_kernel</a></td><td>Normalize the rows, one warp per row</td></tr>
+<tr class="odd"><td class="name"><a href="layer_norm_bf16_row_mean_rstd.htm">layer_norm_bf16_row_mean_rstd</a></td><td>Work out one row&#x27;s mean and rstd with its warp</td></tr>
+<tr><td class="name"><a href="residual_bf16_forward_kernel.htm">residual_bf16_forward_kernel</a></td><td>Add residual and branch_output 8 values at a time</td></tr>
+<tr class="odd"><td class="name"><a href="round_8bit_largest_kernel.htm">round_8bit_largest_kernel</a></td><td>Find each row&#x27;s and each column&#x27;s largest |value|: the tile kernels&#x27; first read</td></tr>
+<tr><td class="name"><a href="round_8bit_rows_kernel.htm">round_8bit_rows_kernel</a></td><td>Round one row to E4M3 per block, reading it once</td></tr>
+<tr class="odd"><td class="name"><a href="round_8bit_tensor_largest_kernel.htm">round_8bit_tensor_largest_kernel</a></td><td>Max the largest |value| of a whole bfloat16 tensor onto largest_ptr</td></tr>
+<tr><td class="name"><a href="round_8bit_tile_kernel.htm">round_8bit_tile_kernel</a></td><td>Write the 8-bit copies of the input, one tile per block: the tile kernels&#x27; second read</td></tr>
+</table>
+</body></html>

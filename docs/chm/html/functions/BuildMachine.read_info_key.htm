@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>BuildMachine.read_info_key</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>BuildMachine.read_info_key</h1>
+<p class="lead">Return the key of a line of a /proc file</p>
+<p class="place">Function in <a href="../files/tuner/structures/build/BuildMachine.h.htm">tuner/structures/build/BuildMachine.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/build/BuildMachine.h"</b>
+
+<b>static std::string BuildMachine::read_info_key(</b><b>const std::string&amp; </b><i>line</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>BuildMachine::read_info_key</b>() returns the key of a line of a /proc file: the text before its colon, without the spaces around it.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>line</i></td><td>the line</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>BuildMachine::read_info_key</b>() returns the key of a line of a /proc file: the text before its colon, without the spaces around it.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="BuildMachine.count_cpu_cores.htm">BuildMachine.count_cpu_cores</a></td><td>Return how many physical cores /proc/cpuinfo lists</td></tr>
+<tr class="odd"><td class="name"><a href="BuildMachine.read_cpu_info_value.htm">BuildMachine.read_cpu_info_value</a></td><td>Return the value of the first line of /proc/cpuinfo with this key</td></tr>
+<tr><td class="name"><a href="BuildMachine.read_memory_gigabytes.htm">BuildMachine.read_memory_gigabytes</a></td><td>Return one of /proc/meminfo&#x27;s amounts, in gigabytes</td></tr>
+<tr class="odd"><td class="name"><a href="BuildMachine.trim.htm">BuildMachine.trim</a></td><td>Return the text without the white space at its start and its end</td></tr>
+</table>
+</body></html>

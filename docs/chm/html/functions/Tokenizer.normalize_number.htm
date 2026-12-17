@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tokenizer.normalize_number</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tokenizer.normalize_number</h1>
+<p class="lead">Return a number as the model takes it</p>
+<p class="place">Function in <a href="../files/tuner/structures/cost_model/Tokenizer.h.htm">tuner/structures/cost_model/Tokenizer.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/cost_model/Tokenizer.h"</b>
+
+<b>static float Tokenizer::normalize_number(</b><b>double </b><i>number_value</i><b>,</b>
+        <b>const NumberStatistic&amp; </b><i>number_statistic</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>Tokenizer::normalize_number</b>() returns a number as the model takes it: (log2(1 + number) - mean) / spread. log2, so a number twice as large moves the same step whatever its size.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>number_value</i></td><td>the number</td></tr>
+<tr class="odd"><td class="name"><i>number_statistic</i></td><td>its mean and spread</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tokenizer::normalize_number</b>() returns a number as the model takes it: (log2(1 + number) - mean) / spread.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tokenizer.add_number_tokens.htm">Tokenizer.add_number_tokens</a></td><td>Add a token for each number on one side of dictionary.json</td></tr>
+</table>
+</body></html>

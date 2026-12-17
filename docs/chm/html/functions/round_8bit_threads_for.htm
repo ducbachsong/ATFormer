@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>round_8bit_threads_for</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>round_8bit_threads_for</h1>
+<p class="lead">Give round_8bit's block size for rows as they sit, from their width</p>
+<p class="place">Function in <a href="../files/common/round_8bit.cuh.htm">common/round_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/round_8bit.cuh"</b>
+
+<b>round_8bit_threads_for(</b><b>threads_per_block_val == 0</b><b>) threads_per_block_val = round_8bit_threads_for(row_length_val);</b></pre>
+<h2>Description</h2>
+<p><b>round_8bit_threads_for</b>() gives <b>round_8bit</b>'s block size for rows as they sit, from their width.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>row_length_val</i></td><td>the row's values</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>round_8bit_threads_for</b>() returns <b>round_8bit</b>'s block size for rows as they sit, from their width.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="round_8bit.htm">round_8bit</a></td><td>Write input rounded to E4M3, one power-of-2 scale per row</td></tr>
+</table>
+</body></html>

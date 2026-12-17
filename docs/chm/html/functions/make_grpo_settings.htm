@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_grpo_settings</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_grpo_settings</h1>
+<p class="lead">Return a GRPO step's settings</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>std::vector&lt;FilledKernelSetting&gt; grpo_kernel_settings = make_grpo_settings(</b>
+        <b>data_set_kernel_settings, </b><b>fillable_knob_names, </b><b>train_generator</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_grpo_settings</b>() returns a GRPO step's settings: batch_settings / grpo_group_settings groups of grpo_group_settings settings each. A group starts from one data set setting picked at random and hides the same knobs in each of its settings, so its settings can differ only in the values the model fills in.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>data_set_kernel_settings</i></td><td>every data set setting</td></tr>
+<tr class="odd"><td class="name"><i>fillable_knob_names</i></td><td>the knobs a setting can hide, as the tokenizer's list_fillable_knob_names gives them</td></tr>
+<tr><td class="name"><i>train_generator</i></td><td>picks the settings and the knobs they hide; it moves on</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_grpo_settings</b>() returns a GRPO step's settings: batch_settings / grpo_group_settings groups of grpo_group_settings settings each.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="pick_grpo_hidden_knob_names.htm">pick_grpo_hidden_knob_names</a></td><td>Return the knobs a GRPO group hides</td></tr>
+</table>
+</body></html>

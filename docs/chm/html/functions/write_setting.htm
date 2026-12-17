@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>write_setting</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>write_setting</h1>
+<p class="lead">Write one setting as a line</p>
+<p class="place">Function in <a href="../files/tuner/data_set.h.htm">tuner/data_set.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/data_set.h"</b>
+
+<b>void write_setting(</b><b>std::ofstream&amp; </b><i>file</i><b>, </b><b>const std::vector&lt;Knob&gt;&amp; </b><i>knobs</i><b>,</b>
+                   <b>const std::vector&lt;std::size_t&gt;&amp; </b><i>value_indexes</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>write_setting</b>() writes one setting as a line: each knob's value, apart by commas.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>file</i></td><td>the settings file being written</td></tr>
+<tr class="odd"><td class="name"><i>knobs</i></td><td>the kernel's knobs</td></tr>
+<tr><td class="name"><i>value_indexes</i></td><td>each knob's place in its list of values</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>write_setting</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="write_kernel_settings.htm">write_kernel_settings</a></td><td>Write a kernel&#x27;s data set of settings to a CSV file</td></tr>
+</table>
+</body></html>

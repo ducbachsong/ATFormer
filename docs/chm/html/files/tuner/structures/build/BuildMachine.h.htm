@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>tuner/structures/build/BuildMachine.h</title><link rel="stylesheet" href="../../../../../styles/style.css"></head>
+<body>
+<h1>BuildMachine.h</h1><p class="place">File in <a href="index.htm">tuner/structures/build/</a></p><p>The machine a kernel is built on, as the builder reads it before it starts: its CPU, its memory, the free space on its disk and its nvcc.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../../../functions/BuildMachine.read_build_machine.htm">read_build_machine</a></td><td>Return the machine the program runs on</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../../../functions/BuildMachine.read_cpu_info_value.htm">read_cpu_info_value</a></td><td>Return the value of the first line of /proc/cpuinfo with this key</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../../../functions/BuildMachine.count_cpu_cores.htm">count_cpu_cores</a></td><td>Return how many physical cores /proc/cpuinfo lists</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../../../functions/BuildMachine.read_memory_gigabytes.htm">read_memory_gigabytes</a></td><td>Return one of /proc/meminfo&#x27;s amounts, in gigabytes</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../../../functions/BuildMachine.measure_free_disk_gigabytes.htm">measure_free_disk_gigabytes</a></td><td>Return the free space on the build folder&#x27;s disk, in gigabytes</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="../../../../functions/BuildMachine.read_nvcc_version.htm">read_nvcc_version</a></td><td>Return nvcc&#x27;s release, from the line of its version that names it</td></tr>
+<tr><td class="number">7</td><td class="name"><a href="../../../../functions/BuildMachine.read_info_key.htm">read_info_key</a></td><td>Return the key of a line of a /proc file</td></tr>
+<tr class="odd"><td class="number">8</td><td class="name"><a href="../../../../functions/BuildMachine.read_info_value.htm">read_info_value</a></td><td>Return the value of a line of a /proc file</td></tr>
+<tr><td class="number">9</td><td class="name"><a href="../../../../functions/BuildMachine.trim.htm">trim</a></td><td>Return the text without the white space at its start and its end</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelRunResult.has_failed</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelRunResult.has_failed</h1>
+<p class="lead">Return whether the setting failed through its own fault</p>
+<p class="place">Function in <a href="../files/tuner/structures/run/KernelRunResult.h.htm">tuner/structures/run/KernelRunResult.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/run/KernelRunResult.h"</b>
+
+<b>bool KernelRunResult::has_failed(</b><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>KernelRunResult::has_failed</b>() returns whether the setting failed through its own fault: its copy could not be built, or it crashed the GPU, hung or could not launch. Such a setting is trained on with 0 TFLOP/s, while one that ran too slow is skipped.</p>
+<h2>Return Value</h2>
+<p><b>KernelRunResult::has_failed</b>() returns true if the setting failed through its own fault: its copy could not be built, or it crashed the GPU, hung or could not launch, and false otherwise.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="time_train_batch.htm">time_train_batch</a></td><td>Time the data set&#x27;s next settings until batch_settings of them are timed</td></tr>
+</table>
+</body></html>

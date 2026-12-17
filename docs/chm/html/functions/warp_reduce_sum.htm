@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>warp_reduce_sum</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>warp_reduce_sum</h1>
+<p class="lead">Give the sum of value_val over the warp's HARDWARE_THREADS_PER_WARP threads</p>
+<p class="place">Function in <a href="../files/common/cuda_common.h.htm">common/cuda_common.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/cuda_common.h"</b>
+
+<b>value_val = warp_reduce_sum(</b><b>value_val</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>warp_reduce_sum</b>() gives the sum of <i>value_val</i> over the warp's HARDWARE_THREADS_PER_WARP threads, in every thread.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>value_val</i></td><td>this thread's part</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>warp_reduce_sum</b>() returns the sum of <i>value_val</i> over the warp's HARDWARE_THREADS_PER_WARP threads, in every thread.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="block_reduce_sum.htm">block_reduce_sum</a></td><td>Give the sum of value_val over the block, in every thread</td></tr>
+<tr class="odd"><td class="name"><a href="category_head_forward_kernel.htm">category_head_forward_kernel</a></td><td>Write one logit</td></tr>
+<tr><td class="name"><a href="layer_norm_bf16_backward_kernel.htm">layer_norm_bf16_backward_kernel</a></td><td>Work out the three gradients</td></tr>
+<tr class="odd"><td class="name"><a href="layer_norm_bf16_row_mean_rstd.htm">layer_norm_bf16_row_mean_rstd</a></td><td>Work out one row&#x27;s mean and rstd with its warp</td></tr>
+</table>
+</body></html>

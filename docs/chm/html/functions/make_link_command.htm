@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_link_command</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_link_command</h1>
+<p class="lead">Return the nvcc command that compiles the main file</p>
+<p class="place">Function in <a href="../files/tools/build_kernel.cpp.htm">tools/build_kernel.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/build_kernel.cpp</b>
+
+<b>std::string make_link_command(</b><b>const std::string&amp; </b><i>kernel_flags_path</i><b>,</b>
+                              <b>const std::string&amp; </b><i>main_path</i><b>,</b>
+                              <b>const std::string&amp; </b><i>object_list_path</i><b>,</b>
+                              <b>const std::string&amp; </b><i>program_path</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_link_command</b>() returns the nvcc command that compiles the main file, with the kernel's flags, and links it with the object files the list names and with NVML into one program.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_flags_path</i></td><td>the kernel's flags, which say which kernel the main file times</td></tr>
+<tr class="odd"><td class="name"><i>main_path</i></td><td>the file with the program's main</td></tr>
+<tr><td class="name"><i>object_list_path</i></td><td>the file that lists the object files, as <a href="write_object_list.htm"><b>write_object_list</b></a>() writes it</td></tr>
+<tr class="odd"><td class="name"><i>program_path</i></td><td>where nvcc writes the program</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_link_command</b>() returns the nvcc command that compiles the main file, with the kernel's flags, and links it with the object files the list names and with NVML into one program.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="link_objects_into_program.htm">link_objects_into_program</a></td><td>Compile the timing program and link it with every built copy</td></tr>
+<tr class="odd"><td class="name"><a href="make_nvcc_flags.htm">make_nvcc_flags</a></td><td>Return the flags every build uses, made from config.h&#x27;s build settings</td></tr>
+</table>
+</body></html>

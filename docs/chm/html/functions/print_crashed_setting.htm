@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>print_crashed_setting</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>print_crashed_setting</h1>
+<p class="lead">Print a line for a setting that crashed</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void print_crashed_setting(</b><b>const KernelSetting&amp; </b><i>kernel_setting</i><b>,</b>
+                           <b>const std::vector&lt;int&gt;&amp; </b><i>compiled_values</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>print_crashed_setting</b>() prints a line for a setting that crashed: the copy it ran on, named as its object file is, and the setting.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_setting</i></td><td>the setting that crashed</td></tr>
+<tr class="odd"><td class="name"><i>compiled_values</i></td><td>its compiled knobs' values, which name its copy</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>print_crashed_setting</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="join_values.htm">join_values</a></td><td>Return numbers as one text, with the separator between each two</td></tr>
+<tr class="odd"><td class="name"><a href="time_kernel_setting.htm">time_kernel_setting</a></td><td>Time one setting through the timing worker and return how its run ended</td></tr>
+</table>
+</body></html>

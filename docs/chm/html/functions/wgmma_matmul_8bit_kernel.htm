@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>wgmma_matmul_8bit_kernel</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>wgmma_matmul_8bit_kernel</h1>
+<p class="lead">Work out one square of output with one warpgroup</p>
+<p class="place">Function in <a href="../files/kernels/linear_8bit.cuh.htm">kernels/linear_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/linear_8bit.cuh"</b>
+
+<b>template &lt;typename EPILOGUE&gt;</b>
+<b>__global__ void __launch_bounds__(HARDWARE_WARPGROUP_THREADS) wgmma_matmul_8bit_kernel(</b>
+        <b>const __grid_constant__ CUtensorMap </b><i>left_map_val</i><b>,</b>
+        <b>const __grid_constant__ CUtensorMap </b><i>right_map_val</i><b>,</b>
+        <b>nv_bfloat16* </b><i>output_ptr</i><b>, </b><b>const float* </b><i>left_scales_ptr</i><b>,</b>
+        <b>const float* </b><i>right_scales_ptr</i><b>, </b><b>const nv_bfloat16* </b><i>bias_ptr</i><b>,</b>
+        <b>int </b><i>rows_val</i><b>, </b><b>int </b><i>columns_val</i><b>, </b><b>int </b><i>sum_length_val</i><b>, </b><b>bool </b><i>add_onto_val</i><b>,</b>
+        <b>EPILOGUE </b><i>epilogue_val</i><b>, </b><b>int </b><i>promotion_steps_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>wgmma_matmul_8bit_kernel</b>() works out one square of output with one warpgroup.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>left_map_val</i>, <i>right_map_val</i></td><td>TMA's descriptions of left_8bit's and right_8bit's tiles</td></tr>
+<tr class="odd"><td class="name"><i>output_ptr</i>, <i>left_scales_ptr</i>, <i>right_scales_ptr</i>, <i>bias_ptr</i></td><td>as in <a href="wgmma_matmul_8bit.htm"><b>wgmma_matmul_8bit</b></a>(); bias nullptr for none</td></tr>
+<tr><td class="name"><i>rows_val</i>, <i>columns_val</i>, <i>sum_length_val</i></td><td>the shapes</td></tr>
+<tr class="odd"><td class="name"><i>add_onto_val</i>, <i>epilogue_val</i></td><td>as in <a href="wgmma_matmul_8bit.htm"><b>wgmma_matmul_8bit</b></a>()</td></tr>
+<tr><td class="name"><i>promotion_steps_val</i></td><td>as in <a href="wgmma_matmul_8bit.htm"><b>wgmma_matmul_8bit</b></a>(): 0 never, else every that many steps</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>wgmma_matmul_8bit_kernel</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="wgmma_matmul_8bit.htm">wgmma_matmul_8bit</a></td><td>Write output = left_scale &#x00B7; right_scale &#x00B7; (left_8bit &#x00B7; right_8bit&#x1D40;) (+ bias) (+ output)</td></tr>
+<tr class="odd"><td class="name"><a href="wgmma_matmul_8bit_multiply_add.htm">wgmma_matmul_8bit_multiply_add</a></td><td>Add left tile &#x00B7; right tile&#x1D40; into the sums on the E4M3 tensor cores</td></tr>
+</table>
+</body></html>

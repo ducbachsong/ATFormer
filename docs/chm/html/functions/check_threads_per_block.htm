@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>check_threads_per_block</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>check_threads_per_block</h1>
+<p class="lead">Stop with a message unless a launch's block size is whole warps and within CUDA's limit</p>
+<p class="place">Function in <a href="../files/common/cuda_common.h.htm">common/cuda_common.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/cuda_common.h"</b>
+
+<b>void check_threads_per_block(</b><b>int </b><i>threads_per_block_val</i><b>,</b>
+                             <b>const char* </b><i>kernel_name_ptr</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>check_threads_per_block</b>() stops with a message unless a launch's block size is whole warps and within CUDA's limit.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>threads_per_block_val</i></td><td>the block size asked for</td></tr>
+<tr class="odd"><td class="name"><i>kernel_name_ptr</i></td><td>the launcher's name, for the message</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>check_threads_per_block</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li><i>threads_per_block_val</i> is 0 or less, more than <b>HARDWARE_MAX_THREADS_PER_BLOCK</b>, or not a multiple of the warp's threads.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="GradNormBf16.add.htm">GradNormBf16.add</a></td><td>Add grads onto the norm in grad_norm</td></tr>
+<tr class="odd"><td class="name"><a href="adamw_update_8bit.htm">adamw_update_8bit</a></td><td>Do one AdamW step on all the parameters</td></tr>
+<tr><td class="name"><a href="attention_8bit_round_qkv.htm">attention_8bit_round_qkv</a></td><td>Round query, key and value to E4M3, each head row with its own scale</td></tr>
+<tr class="odd"><td class="name"><a href="layer_norm_bf16_backward.htm">layer_norm_bf16_backward</a></td><td>Add the gradients of input, weight and bias</td></tr>
+<tr><td class="name"><a href="layer_norm_bf16_forward.htm">layer_norm_bf16_forward</a></td><td>Write output = LayerNorm(input) &#x00B7; weight + bias in bfloat16</td></tr>
+<tr class="odd"><td class="name"><a href="residual_bf16_backward.htm">residual_bf16_backward</a></td><td>Copy output_grad into residual_grad and branch_output_grad</td></tr>
+<tr><td class="name"><a href="residual_bf16_forward.htm">residual_bf16_forward</a></td><td>Write output = residual + branch_output in bfloat16</td></tr>
+<tr class="odd"><td class="name"><a href="round_8bit.htm">round_8bit</a></td><td>Write input rounded to E4M3, one power-of-2 scale per row</td></tr>
+</table>
+</body></html>

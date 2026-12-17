@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>compute_peak_bandwidth_gigabytes_per_second</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>compute_peak_bandwidth_gigabytes_per_second</h1>
+<p class="lead">Return the memory's peak bandwidth, in GB/s</p>
+<p class="place">Function in <a href="../files/tuner/machine_numbers.h.htm">tuner/machine_numbers.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/machine_numbers.h"</b>
+
+<b>double compute_peak_bandwidth_gigabytes_per_second(</b><b>int </b><i>memory_clock_khz</i><b>,</b>
+        <b>int </b><i>memory_bus_bits</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>compute_peak_bandwidth_gigabytes_per_second</b>() returns the memory's peak bandwidth, in GB/s: its transfers a second x the bytes its bus moves in one.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>memory_clock_khz</i></td><td>the memory's top clock</td></tr>
+<tr class="odd"><td class="name"><i>memory_bus_bits</i></td><td>its bus's width</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>compute_peak_bandwidth_gigabytes_per_second</b>() returns the memory's peak bandwidth, in GB/s: its transfers a second x the bytes its bus moves in one.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="read_machine_numbers.htm">read_machine_numbers</a></td><td>Return the GPU&#x27;s numbers, by their names in dictionary.json</td></tr>
+</table>
+</body></html>

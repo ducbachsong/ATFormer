@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>find_values_without_token</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>find_values_without_token</h1>
+<p class="lead">Return every knob value of every kernel that has no token id</p>
+<p class="place">Function in <a href="../files/tests/test_dictionary.cpp.htm">tests/test_dictionary.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tests/test_dictionary.cpp</b>
+
+<b>std::vector&lt;std::string&gt; find_values_without_token(</b>
+        <b>const std::vector&lt;KernelBuildConfig&gt;&amp; </b><i>kernels_build_config</i><b>,</b>
+        <b>const Tokenizer&amp; </b><i>tokenizer</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>find_values_without_token</b>() returns every knob value of every kernel that has no token id, each as one line of text.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernels_build_config</i></td><td>every kernel kernels_build_config.json lists, with its knobs' values</td></tr>
+<tr class="odd"><td class="name"><i>tokenizer</i></td><td>the tokenizer, holding dictionary.json</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>find_values_without_token</b>() returns every knob value of every kernel that has no token id, each as one line of text.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/test_dictionary.htm">test_dictionary (program)</a></td><td>Check dictionary.json against the kernels the configs list</td></tr>
+<tr class="odd"><td class="name"><a href="add_kernel_values_without_token.htm">add_kernel_values_without_token</a></td><td>Add to the list every value of one kernel&#x27;s knobs that has no token id</td></tr>
+</table>
+</body></html>

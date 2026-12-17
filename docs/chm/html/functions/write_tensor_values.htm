@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>write_tensor_values</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>write_tensor_values</h1>
+<p class="lead">Write one tensor's values as they are on the GPU</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void write_tensor_values(</b><b>std::ofstream&amp; </b><i>model_file</i><b>, </b><b>const Tensor&amp; </b><i>tensor</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>write_tensor_values</b>() writes one tensor's values as they are on the GPU.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>model_file</i></td><td>the file being saved</td></tr>
+<tr class="odd"><td class="name"><i>tensor</i></td><td>one of the model's tensors</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>write_tensor_values</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="check_cuda.htm">check_cuda</a></td><td>Throw when a CUDA call failed, with CUDA&#x27;s own words for why</td></tr>
+<tr class="odd"><td class="name"><a href="write_safetensors.htm">write_safetensors</a></td><td>Write the tensors into one safetensors file</td></tr>
+</table>
+</body></html>

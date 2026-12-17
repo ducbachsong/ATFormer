@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>kernels/token_embedding.cuh</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>token_embedding.cuh</h1><p class="place">File in <a href="index.htm">kernels/</a></p><p>The cost model&#x27;s first step and its backward. The forward writes each setting&#x27;s tokens: the embedding table&#x27;s row for each of its token ids. A token that is a number, such as a size, has one token id whatever its value, and its value, normalized to about -1 to 1, is added to its row times a learned row of its own in value_weight. Every value of the number goes through the same two rows, so a value the model never trained on still lands between the values beside it. The backward adds the tokens&#x27; gradients back up into the table&#x27;s rows and value_weight&#x27;s rows.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/token_embedding_forward.htm">token_embedding_forward</a></td><td>Write each setting&#x27;s tokens</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/token_embedding_backward.htm">token_embedding_backward</a></td><td>Write the gradients of the table and value_weight from the tokens&#x27; gradients</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/token_embedding_forward_kernel.htm">token_embedding_forward_kernel</a></td><td>Write one value of the tokens</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/token_embedding_backward_kernel.htm">token_embedding_backward_kernel</a></td><td>Add up one row&#x27;s gradients</td></tr>
+</table>
+</body></html>

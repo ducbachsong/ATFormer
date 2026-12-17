@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tokenizer.list_field_names</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tokenizer.list_field_names</h1>
+<p class="lead">Return the names of a row's fields after the kernel and the knobs</p>
+<p class="place">Function in <a href="../files/tuner/structures/cost_model/Tokenizer.h.htm">tuner/structures/cost_model/Tokenizer.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/cost_model/Tokenizer.h"</b>
+
+<b>std::vector&lt;std::string&gt; Tokenizer::list_field_names(</b><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tokenizer::list_field_names</b>() returns the names of a row's fields after the kernel and the knobs, in the row's order: the categories known before a run, the numbers known before a run, the categories known only after one, then the numbers known only after one.</p>
+<h2>Return Value</h2>
+<p><b>Tokenizer::list_field_names</b>() returns the names of a row's fields after the kernel and the knobs, in the row's order: the categories known before a run, the numbers known before a run, the categories known only after one, then the numbers known only after one.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tokenizer.count_row_tokens.htm">Tokenizer.count_row_tokens</a></td><td>Return how many tokens a row has</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.list_category_names.htm">Tokenizer.list_category_names</a></td><td>Return the names of the categories on one side of dictionary.json</td></tr>
+<tr><td class="name"><a href="Tokenizer.list_number_names.htm">Tokenizer.list_number_names</a></td><td>Return the names of the numbers on one side of dictionary.json</td></tr>
+<tr class="odd"><td class="name"><a href="make_fill_batch.htm">make_fill_batch</a></td><td>Return the settings as they stand, laid out as the model reads them</td></tr>
+<tr><td class="name"><a href="make_grpo_batch.htm">make_grpo_batch</a></td><td>Return a GRPO step&#x27;s rows laid out as the model reads them</td></tr>
+<tr class="odd"><td class="name"><a href="make_train_batch.htm">make_train_batch</a></td><td>Return a pretraining batch&#x27;s rows laid out as the model reads them</td></tr>
+</table>
+</body></html>

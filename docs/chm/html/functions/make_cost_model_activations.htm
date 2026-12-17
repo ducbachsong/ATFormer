@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_cost_model_activations</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_cost_model_activations</h1>
+<p class="lead">Return the buffers the forward writes and the backward reads</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>CostModelActivations make_cost_model_activations(</b><b>std::size_t </b><i>settings</i><b>,</b>
+        <b>std::size_t </b><i>token_count</i><b>, </b><b>std::size_t </b><i>category_count</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_cost_model_activations</b>() returns the buffers the forward writes and the backward reads, for a batch of this many settings, each a row of <i>token_count</i> tokens. The products take every token of every setting as a row, in multiples of ROUND_8BIT_ROW_LENGTH_MULTIPLE, so settings must be one too.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>settings</i></td><td>how many settings the batch has</td></tr>
+<tr class="odd"><td class="name"><i>token_count</i></td><td>how many tokens a setting's row has</td></tr>
+<tr><td class="name"><i>category_count</i></td><td>how many values the knobs have, all together</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_cost_model_activations</b>() returns the buffers the forward writes and the backward reads, for a batch of this many settings, each a row of <i>token_count</i> tokens.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+</table>
+</body></html>

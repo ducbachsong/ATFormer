@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>kernels/linear_8bit.cuh</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>linear_8bit.cuh</h1><p class="place">File in <a href="index.htm">kernels/</a></p><p>A linear layer of a bfloat16 model with its three products in 8 bits (FP8 E4M3) on an H100&#x27;s tensor cores.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/wgmma_matmul_8bit.htm">wgmma_matmul_8bit</a></td><td>Write output = left_scale &#x00B7; right_scale &#x00B7; (left_8bit &#x00B7; right_8bit&#x1D40;) (+ bias) (+ output)</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/wgmma_matmul_8bit_kernel.htm">wgmma_matmul_8bit_kernel</a></td><td>Work out one square of output with one warpgroup</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/wgmma_matmul_8bit_descriptor.htm">wgmma_matmul_8bit_descriptor</a></td><td>Give the WGMMA descriptor of a tile in shared memory</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/wgmma_matmul_8bit_multiply_add.htm">wgmma_matmul_8bit_multiply_add</a></td><td>Add left tile &#x00B7; right tile&#x1D40; into the sums on the E4M3 tensor cores</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../functions/wgmma_matmul_8bit_tensor_map.htm">wgmma_matmul_8bit_tensor_map</a></td><td>Give TMA&#x27;s description of an E4M3 matrix&#x27;s tiles</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="../../functions/wgmma_matmul_8bit_check_shapes.htm">wgmma_matmul_8bit_check_shapes</a></td><td>Stop with a message unless the product&#x27;s tensors fit</td></tr>
+<tr><td class="number">7</td><td class="name"><a href="../../functions/linear_bf16_check_forward.htm">linear_bf16_check_forward</a></td><td>Stop with a message unless a forward&#x27;s tensors fit</td></tr>
+<tr class="odd"><td class="number">8</td><td class="name"><a href="../../functions/linear_bf16_check_backward.htm">linear_bf16_check_backward</a></td><td>Stop with a message unless a backward&#x27;s tensors fit</td></tr>
+<tr><td class="number">9</td><td class="name"><a href="../../functions/linear_bf16_bias_grad.htm">linear_bf16_bias_grad</a></td><td>Add output_grad&#x27;s columns&#x27; sums onto bias_grad</td></tr>
+<tr class="odd"><td class="number">10</td><td class="name"><a href="../../functions/linear_bf16_bias_grad_kernel.htm">linear_bf16_bias_grad_kernel</a></td><td>Work out one chunk&#x27;s sums of output_grad&#x27;s columns</td></tr>
+<tr><td class="number">11</td><td class="name"><a href="../../functions/linear_bf16_bias_grad_sums_kernel.htm">linear_bf16_bias_grad_sums_kernel</a></td><td>Add the chunks&#x27; sums of each column up</td></tr>
+<tr class="odd"><td class="number">12</td><td class="name"><a href="../../functions/linear_8bit_forward.htm">linear_8bit_forward</a></td><td>Write output = input &#x00B7; weight&#x1D40; + bias with the product in 8 bits</td></tr>
+<tr><td class="number">13</td><td class="name"><a href="../../functions/linear_8bit_backward.htm">linear_8bit_backward</a></td><td>Work out the gradients of input, weight and bias</td></tr>
+<tr class="odd"><td class="number">14</td><td class="name"><a href="../../functions/linear_8bit_check_sizes.htm">linear_8bit_check_sizes</a></td><td>Stop with a message unless the layer&#x27;s sizes fit 8 bits and the workspace was made for them</td></tr>
+</table>
+</body></html>

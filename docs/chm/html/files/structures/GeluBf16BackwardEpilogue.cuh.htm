@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>structures/GeluBf16BackwardEpilogue.cuh</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>GeluBf16BackwardEpilogue.cuh</h1><p class="place">File in <a href="index.htm">structures/</a></p><p>The epilogue of the second MLP linear&#x27;s input_grad product: it multiplies each pair of gelu_output&#x27;s gradient by gelu&#x27; of the forward&#x27;s gelu_input, so what is stored is gelu_input&#x27;s gradient.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/GeluBf16BackwardEpilogue.with_side.htm">with_side</a></td><td>Give the pair times gelu&#x27; of the pair&#x27;s gelu_input</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/GeluBf16BackwardEpilogue.operator_call.htm">operator()</a></td><td>Give the pair times gelu&#x27;(gelu_input), as it is stored</td></tr>
+</table>
+</body></html>

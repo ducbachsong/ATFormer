@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>check_nvml</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>check_nvml</h1>
+<p class="lead">Throw when an NVML call failed, with NVML's own words for why</p>
+<p class="place">Function in <a href="../files/tuner/gpu_state.h.htm">tuner/gpu_state.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/gpu_state.h"</b>
+
+<b>void check_nvml(</b><b>nvmlReturn_t </b><i>nvml_result</i><b>, </b><b>const char* </b><i>call_name</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>check_nvml</b>() throws when an NVML call failed, with NVML's own words for why.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>nvml_result</i></td><td>what the call returned</td></tr>
+<tr class="odd"><td class="name"><i>call_name</i></td><td>the call, named in the error</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>check_nvml</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>nvml_failed</b> (&#x201C;an NVML call failed&#x201D;)</td><td><i>nvml_result</i> is not <b>NVML_SUCCESS</b>; the details are <i>call_name</i> and NVML's own words for the error.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="add_gpu_state.htm">add_gpu_state</a></td><td>Read the GPU&#x27;s state now and add it to the run&#x27;s result</td></tr>
+<tr class="odd"><td class="name"><a href="open_nvml_device.htm">open_nvml_device</a></td><td>Start NVML and return its handle to the GPU the tuner runs on</td></tr>
+</table>
+</body></html>

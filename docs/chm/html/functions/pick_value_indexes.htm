@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>pick_value_indexes</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>pick_value_indexes</h1>
+<p class="lead">Return a random setting as each knob's place in its list of values</p>
+<p class="place">Function in <a href="../files/tuner/data_set.h.htm">tuner/data_set.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/data_set.h"</b>
+
+<b>std::vector&lt;std::size_t&gt; pick_value_indexes(</b>
+        <b>std::vector&lt;std::discrete_distribution&lt;std::size_t&gt;&gt;&amp; </b><i>value_index_distributions</i><b>,</b>
+        <b>std::mt19937_64&amp; </b><i>setting_generator</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>pick_value_indexes</b>() returns a random setting as each knob's place in its list of values. Each knob's place is picked on its own, by its values' probabilities.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>value_index_distributions</i></td><td>each knob's distribution, as <a href="make_value_index_distributions.htm"><b>make_value_index_distributions</b></a>() makes them; they move on</td></tr>
+<tr class="odd"><td class="name"><i>setting_generator</i></td><td>the random generator; it moves on</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>pick_value_indexes</b>() returns a random setting as each knob's place in its list of values.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="write_kernel_settings.htm">write_kernel_settings</a></td><td>Write a kernel&#x27;s data set of settings to a CSV file</td></tr>
+</table>
+</body></html>

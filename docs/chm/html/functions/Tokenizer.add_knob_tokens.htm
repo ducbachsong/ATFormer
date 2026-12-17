@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tokenizer.add_knob_tokens</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tokenizer.add_knob_tokens</h1>
+<p class="lead">Add a token for each knob</p>
+<p class="place">Function in <a href="../files/tuner/structures/cost_model/Tokenizer.h.htm">tuner/structures/cost_model/Tokenizer.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/cost_model/Tokenizer.h"</b>
+
+<b>void Tokenizer::add_knob_tokens(</b><b>std::vector&lt;RowToken&gt;&amp; </b><i>row_tokens</i><b>,</b>
+                                <b>const std::vector&lt;std::string&gt;&amp; </b><i>knob_names</i><b>,</b>
+                                <b>const KernelSetting&amp; </b><i>kernel_setting</i><b>,</b>
+                                <b>const std::set&lt;std::string&gt;&amp; </b><i>hidden_knob_names</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tokenizer::add_knob_tokens</b>() adds a token for each knob: a shown knob's value's token id, with a size's normalized value; a hidden knob's hidden token id, with its knob's rows in the category head and its real value's row.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>row_tokens</i></td><td>the row so far; written</td></tr>
+<tr class="odd"><td class="name"><i>knob_names</i></td><td>the knobs' names, in the order the setting gives their values</td></tr>
+<tr><td class="name"><i>kernel_setting</i></td><td>the setting</td></tr>
+<tr class="odd"><td class="name"><i>hidden_knob_names</i></td><td>the knobs the row hides</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tokenizer::add_knob_tokens</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tokenizer.convert_row_to_tokens.htm">Tokenizer.convert_row_to_tokens</a></td><td>Return one setting&#x27;s row of tokens</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.convert_setting_to_token_ids.htm">Tokenizer.convert_setting_to_token_ids</a></td><td>Return one setting&#x27;s token ids</td></tr>
+<tr><td class="name"><a href="Tokenizer.convert_setting_to_token_values.htm">Tokenizer.convert_setting_to_token_values</a></td><td>Return one setting&#x27;s token values, in the setting&#x27;s order</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.find_category_row.htm">Tokenizer.find_category_row</a></td><td>Return a knob&#x27;s value&#x27;s row in the category head</td></tr>
+<tr><td class="name"><a href="Tokenizer.find_first_category_row.htm">Tokenizer.find_first_category_row</a></td><td>Return the category head&#x27;s row of a knob&#x27;s first value</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.find_knob_token_id.htm">Tokenizer.find_knob_token_id</a></td><td>Return the token id of one of a knob&#x27;s values, or of its hidden token</td></tr>
+<tr><td class="name"><a href="Tokenizer.list_knob_value_names.htm">Tokenizer.list_knob_value_names</a></td><td>Return a knob&#x27;s value names</td></tr>
+</table>
+</body></html>

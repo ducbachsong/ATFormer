@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>CostModel.tokenize</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>CostModel.tokenize</h1>
+<p class="lead">Give one setting's row as token ids and token values</p>
+<p class="place">Function in <a href="../files/python/cost_model.py.htm">python/cost_model.py</a></p>
+<h2>Synopsis</h2>
+<pre><b>from cost_model import CostModel</b>
+
+<b>cost_model.tokenize(</b><i>setting</i><b>, </b><i>hidden_knob_names</i><b>)</b></pre>
+<h2>Description</h2>
+<p><b>CostModel.tokenize</b>() gives one setting's row as token ids and token values {1, tokens}: the kernel, the knobs in config.json's order, a hidden knob as its hidden token, then every field as its hidden token. A setting is a dict of the shown knobs' values.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>setting</i></td><td>the shown knobs' values, by the knobs' names</td></tr>
+<tr class="odd"><td class="name"><i>hidden_knob_names</i></td><td>the knobs to put in as their hidden tokens</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>CostModel.tokenize</b>() returns one setting's row as token ids and token values {1, tokens}: the kernel, the knobs in config.json's order, a hidden knob as its hidden token, then every field as its hidden token.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="CostModel.fill_setting.htm">CostModel.fill_setting</a></td><td>Give the setting the model writes for this shape</td></tr>
+</table>
+</body></html>

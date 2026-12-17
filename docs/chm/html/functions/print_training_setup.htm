@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>print_training_setup</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>print_training_setup</h1>
+<p class="lead">Print what the run is about to do, before its first timing</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void print_training_setup(</b><b>const std::string&amp; </b><i>settings_path</i><b>,</b>
+                          <b>std::size_t </b><i>knob_count</i><b>,</b>
+                          <b>std::size_t </b><i>fillable_knob_count</i><b>,</b>
+                          <b>std::size_t </b><i>token_count</i><b>, </b><b>std::size_t </b><i>vocab_size</i><b>,</b>
+                          <b>std::size_t </b><i>category_count</i><b>,</b>
+                          <b>std::size_t </b><i>parameter_count</i><b>, </b><b>int </b><i>train_steps</i><b>,</b>
+                          <b>const std::map&lt;std::string, double&gt;&amp; </b><i>machine_numbers</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>print_training_setup</b>() prints what the run is about to do, before its first timing: the kernel and its data set, the model's size, a row's tokens and the category head, the two stages' steps, settings and learning rates, AdamW's settings, how each setting is timed and how a failed one counts, the validation, the GPU's numbers, and the random generators' starts.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>settings_path</i></td><td>the data set's settings file</td></tr>
+<tr class="odd"><td class="name"><i>knob_count</i></td><td>how many knobs a setting has</td></tr>
+<tr><td class="name"><i>fillable_knob_count</i></td><td>how many of them a row can hide: every knob but the sizes</td></tr>
+<tr class="odd"><td class="name"><i>token_count</i></td><td>how many tokens a setting's row has</td></tr>
+<tr><td class="name"><i>vocab_size</i></td><td>how many token ids there are, 0 included</td></tr>
+<tr class="odd"><td class="name"><i>category_count</i></td><td>how many values the knobs have, all together: the category head's rows</td></tr>
+<tr><td class="name"><i>parameter_count</i></td><td>how many parameters the model has, as <a href="count_parameters.htm"><b>count_parameters</b></a>() gives it</td></tr>
+<tr class="odd"><td class="name"><i>train_steps</i></td><td>the pretraining's steps, as <a href="compute_train_steps.htm"><b>compute_train_steps</b></a>() gives them</td></tr>
+<tr><td class="name"><i>machine_numbers</i></td><td>the GPU's numbers, as <a href="read_machine_numbers.htm"><b>read_machine_numbers</b></a>() gives them</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>print_training_setup</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+</table>
+</body></html>

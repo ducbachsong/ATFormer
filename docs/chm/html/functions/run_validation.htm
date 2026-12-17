@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>run_validation</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>run_validation</h1>
+<p class="lead">Measure the model at the validation shapes</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>ValidationResult run_validation(</b>
+        <b>const std::vector&lt;std::vector&lt;int&gt;&gt;&amp; </b><i>validation_shapes</i><b>,</b>
+        <b>const KernelSetting&amp; </b><i>stand_in_kernel_setting</i><b>,</b>
+        <b>const Tokenizer&amp; </b><i>tokenizer</i><b>,</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>knob_names</i><b>,</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>fillable_knob_names</i><b>,</b>
+        <b>const std::map&lt;std::string, NumberStatistic&gt;&amp; </b><i>number_statistics</i><b>,</b>
+        <b>const CostModelParameters&amp; </b><i>cost_model_parameters</i><b>,</b>
+        <b>const CostModelActivations&amp; </b><i>activations</i><b>,</b>
+        <b>const CostModelWorkspace&amp; </b><i>workspace</i><b>, </b><b>TimingWorker&amp; </b><i>timing_worker</i><b>,</b>
+        <b>std::set&lt;std::vector&lt;int&gt;&gt;&amp; </b><i>crashed_compiled_values</i><b>,</b>
+        <b>const std::vector&lt;std::size_t&gt;&amp; </b><i>compiled_knob_places</i><b>,</b>
+        <b>double </b><i>peak_fp8_tflops</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>run_validation</b>() measures the model at the validation shapes: for each, the model fills in every knob but the sizes, the likeliest value each time, and the setting is timed with care. Returns how close to the FP8 peak those settings come.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>validation_shapes</i></td><td>the shapes, as <a href="make_validation_shapes.htm"><b>make_validation_shapes</b></a>() gives them</td></tr>
+<tr class="odd"><td class="name"><i>stand_in_kernel_setting</i></td><td>a data set setting, whose values stand in for the knobs until the model fills them in</td></tr>
+<tr><td class="name"><i>tokenizer</i></td><td>dictionary.json's tokenizer</td></tr>
+<tr class="odd"><td class="name"><i>knob_names</i></td><td>the knobs' names, in the order the settings give their values</td></tr>
+<tr><td class="name"><i>fillable_knob_names</i></td><td>the knobs the model fills in: every knob but the sizes</td></tr>
+<tr class="odd"><td class="name"><i>number_statistics</i></td><td>each number's mean and spread, as the tokenizer's make_number_statistics gives them</td></tr>
+<tr><td class="name"><i>cost_model_parameters</i></td><td>the model's parameters</td></tr>
+<tr class="odd"><td class="name"><i>activations</i></td><td>buffers for batch_settings rows; written</td></tr>
+<tr><td class="name"><i>workspace</i></td><td>the buffers the forward shares</td></tr>
+<tr class="odd"><td class="name"><i>timing_worker</i></td><td>the worker that times the settings; a new one takes its place when a setting crashes</td></tr>
+<tr><td class="name"><i>crashed_compiled_values</i></td><td>the copies that crashed, by their compiled knobs' values; a new crash is added</td></tr>
+<tr class="odd"><td class="name"><i>compiled_knob_places</i></td><td>where each compiled knob's value sits in a setting</td></tr>
+<tr><td class="name"><i>peak_fp8_tflops</i></td><td>the GPU's FP8 peak at its top SM clock</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>run_validation</b>() returns how close to the FP8 peak those settings come.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="KernelSetting.make_setting_at_shape.htm">KernelSetting.make_setting_at_shape</a></td><td>Return the same setting at another shape</td></tr>
+<tr><td class="name"><a href="compute_mean_peak_percent.htm">compute_mean_peak_percent</a></td><td>Return the percent of the FP8 peak the settings&#x27; mean TFLOP/s reaches</td></tr>
+<tr class="odd"><td class="name"><a href="fill_knobs_by_likeliest_values.htm">fill_knobs_by_likeliest_values</a></td><td>Fill in every hidden knob with its likeliest value</td></tr>
+<tr><td class="name"><a href="time_filled_kernel_settings.htm">time_filled_kernel_settings</a></td><td>Time each setting the model filled in and return its TFLOP/s</td></tr>
+</table>
+</body></html>

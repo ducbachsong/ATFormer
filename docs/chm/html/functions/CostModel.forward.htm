@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>CostModel.forward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>CostModel.forward</h1>
+<p class="lead">Give each token's logits from the rows' token ids and token values</p>
+<p class="place">Function in <a href="../files/python/cost_model.py.htm">python/cost_model.py</a></p>
+<h2>Synopsis</h2>
+<pre><b>from cost_model import CostModel</b>
+
+<b>cost_model.forward(</b><i>token_ids</i><b>, </b><i>token_values</i><b>)</b></pre>
+<h2>Description</h2>
+<p><b>CostModel.forward</b>() gives each token's logits {rows, tokens, categories} from the rows' token ids and token values {rows, tokens}.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>token_ids</i></td><td>{rows, tokens} token ids</td></tr>
+<tr class="odd"><td class="name"><i>token_values</i></td><td>{rows, tokens} token values</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>CostModel.forward</b>() returns each token's logits {rows, tokens, categories} from the rows' token ids and token values {rows, tokens}.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="CostModel.fill_setting.htm">CostModel.fill_setting</a></td><td>Give the setting the model writes for this shape</td></tr>
+<tr class="odd"><td class="name"><a href="gelu_tanh.htm">gelu_tanh</a></td><td>GPT-2&#x27;s tanh GELU, as the CUDA kernels use</td></tr>
+</table>
+</body></html>

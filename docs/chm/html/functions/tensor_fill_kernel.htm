@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>tensor_fill_kernel</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>tensor_fill_kernel</h1>
+<p class="lead">Set n values to the same bytes</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>template &lt;typename Word&gt;</b>
+<b>__global__ void tensor_fill_kernel(</b><b>Word* </b><i>data</i><b>, </b><b>size_t </b><i>n</i><b>, </b><b>Word </b><i>bits</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>tensor_fill_kernel</b>() sets n values to the same bytes.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>data</i></td><td>the values: Word is uint32_t for float and int, uint16_t for half and bfloat16</td></tr>
+<tr class="odd"><td class="name"><i>n</i></td><td>how many</td></tr>
+<tr><td class="name"><i>bits</i></td><td>the value's bytes</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>tensor_fill_kernel</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tensor.fill_.htm">Tensor.fill_</a></td><td>Set every value</td></tr>
+</table>
+</body></html>

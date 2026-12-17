@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>init_kernel_input</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>init_kernel_input</h1>
+<p class="lead">Make the kernel's entry once, at the largest sizes any run takes</p>
+<p class="place">Function in <a href="../files/tuner/kernel_runs/attention_output_8bit_baseline_run.cuh.htm">tuner/kernel_runs/attention_output_8bit_baseline_run.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/kernel_runs/attention_output_8bit_baseline_run.cuh"</b>
+
+<b>KernelInput init_kernel_input(</b><b>std::size_t </b><i>m</i><b>, </b><b>std::size_t </b><i>n</i><b>, </b><b>std::size_t </b><i>k</i><b>,</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>compiled_knob_names</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>init_kernel_input</b>() is the init phase: it makes the kernel's entry on the GPU once, at the largest sizes any run takes; the entry makes the kernel's tensors and does what must come before the timed call. The knobs are left for each run to set.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>m</i></td><td>the output's rows; the largest of any run</td></tr>
+<tr class="odd"><td class="name"><i>n</i></td><td>the output's columns; the largest of any run</td></tr>
+<tr><td class="name"><i>k</i></td><td>the length of each sum; the largest of any run</td></tr>
+<tr class="odd"><td class="name"><i>compiled_knob_names</i></td><td>the kernel's compiled knobs' names, in kernels_build_config.json's order</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>init_kernel_input</b>() returns the kernel's input, its entry made at the largest sizes and its knobs not yet set.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/time_kernel_settings.htm">time_kernel_settings (program)</a></td><td>Time one kernel&#x27;s settings, as the training&#x27;s timing worker</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>common/cuda_common.h</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>cuda_common.h</h1><p class="place">File in <a href="index.htm">common/</a></p><p>What every CUDA file here needs: error checks, and sums and maxes across a warp and a block.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/bits_for_values.htm">bits_for_values</a></td><td>Give the bits needed to count a number of different values</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/check_threads_per_block.htm">check_threads_per_block</a></td><td>Stop with a message unless a launch&#x27;s block size is whole warps and within CUDA&#x27;s limit</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/warp_reduce_sum.htm">warp_reduce_sum</a></td><td>Give the sum of value_val over the warp&#x27;s HARDWARE_THREADS_PER_WARP threads</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../functions/warp_reduce_max.htm">warp_reduce_max</a></td><td>Give the largest value_val over the warp&#x27;s HARDWARE_THREADS_PER_WARP threads</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="../../functions/block_reduce_sum.htm">block_reduce_sum</a></td><td>Give the sum of value_val over the block, in every thread</td></tr>
+<tr><td class="number">7</td><td class="name"><a href="../../functions/block_reduce_max.htm">block_reduce_max</a></td><td>Give the largest value_val over the block</td></tr>
+</table>
+</body></html>

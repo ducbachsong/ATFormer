@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>adamw_sqrt_v_to_stored</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>adamw_sqrt_v_to_stored</h1>
+<p class="lead">Give sqrt(v) / scale, but never 0 when sqrt(v) is not</p>
+<p class="place">Function in <a href="../files/kernels/adamw_8bit.cuh.htm">kernels/adamw_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/adamw_8bit.cuh"</b>
+
+<b>__device__ float adamw_sqrt_v_to_stored(</b><b>float </b><i>sqrt_v_val</i><b>, </b><b>float </b><i>to_stored_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>adamw_sqrt_v_to_stored</b>() gives sqrt(v) / scale, but never 0 when sqrt(v) is not: v = 0 would make the step m / eps, far too big.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>sqrt_v_val</i></td><td>the new sqrt(v)</td></tr>
+<tr class="odd"><td class="name"><i>to_stored_val</i></td><td>1 / scale</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>adamw_sqrt_v_to_stored</b>() returns sqrt(v) / scale, but never 0 when sqrt(v) is not: v = 0 would make the step m / eps, far too big.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="adamw_8bit_kernel.htm">adamw_8bit_kernel</a></td><td>Do one AdamW step on every value</td></tr>
+</table>
+</body></html>

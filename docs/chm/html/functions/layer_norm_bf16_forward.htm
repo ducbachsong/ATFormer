@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>layer_norm_bf16_forward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>layer_norm_bf16_forward</h1>
+<p class="lead">Write output = LayerNorm(input) &#x00B7; weight + bias in bfloat16</p>
+<p class="place">Function in <a href="../files/kernels/layer_norm.cuh.htm">kernels/layer_norm.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/layer_norm.cuh"</b>
+
+<b>void layer_norm_bf16_forward(</b><b>const Tensor&amp; </b><i>output_tensor</i><b>,</b>
+                             <b>const Tensor&amp; </b><i>mean_tensor</i><b>,</b>
+                             <b>const Tensor&amp; </b><i>rstd_tensor</i><b>,</b>
+                             <b>const Tensor&amp; </b><i>input_tensor</i><b>,</b>
+                             <b>const Tensor&amp; </b><i>weight_tensor</i><b>,</b>
+                             <b>const Tensor&amp; </b><i>bias_tensor</i><b>,</b>
+                             <b>int </b><i>threads_per_block_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>layer_norm_bf16_forward</b>() writes output = LayerNorm(input) &#x00B7; weight + bias in bfloat16, and each row's mean and rstd.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>output_tensor</i>, <i>input_tensor</i></td><td>{batch_size, seq_len, embed_dim} bfloat16</td></tr>
+<tr class="odd"><td class="name"><i>mean_tensor</i>, <i>rstd_tensor</i></td><td>{batch_size, seq_len} float: for the backward</td></tr>
+<tr><td class="name"><i>weight_tensor</i>, <i>bias_tensor</i></td><td>{embed_dim} bfloat16</td></tr>
+<tr class="odd"><td class="name"><i>threads_per_block_val</i></td><td>the block size: whole warps, at most HARDWARE_MAX_THREADS_PER_BLOCK; not given: LAYER_NORM_BF16_THREADS_PER_BLOCK. Any size gives the same bits; only the time changes.</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>layer_norm_bf16_forward</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="check_threads_per_block.htm">check_threads_per_block</a></td><td>Stop with a message unless a launch&#x27;s block size is whole warps and within CUDA&#x27;s limit</td></tr>
+<tr class="odd"><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr><td class="name"><a href="layer_norm_bf16_check_shapes.htm">layer_norm_bf16_check_shapes</a></td><td>Stop with a message unless the tensors fit</td></tr>
+<tr class="odd"><td class="name"><a href="layer_norm_bf16_forward_kernel.htm">layer_norm_bf16_forward_kernel</a></td><td>Normalize the rows, one warp per row</td></tr>
+<tr><td class="name"><a href="run_block_forward.htm">run_block_forward</a></td><td>Run one transformer block over the settings&#x27; tokens and write its output</td></tr>
+<tr class="odd"><td class="name"><a href="run_forward.htm">run_forward</a></td><td>Work out every token&#x27;s logits</td></tr>
+</table>
+</body></html>

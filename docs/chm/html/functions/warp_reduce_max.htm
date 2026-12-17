@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>warp_reduce_max</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>warp_reduce_max</h1>
+<p class="lead">Give the largest value_val over the warp's HARDWARE_THREADS_PER_WARP threads</p>
+<p class="place">Function in <a href="../files/common/cuda_common.h.htm">common/cuda_common.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/cuda_common.h"</b>
+
+<b>value_val = warp_reduce_max(</b><b>value_val</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>warp_reduce_max</b>() gives the largest <i>value_val</i> over the warp's HARDWARE_THREADS_PER_WARP threads, in every thread.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>value_val</i></td><td>this thread's part</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>warp_reduce_max</b>() returns the largest <i>value_val</i> over the warp's HARDWARE_THREADS_PER_WARP threads, in every thread.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="adamw_8bit_kernel.htm">adamw_8bit_kernel</a></td><td>Do one AdamW step on every value</td></tr>
+<tr class="odd"><td class="name"><a href="attention_8bit_round_qkv_kernel.htm">attention_8bit_round_qkv_kernel</a></td><td>Split qkv into heads and round each head row to E4M3</td></tr>
+<tr><td class="name"><a href="block_reduce_max.htm">block_reduce_max</a></td><td>Give the largest value_val over the block</td></tr>
+<tr class="odd"><td class="name"><a href="round_8bit_rows_kernel.htm">round_8bit_rows_kernel</a></td><td>Round one row to E4M3 per block, reading it once</td></tr>
+<tr><td class="name"><a href="round_8bit_tensor_largest_kernel.htm">round_8bit_tensor_largest_kernel</a></td><td>Max the largest |value| of a whole bfloat16 tensor onto largest_ptr</td></tr>
+<tr class="odd"><td class="name"><a href="round_8bit_tile_kernel.htm">round_8bit_tile_kernel</a></td><td>Write the 8-bit copies of the input, one tile per block: the tile kernels&#x27; second read</td></tr>
+</table>
+</body></html>

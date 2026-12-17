@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>run_loss</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>run_loss</h1>
+<p class="lead">Work out the loss of the forward's choices and how it changes with each logit</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>float run_loss(</b><b>const CostModelActivations&amp; </b><i>activations</i><b>,</b>
+               <b>const CostModelWorkspace&amp; </b><i>workspace</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>run_loss</b>() works out the loss of the forward's choices and how it changes with each logit, and returns the loss: each hidden knob's scaled cross entropy, added up into one number.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>activations</i></td><td>its category logits are read, with the batch's real values, knobs' rows and loss scales</td></tr>
+<tr class="odd"><td class="name"><i>workspace</i></td><td>its category_logits_grad and loss are written</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>run_loss</b>() returns the loss: each hidden knob's scaled cross entropy, added up into one number.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="cross_entropy_loss_forward_backward.htm">cross_entropy_loss_forward_backward</a></td><td>Write the loss and every logit&#x27;s gradient</td></tr>
+<tr class="odd"><td class="name"><a href="run_train_step.htm">run_train_step</a></td><td>Train the model one step on a batch and return the batch&#x27;s loss before the step and the gradients&#x27; norm</td></tr>
+</table>
+</body></html>

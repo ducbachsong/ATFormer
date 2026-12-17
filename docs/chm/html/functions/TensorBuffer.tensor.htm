@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>TensorBuffer.tensor</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>TensorBuffer.tensor</h1>
+<p class="lead">Give tensor k, a view sharing the buffer's memory</p>
+<p class="place">Function in <a href="../files/common/tensor_buffer.cuh.htm">common/tensor_buffer.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor_buffer.cuh"</b>
+
+<b>const Tensor&amp; TensorBuffer::tensor(</b><b>int </b><i>k</i><b>) const;</b>
+
+<b>const Tensor&amp; TensorBuffer::tensor(</b><b>int </b><i>g</i><b>, </b><b>int </b><i>k</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>TensorBuffer::tensor</b>() gives tensor k, a view sharing the buffer's memory.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>k</i></td><td>from add</td></tr>
+</table>
+<p><b>TensorBuffer::tensor</b>() gives tensor k of group g, counting from the group's start.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>g</i></td><td>from add_many</td></tr>
+<tr class="odd"><td class="name"><i>k</i></td><td>0 .. group_size(g) - 1</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>TensorBuffer::tensor</b>() returns tensor k, a view sharing the buffer's memory.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li>There is no tensor <i>k</i>, in the buffer or in group <i>g</i>.</li><li>There is no group <i>g</i>, or the buffer is not allocated yet.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="TensorBuffer.stop_if_no_group.htm">TensorBuffer.stop_if_no_group</a></td><td>Stop with a message if there is no group g</td></tr>
+<tr class="odd"><td class="name"><a href="TensorBuffer.stop_if_no_tensor.htm">TensorBuffer.stop_if_no_tensor</a></td><td>Stop with a message if there is no tensor k</td></tr>
+<tr><td class="name"><a href="TensorBuffer.stop_if_not_allocated.htm">TensorBuffer.stop_if_not_allocated</a></td><td>Stop with a message if allocate() has not run yet</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelSetting.make_settings_path</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelSetting.make_settings_path</h1>
+<p class="lead">Return the path of a kernel's settings file, its data set</p>
+<p class="place">Function in <a href="../files/tuner/structures/run/KernelSetting.h.htm">tuner/structures/run/KernelSetting.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/run/KernelSetting.h"</b>
+
+<b>static std::string KernelSetting::make_settings_path(</b>
+        <b>const std::string&amp; </b><i>kernel_name</i><b>,</b>
+        <b>const std::string&amp; </b><i>folder</i><b> = default_data_set_folder</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>KernelSetting::make_settings_path</b>() returns the path of a kernel's settings file, its data set: the kernel's name in the data set's folder.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_name</i></td><td>the kernel's name in kernels_build_config.json</td></tr>
+<tr class="odd"><td class="name"><i>folder</i></td><td>the data set's folder; default_data_set_folder when not given</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelSetting::make_settings_path</b>() returns the path of a kernel's settings file, its data set: the kernel's name in the data set's folder.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/build_kernel.htm">build_kernel (program)</a></td><td>Build the timing program for one kernel</td></tr>
+<tr class="odd"><td class="name"><a href="../programs/time_kernel_settings.htm">time_kernel_settings (program)</a></td><td>Time one kernel&#x27;s settings, as the training&#x27;s timing worker</td></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="write_kernel_settings.htm">write_kernel_settings</a></td><td>Write a kernel&#x27;s data set of settings to a CSV file</td></tr>
+</table>
+</body></html>

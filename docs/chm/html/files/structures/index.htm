@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>structures/</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>structures/</h1><p>The kernels&#x27; structures.</p><table class="list"><tr><th>#</th><th>Name</th><th>What it holds</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="GeluBf16BackwardEpilogue.cuh.htm">GeluBf16BackwardEpilogue.cuh</a></td><td>The epilogue of the second MLP linear&#x27;s input_grad product: it multiplies each pair of gelu_output&#x27;s gradient by gelu&#x27; of the forward&#x27;s gelu_input, so what is stored is gelu_input&#x27;s gradient</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="GeluBf16ForwardEpilogue.cuh.htm">GeluBf16ForwardEpilogue.cuh</a></td><td>The epilogue of the first MLP linear&#x27;s product: it stores gelu of each pair of the product&#x27;s results beside the product itself</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="GradNormBf16.cuh.htm">GradNormBf16.cuh</a></td><td>What the norm of the bfloat16 gradients is added up in: the blocks&#x27; sums and a counter, on a view of a buffer</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="Linear8bitProductCopies.cuh.htm">Linear8bitProductCopies.cuh</a></td><td>The 8-bit copies of one product&#x27;s two sides, as round_8bit writes them and wgmma_matmul_8bit reads them</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="Linear8bitWorkspace.cuh.htm">Linear8bitWorkspace.cuh</a></td><td>What an 8-bit linear layer&#x27;s copies live in: one Linear8bitProductCopies for each of its three products, made once for a size and used by every call</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="WgmmaMatmul8bitStore.cuh.htm">WgmmaMatmul8bitStore.cuh</a></td><td>The 8-bit product&#x27;s plain epilogue, which stores each pair of results as it is</td></tr>
+</table>
+</body></html>

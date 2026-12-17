@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>cuda_check</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>cuda_check</h1>
+<p class="lead">Stop with the file and line if a CUDA call failed</p>
+<p class="place">Function in <a href="../files/common/cuda_common.h.htm">common/cuda_common.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/cuda_common.h"</b>
+
+<b>void cuda_check(</b><b>cudaError_t </b><i>error_val</i><b>, </b><b>const char* </b><i>file_ptr</i><b>, </b><b>int </b><i>line_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>cuda_check</b>() stops with the file and line if a CUDA call failed.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>error_val</i></td><td>what the call returned</td></tr>
+<tr class="odd"><td class="name"><i>file_ptr</i>, <i>line_val</i></td><td>where the call is</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>cuda_check</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li><i>error_val</i> is not <b>cudaSuccess</b>: it prints the file, the line and CUDA's own words for the error.</li></ul>
+</body></html>

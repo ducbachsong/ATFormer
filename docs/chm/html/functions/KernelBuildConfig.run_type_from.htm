@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelBuildConfig.run_type_from</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelBuildConfig.run_type_from</h1>
+<p class="lead">Return the run type kernels_build_config.json spells as "compiled" or "launched"</p>
+<p class="place">Function in <a href="../files/tuner/structures/build/KernelBuildConfig.h.htm">tuner/structures/build/KernelBuildConfig.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/build/KernelBuildConfig.h"</b>
+
+<b>static RunType KernelBuildConfig::run_type_from(</b><b>const std::string&amp; </b><i>text</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>KernelBuildConfig::run_type_from</b>() returns the run type kernels_build_config.json spells as "compiled" or "launched".</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>text</i></td><td>the run_type as kernels_build_config.json writes it</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelBuildConfig::run_type_from</b>() returns <b>RunType::compiled</b> for &#x201C;compiled&#x201D; and <b>RunType::launched</b> for &#x201C;launched&#x201D;.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>unknown_value</b> (&#x201C;unknown value&#x201D;)</td><td><i>text</i> is neither &#x201C;compiled&#x201D; nor &#x201C;launched&#x201D;.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="KernelBuildConfig.read_knobs.htm">KernelBuildConfig.read_knobs</a></td><td>Return a kernel&#x27;s knobs in kernels_build_config.json&#x27;s order</td></tr>
+</table>
+</body></html>

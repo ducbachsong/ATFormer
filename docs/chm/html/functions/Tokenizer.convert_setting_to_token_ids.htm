@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tokenizer.convert_setting_to_token_ids</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tokenizer.convert_setting_to_token_ids</h1>
+<p class="lead">Return one setting's token ids</p>
+<p class="place">Function in <a href="../files/tuner/structures/cost_model/Tokenizer.h.htm">tuner/structures/cost_model/Tokenizer.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/cost_model/Tokenizer.h"</b>
+
+<b>std::vector&lt;int&gt; Tokenizer::convert_setting_to_token_ids(</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>knob_names</i><b>,</b>
+        <b>const std::vector&lt;int&gt;&amp; </b><i>knob_values</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tokenizer::convert_setting_to_token_ids</b>() returns one setting's token ids, in the setting's order, every knob shown: a size's one token id, or the token id of the value of a knob read by its value.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>knob_names</i></td><td>the knobs' names, as the settings file's first line gives them</td></tr>
+<tr class="odd"><td class="name"><i>knob_values</i></td><td>the setting's values, in the same order</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tokenizer::convert_setting_to_token_ids</b>() returns one setting's token ids, in the setting's order, every knob shown: a size's one token id, or the token id of the value of a knob read by its value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tokenizer.add_knob_tokens.htm">Tokenizer.add_knob_tokens</a></td><td>Add a token for each knob</td></tr>
+<tr class="odd"><td class="name"><a href="has_token.htm">has_token</a></td><td>Return whether the tokenizer can turn this one knob value into a token id</td></tr>
+</table>
+</body></html>

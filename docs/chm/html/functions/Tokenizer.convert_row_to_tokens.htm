@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tokenizer.convert_row_to_tokens</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tokenizer.convert_row_to_tokens</h1>
+<p class="lead">Return one setting's row of tokens</p>
+<p class="place">Function in <a href="../files/tuner/structures/cost_model/Tokenizer.h.htm">tuner/structures/cost_model/Tokenizer.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/cost_model/Tokenizer.h"</b>
+
+<b>std::vector&lt;RowToken&gt; Tokenizer::convert_row_to_tokens(</b>
+        <b>const std::string&amp; </b><i>kernel_name</i><b>,</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>knob_names</i><b>,</b>
+        <b>const KernelSettingRow&amp; </b><i>kernel_setting_row</i><b>,</b>
+        <b>const std::map&lt;std::string, NumberStatistic&gt;&amp; </b><i>number_statistics</i><b>,</b>
+        <b>const std::set&lt;std::string&gt;&amp; </b><i>hidden_knob_names</i><b>,</b>
+        <b>const std::set&lt;std::string&gt;&amp; </b><i>hidden_field_names</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tokenizer::convert_row_to_tokens</b>() returns one setting's row of tokens: the kernel, the knobs, the categories and numbers known before a run, then those known only after one, with the knobs and fields named hidden going in as their hidden tokens.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_name</i></td><td>the kernel's name in dictionary.json</td></tr>
+<tr class="odd"><td class="name"><i>knob_names</i></td><td>the knobs' names, as the settings file's first line gives them</td></tr>
+<tr><td class="name"><i>kernel_setting_row</i></td><td>the setting and what is known about it</td></tr>
+<tr class="odd"><td class="name"><i>number_statistics</i></td><td>each number's mean and spread, by its name, as make_number_statistics gives them</td></tr>
+<tr><td class="name"><i>hidden_knob_names</i></td><td>the knobs the row hides; never a size</td></tr>
+<tr class="odd"><td class="name"><i>hidden_field_names</i></td><td>the categories and numbers the row hides</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tokenizer::convert_row_to_tokens</b>() returns one setting's row of tokens: the kernel, the knobs, the categories and numbers known before a run, then those known only after one, with the knobs and fields named hidden going in as their hidden tokens.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tokenizer.add_category_tokens.htm">Tokenizer.add_category_tokens</a></td><td>Add a token for each category on one side of dictionary.json</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.add_knob_tokens.htm">Tokenizer.add_knob_tokens</a></td><td>Add a token for each knob</td></tr>
+<tr><td class="name"><a href="Tokenizer.add_number_tokens.htm">Tokenizer.add_number_tokens</a></td><td>Add a token for each number on one side of dictionary.json</td></tr>
+<tr class="odd"><td class="name"><a href="make_fill_batch.htm">make_fill_batch</a></td><td>Return the settings as they stand, laid out as the model reads them</td></tr>
+<tr><td class="name"><a href="make_grpo_batch.htm">make_grpo_batch</a></td><td>Return a GRPO step&#x27;s rows laid out as the model reads them</td></tr>
+<tr class="odd"><td class="name"><a href="make_train_batch.htm">make_train_batch</a></td><td>Return a pretraining batch&#x27;s rows laid out as the model reads them</td></tr>
+</table>
+</body></html>

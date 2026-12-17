@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>CompiledKnob.get_compiled_knob_names</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>CompiledKnob.get_compiled_knob_names</h1>
+<p class="lead">Return the names of the kernel's compiled knobs</p>
+<p class="place">Function in <a href="../files/tuner/structures/build/CompiledKnob.h.htm">tuner/structures/build/CompiledKnob.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/build/CompiledKnob.h"</b>
+
+<b>static std::vector&lt;std::string&gt; CompiledKnob::get_compiled_knob_names(</b>
+        <b>const KernelBuildConfig&amp; </b><i>kernel_build_config</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>CompiledKnob::get_compiled_knob_names</b>() returns the names of the kernel's compiled knobs, in kernels_build_config.json's order.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_build_config</i></td><td>the kernel, for its knobs</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>CompiledKnob::get_compiled_knob_names</b>() returns the names of the kernel's compiled knobs, in kernels_build_config.json's order.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/time_kernel_settings.htm">time_kernel_settings (program)</a></td><td>Time one kernel&#x27;s settings, as the training&#x27;s timing worker</td></tr>
+<tr class="odd"><td class="name"><a href="CompiledKnob.find_compiled_knob_places.htm">CompiledKnob.find_compiled_knob_places</a></td><td>Return where each compiled knob&#x27;s value sits in a line of the data set</td></tr>
+<tr><td class="name"><a href="CompiledKnob.get_compiled_knobs.htm">CompiledKnob.get_compiled_knobs</a></td><td>Return the kernel&#x27;s compiled knobs</td></tr>
+<tr class="odd"><td class="name"><a href="set_compiled_knob.htm">set_compiled_knob</a></td><td>Set a compiled knob by its name</td></tr>
+<tr><td class="name"><a href="write_kernel_copy_source.htm">write_kernel_copy_source</a></td><td>Write the kernel&#x27;s copy file into its folder</td></tr>
+</table>
+</body></html>

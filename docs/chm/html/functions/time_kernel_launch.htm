@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>time_kernel_launch</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>time_kernel_launch</h1>
+<p class="lead">Call launch once and return how the run ended and the milliseconds it took on the GPU</p>
+<p class="place">Function in <a href="../files/tuner/timing.cuh.htm">tuner/timing.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/timing.cuh"</b>
+
+<b>template &lt;typename Launch&gt;</b>
+<b>KernelRunResult time_kernel_launch(</b><b>const Launch&amp; </b><i>launch</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>time_kernel_launch</b>() calls launch once and returns how the run ended and the milliseconds it took on the GPU.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>launch</i></td><td>launches the kernel once, taking no arguments</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>time_kernel_launch</b>() returns how the run ended and the milliseconds it took on the GPU.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="run_kernel_once.htm">run_kernel_once</a></td><td>Launch the kernel once and time it</td></tr>
+</table>
+</body></html>

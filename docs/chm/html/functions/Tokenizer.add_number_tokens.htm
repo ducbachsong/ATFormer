@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tokenizer.add_number_tokens</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tokenizer.add_number_tokens</h1>
+<p class="lead">Add a token for each number on one side of dictionary.json</p>
+<p class="place">Function in <a href="../files/tuner/structures/cost_model/Tokenizer.h.htm">tuner/structures/cost_model/Tokenizer.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/cost_model/Tokenizer.h"</b>
+
+<b>void Tokenizer::add_number_tokens(</b><b>std::vector&lt;RowToken&gt;&amp; </b><i>row_tokens</i><b>,</b>
+        <b>const char* </b><i>side_key</i><b>, </b><b>const KernelSettingRow&amp; </b><i>kernel_setting_row</i><b>,</b>
+        <b>const std::map&lt;std::string, NumberStatistic&gt;&amp; </b><i>number_statistics</i><b>,</b>
+        <b>const std::set&lt;std::string&gt;&amp; </b><i>hidden_field_names</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tokenizer::add_number_tokens</b>() adds a token for each number on one side of dictionary.json: its value's token id, with its normalized value, when the row shows it, and its hidden token's id when the row hides it or the setting has no value for it.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>row_tokens</i></td><td>the row so far; written</td></tr>
+<tr class="odd"><td class="name"><i>side_key</i></td><td>dictionary_input_key or dictionary_hidden_key</td></tr>
+<tr><td class="name"><i>kernel_setting_row</i></td><td>the setting and what is known about it</td></tr>
+<tr class="odd"><td class="name"><i>number_statistics</i></td><td>each number's mean and spread, by its name</td></tr>
+<tr><td class="name"><i>hidden_field_names</i></td><td>the categories and numbers the row hides</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tokenizer::add_number_tokens</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="KernelSettingRow.has_number_value.htm">KernelSettingRow.has_number_value</a></td><td>Return whether the number with this name is known for the setting</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.convert_row_to_tokens.htm">Tokenizer.convert_row_to_tokens</a></td><td>Return one setting&#x27;s row of tokens</td></tr>
+<tr><td class="name"><a href="Tokenizer.find_number_token_id.htm">Tokenizer.find_number_token_id</a></td><td>Return the token id of one number</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.list_number_names.htm">Tokenizer.list_number_names</a></td><td>Return the names of the numbers on one side of dictionary.json</td></tr>
+<tr><td class="name"><a href="Tokenizer.normalize_number.htm">Tokenizer.normalize_number</a></td><td>Return a number as the model takes it</td></tr>
+</table>
+</body></html>

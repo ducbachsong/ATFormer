@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>tuner/structures/cost_model/Tokenizer.h</title><link rel="stylesheet" href="../../../../../styles/style.css"></head>
+<body>
+<h1>Tokenizer.h</h1><p class="place">File in <a href="index.htm">tuner/structures/cost_model/</a></p><p>Turns what is known about a kernel&#x27;s settings into the model&#x27;s rows, using dictionary.json.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../../../functions/Tokenizer.Tokenizer.htm">Tokenizer</a></td><td>Make a tokenizer holding dictionary.json and its vocab_size</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../../../functions/Tokenizer.convert_setting_to_token_ids.htm">convert_setting_to_token_ids</a></td><td>Return one setting&#x27;s token ids</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../../../functions/Tokenizer.convert_setting_to_token_values.htm">convert_setting_to_token_values</a></td><td>Return one setting&#x27;s token values, in the setting&#x27;s order</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../../../functions/Tokenizer.convert_row_to_tokens.htm">convert_row_to_tokens</a></td><td>Return one setting&#x27;s row of tokens</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../../../functions/Tokenizer.add_knob_tokens.htm">add_knob_tokens</a></td><td>Add a token for each knob</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="../../../../functions/Tokenizer.add_category_tokens.htm">add_category_tokens</a></td><td>Add a token for each category on one side of dictionary.json</td></tr>
+<tr><td class="number">7</td><td class="name"><a href="../../../../functions/Tokenizer.add_number_tokens.htm">add_number_tokens</a></td><td>Add a token for each number on one side of dictionary.json</td></tr>
+<tr class="odd"><td class="number">8</td><td class="name"><a href="../../../../functions/Tokenizer.list_field_names.htm">list_field_names</a></td><td>Return the names of a row&#x27;s fields after the kernel and the knobs</td></tr>
+<tr><td class="number">9</td><td class="name"><a href="../../../../functions/Tokenizer.count_row_tokens.htm">count_row_tokens</a></td><td>Return how many tokens a row has</td></tr>
+<tr class="odd"><td class="number">10</td><td class="name"><a href="../../../../functions/Tokenizer.list_fillable_knob_names.htm">list_fillable_knob_names</a></td><td>Return the knobs a row can hide, in the setting&#x27;s order</td></tr>
+<tr><td class="number">11</td><td class="name"><a href="../../../../functions/Tokenizer.is_size_knob.htm">is_size_knob</a></td><td>Return whether a knob is a size</td></tr>
+<tr class="odd"><td class="number">12</td><td class="name"><a href="../../../../functions/Tokenizer.count_category_rows.htm">count_category_rows</a></td><td>Return how many rows the category head has</td></tr>
+<tr><td class="number">13</td><td class="name"><a href="../../../../functions/Tokenizer.list_dictionary_value_knob_names.htm">list_dictionary_value_knob_names</a></td><td>Return every knob dictionary.json reads by its value, in its order</td></tr>
+<tr class="odd"><td class="number">14</td><td class="name"><a href="../../../../functions/Tokenizer.list_knob_value_names.htm">list_knob_value_names</a></td><td>Return a knob&#x27;s value names</td></tr>
+<tr><td class="number">15</td><td class="name"><a href="../../../../functions/Tokenizer.find_first_category_row.htm">find_first_category_row</a></td><td>Return the category head&#x27;s row of a knob&#x27;s first value</td></tr>
+<tr class="odd"><td class="number">16</td><td class="name"><a href="../../../../functions/Tokenizer.find_category_row.htm">find_category_row</a></td><td>Return a knob&#x27;s value&#x27;s row in the category head</td></tr>
+<tr><td class="number">17</td><td class="name"><a href="../../../../functions/Tokenizer.find_knob_value.htm">find_knob_value</a></td><td>Return the knob value a row of the category head stands for</td></tr>
+<tr class="odd"><td class="number">18</td><td class="name"><a href="../../../../functions/Tokenizer.find_knob_token_id.htm">find_knob_token_id</a></td><td>Return the token id of one of a knob&#x27;s values, or of its hidden token</td></tr>
+<tr><td class="number">19</td><td class="name"><a href="../../../../functions/Tokenizer.make_number_statistics.htm">make_number_statistics</a></td><td>Return each number&#x27;s mean and spread over some rows</td></tr>
+<tr class="odd"><td class="number">20</td><td class="name"><a href="../../../../functions/Tokenizer.make_number_statistic.htm">make_number_statistic</a></td><td>Return one number&#x27;s mean and spread over the rows that know it</td></tr>
+<tr><td class="number">21</td><td class="name"><a href="../../../../functions/Tokenizer.normalize_number.htm">normalize_number</a></td><td>Return a number as the model takes it</td></tr>
+<tr class="odd"><td class="number">22</td><td class="name"><a href="../../../../functions/Tokenizer.list_category_names.htm">list_category_names</a></td><td>Return the names of the categories on one side of dictionary.json</td></tr>
+<tr><td class="number">23</td><td class="name"><a href="../../../../functions/Tokenizer.list_number_names.htm">list_number_names</a></td><td>Return the names of the numbers on one side of dictionary.json</td></tr>
+<tr class="odd"><td class="number">24</td><td class="name"><a href="../../../../functions/Tokenizer.find_category_token_id.htm">find_category_token_id</a></td><td>Return the token id of one category&#x27;s value</td></tr>
+<tr><td class="number">25</td><td class="name"><a href="../../../../functions/Tokenizer.find_number_token_id.htm">find_number_token_id</a></td><td>Return the token id of one number</td></tr>
+<tr class="odd"><td class="number">26</td><td class="name"><a href="../../../../functions/Tokenizer.count_vocab_size.htm">count_vocab_size</a></td><td>Return how many token ids there are, 0 included</td></tr>
+<tr><td class="number">27</td><td class="name"><a href="../../../../functions/Tokenizer.find_largest_token_id.htm">find_largest_token_id</a></td><td>Return the largest token id in a part of the dictionary</td></tr>
+</table>
+</body></html>

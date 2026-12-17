@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>read_reply_line</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>read_reply_line</h1>
+<p class="lead">Return the worker's next line</p>
+<p class="place">Function in <a href="../files/tuner/timing_worker.h.htm">tuner/timing_worker.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/timing_worker.h"</b>
+
+<b>std::optional&lt;std::string&gt; read_reply_line(</b><b>TimingWorker&amp; </b><i>timing_worker</i><b>,</b>
+        <b>int </b><i>timeout_seconds</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>read_reply_line</b>() returns the worker's next line, without its end, or nothing when none comes within the time limit or the worker is gone.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>timing_worker</i></td><td>the worker; what is read past the line is kept in its reply buffer for the next read</td></tr>
+<tr class="odd"><td class="name"><i>timeout_seconds</i></td><td>how long to wait for the whole line</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>read_reply_line</b>() returns the worker's next line, without its end, or nothing when none comes within the time limit or the worker is gone.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="request_timing.htm">request_timing</a></td><td>Ask the worker to time one setting and return how its run ended</td></tr>
+<tr class="odd"><td class="name"><a href="start_timing_worker.htm">start_timing_worker</a></td><td>Start a worker that runs the timing program</td></tr>
+</table>
+</body></html>

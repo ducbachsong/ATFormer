@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>residual_bf16_backward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>residual_bf16_backward</h1>
+<p class="lead">Copy output_grad into residual_grad and branch_output_grad</p>
+<p class="place">Function in <a href="../files/kernels/residual.cuh.htm">kernels/residual.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/residual.cuh"</b>
+
+<b>void residual_bf16_backward(</b><b>const Tensor&amp; </b><i>residual_grad_tensor</i><b>,</b>
+                            <b>const Tensor&amp; </b><i>branch_output_grad_tensor</i><b>,</b>
+                            <b>const Tensor&amp; </b><i>output_grad_tensor</i><b>,</b>
+                            <b>int </b><i>threads_per_block_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>residual_bf16_backward</b>() copies output_grad into residual_grad and branch_output_grad (written over, not added), in bfloat16.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>residual_grad_tensor</i></td><td>part 1 of the residual's gradient</td></tr>
+<tr class="odd"><td class="name"><i>branch_output_grad_tensor</i></td><td>the branch's gradient</td></tr>
+<tr><td class="name"><i>output_grad_tensor</i></td><td>the gradient from the layer above; may be either of the two itself</td></tr>
+<tr class="odd"><td class="name"><i>threads_per_block_val</i></td><td>the block size: whole warps, at most HARDWARE_MAX_THREADS_PER_BLOCK; not given: RESIDUAL_BF16_THREADS_PER_BLOCK. Any size gives the same bits; only the time changes.</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>residual_bf16_backward</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="check_threads_per_block.htm">check_threads_per_block</a></td><td>Stop with a message unless a launch&#x27;s block size is whole warps and within CUDA&#x27;s limit</td></tr>
+<tr class="odd"><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr><td class="name"><a href="residual_bf16_backward_kernel.htm">residual_bf16_backward_kernel</a></td><td>Copy 8 values (one 16-byte load) at a time, as the forward walks</td></tr>
+<tr class="odd"><td class="name"><a href="residual_bf16_blocks.htm">residual_bf16_blocks</a></td><td>Give the blocks for one load per thread, rounded up</td></tr>
+<tr><td class="name"><a href="residual_bf16_check_shapes.htm">residual_bf16_check_shapes</a></td><td>Stop with a message unless the three tensors fit</td></tr>
+<tr class="odd"><td class="name"><a href="run_block_backward.htm">run_block_backward</a></td><td>Work out one block&#x27;s gradients</td></tr>
+</table>
+</body></html>

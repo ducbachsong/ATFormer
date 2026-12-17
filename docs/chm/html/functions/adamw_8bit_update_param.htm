@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>adamw_8bit_update_param</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>adamw_8bit_update_param</h1>
+<p class="lead">Move one parameter one AdamW step and give the new p</p>
+<p class="place">Function in <a href="../files/kernels/adamw_8bit.cuh.htm">kernels/adamw_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/adamw_8bit.cuh"</b>
+
+<b>p_val.x = adamw_8bit_update_param(</b><b>p_val.x, </b><b>g_val.x, </b><b>&amp;m_val.x, </b><b>&amp;v_val.x,</b>
+                                  <b>clip_val, </b><b>decay_factor_val, </b><b>beta1_val,</b>
+                                  <b>beta2_val, </b><b>eps_val, </b><b>step_size_val,</b>
+                                  <b>inverse_sqrt_bias_correction2_val</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>adamw_8bit_update_param</b>() moves one parameter one AdamW step and gives the new p; m and v are written back.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>p_val</i></td><td>the parameter</td></tr>
+<tr class="odd"><td class="name"><i>g_val</i></td><td>its gradient</td></tr>
+<tr><td class="name"><i>m_ptr</i></td><td>its first moment m: read, then written back</td></tr>
+<tr class="odd"><td class="name"><i>v_ptr</i></td><td>its second moment v: read, then written back</td></tr>
+<tr><td class="name"><i>clip_val</i></td><td>g is multiplied by it: min(1, max_norm / norm)</td></tr>
+<tr class="odd"><td class="name"><i>decay_factor_val</i></td><td>p is multiplied by it: weight_decay_factor for a matrix, 1 otherwise</td></tr>
+<tr><td class="name"><i>beta1_val</i>, <i>beta2_val</i></td><td>how much of the old m and v stays: 0.9, 0.95</td></tr>
+<tr class="odd"><td class="name"><i>eps_val</i></td><td>keeps the division from dividing by 0: 1e-8</td></tr>
+<tr><td class="name"><i>step_size_val</i></td><td>learning_rate / (1 - beta1^t)</td></tr>
+<tr class="odd"><td class="name"><i>inverse_sqrt_bias_correction2_val</i></td><td>1 / sqrt(1 - beta2^t)</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>adamw_8bit_update_param</b>() returns the new p; m and v are written back.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="adamw_8bit_kernel.htm">adamw_8bit_kernel</a></td><td>Do one AdamW step on every value</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_nvcc_flags</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_nvcc_flags</h1>
+<p class="lead">Return the flags every build uses, made from config.h's build settings</p>
+<p class="place">Function in <a href="../files/tools/build_kernel.cpp.htm">tools/build_kernel.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/build_kernel.cpp</b>
+
+<b>std::string make_nvcc_flags(</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_nvcc_flags</b>() returns the flags every build uses, made from config.h's build settings: the optimization level, the C++ standard and the GPU architecture.</p>
+<h2>Return Value</h2>
+<p><b>make_nvcc_flags</b>() returns the flags every build uses, made from config.h's build settings: the optimization level, the C++ standard and the GPU architecture.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="build_command.htm">build_command</a></td><td>Return the nvcc command that compiles the source into an object file at the compiled knobs&#x27; values</td></tr>
+<tr class="odd"><td class="name"><a href="make_link_command.htm">make_link_command</a></td><td>Return the nvcc command that compiles the main file</td></tr>
+</table>
+</body></html>

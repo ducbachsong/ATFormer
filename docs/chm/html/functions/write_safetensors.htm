@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>write_safetensors</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>write_safetensors</h1>
+<p class="lead">Write the tensors into one safetensors file</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void write_safetensors(</b><b>const std::vector&lt;Tensor&gt;&amp; </b><i>tensors</i><b>,</b>
+                       <b>const std::vector&lt;std::string&gt;&amp; </b><i>tensor_names</i><b>,</b>
+                       <b>const std::string&amp; </b><i>path</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>write_safetensors</b>() writes the tensors into one safetensors file: the header's length, the header, then each tensor's values in the same order.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>tensors</i></td><td>the model's tensors, as <a href="list_tensors.htm"><b>list_tensors</b></a>() gives them</td></tr>
+<tr class="odd"><td class="name"><i>tensor_names</i></td><td>their names, in the same order</td></tr>
+<tr><td class="name"><i>path</i></td><td>the file to write</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>write_safetensors</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>cannot_open</b> (&#x201C;cannot open the file&#x201D;)</td><td>The unfinished file cannot be opened, or writing it fails.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="make_safetensors_header.htm">make_safetensors_header</a></td><td>Return the safetensors header</td></tr>
+<tr class="odd"><td class="name"><a href="save_cost_model.htm">save_cost_model</a></td><td>Save the model to its folder</td></tr>
+<tr><td class="name"><a href="write_number.htm">write_number</a></td><td>Write one 64-bit number, in the CPU&#x27;s byte order</td></tr>
+<tr class="odd"><td class="name"><a href="write_tensor_values.htm">write_tensor_values</a></td><td>Write one tensor&#x27;s values as they are on the GPU</td></tr>
+</table>
+</body></html>

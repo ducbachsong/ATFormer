@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>round_8bit_by_tiles</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>round_8bit_by_tiles</h1>
+<p class="lead">Run the tile kernels on input {rows, columns}</p>
+<p class="place">Function in <a href="../files/common/round_8bit.cuh.htm">common/round_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/round_8bit.cuh"</b>
+
+<b>void round_8bit_by_tiles(</b><b>__nv_fp8_e4m3* </b><i>rows_8bit_ptr</i><b>, </b><b>float* </b><i>row_scales_ptr</i><b>,</b>
+                         <b>__nv_fp8_e4m3* </b><i>columns_8bit_ptr</i><b>,</b>
+                         <b>float* </b><i>column_scales_ptr</i><b>,</b>
+                         <b>const nv_bfloat16* </b><i>input_ptr</i><b>, </b><b>size_t </b><i>rows_val</i><b>,</b>
+                         <b>size_t </b><i>columns_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>round_8bit_by_tiles</b>() runs the tile kernels on input {rows, columns}.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>rows_8bit_ptr</i>, <i>row_scales_ptr</i></td><td>the row copy and its scales, or nullptr</td></tr>
+<tr class="odd"><td class="name"><i>columns_8bit_ptr</i>, <i>column_scales_ptr</i></td><td>the turned copy and its scales, or nullptr</td></tr>
+<tr><td class="name"><i>input_ptr</i>, <i>rows_val</i>, <i>columns_val</i></td><td>input and its shape</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>round_8bit_by_tiles</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr class="odd"><td class="name"><a href="round_8bit.htm">round_8bit</a></td><td>Write input rounded to E4M3, one power-of-2 scale per row</td></tr>
+<tr><td class="name"><a href="round_8bit_largest_kernel.htm">round_8bit_largest_kernel</a></td><td>Find each row&#x27;s and each column&#x27;s largest |value|: the tile kernels&#x27; first read</td></tr>
+<tr class="odd"><td class="name"><a href="round_8bit_rows_and_columns.htm">round_8bit_rows_and_columns</a></td><td>Write both 8-bit copies of one matrix</td></tr>
+<tr><td class="name"><a href="round_8bit_tile_kernel.htm">round_8bit_tile_kernel</a></td><td>Write the 8-bit copies of the input, one tile per block: the tile kernels&#x27; second read</td></tr>
+</table>
+</body></html>

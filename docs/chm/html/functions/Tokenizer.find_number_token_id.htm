@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tokenizer.find_number_token_id</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tokenizer.find_number_token_id</h1>
+<p class="lead">Return the token id of one number</p>
+<p class="place">Function in <a href="../files/tuner/structures/cost_model/Tokenizer.h.htm">tuner/structures/cost_model/Tokenizer.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/cost_model/Tokenizer.h"</b>
+
+<b>int Tokenizer::find_number_token_id(</b><b>const char* </b><i>side_key</i><b>,</b>
+                                    <b>const std::string&amp; </b><i>number_name</i><b>,</b>
+                                    <b>const std::string&amp; </b><i>token_name</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tokenizer::find_number_token_id</b>() returns the token id of one number, the one that goes in with its value or its hidden token, whichever of its side's groups holds it.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>side_key</i></td><td>dictionary_input_key or dictionary_hidden_key</td></tr>
+<tr class="odd"><td class="name"><i>number_name</i></td><td>the number's name</td></tr>
+<tr><td class="name"><i>token_name</i></td><td>number_value_key for the token that goes in with its value; hidden_value_text for its hidden token</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tokenizer::find_number_token_id</b>() returns the token id of one number, the one that goes in with its value or its hidden token, whichever of its side's groups holds it.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>not_found</b> (&#x201C;not found&#x201D;)</td><td>No group on that side of dictionary.json holds <i>number_name</i>.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tokenizer.add_number_tokens.htm">Tokenizer.add_number_tokens</a></td><td>Add a token for each number on one side of dictionary.json</td></tr>
+<tr class="odd"><td class="name"><a href="add_numbers_without_hidden_token.htm">add_numbers_without_hidden_token</a></td><td>Add to the list every number on one side of dictionary.json that has no hidden token</td></tr>
+</table>
+</body></html>

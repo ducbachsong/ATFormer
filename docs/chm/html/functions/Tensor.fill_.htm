@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tensor.fill_</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tensor.fill_</h1>
+<p class="lead">Set every value</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>const Tensor&amp; Tensor::fill_(</b><b>double </b><i>value</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tensor::fill_</b>() sets every value; a 2-byte dtype gets it rounded, and e4m3 is not allowed.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>value</i></td><td>1.5 for floats, 7 for ints</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tensor::fill_</b>() returns the tensor itself.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li>The tensor is E4M3: its values need a scale, which the 8-bit kernels write.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr class="odd"><td class="name"><a href="tensor_fill_kernel.htm">tensor_fill_kernel</a></td><td>Set n values to the same bytes</td></tr>
+</table>
+</body></html>

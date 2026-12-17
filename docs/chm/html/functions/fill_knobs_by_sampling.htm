@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>fill_knobs_by_sampling</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>fill_knobs_by_sampling</h1>
+<p class="lead">Fill in every hidden knob, each value drawn by the model's chances</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void fill_knobs_by_sampling(</b>
+        <b>std::vector&lt;FilledKernelSetting&gt;&amp; </b><i>filled_kernel_settings</i><b>,</b>
+        <b>const Tokenizer&amp; </b><i>tokenizer</i><b>,</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>knob_names</i><b>,</b>
+        <b>const std::map&lt;std::string, NumberStatistic&gt;&amp; </b><i>number_statistics</i><b>,</b>
+        <b>const CostModelParameters&amp; </b><i>cost_model_parameters</i><b>,</b>
+        <b>const CostModelActivations&amp; </b><i>activations</i><b>,</b>
+        <b>const CostModelWorkspace&amp; </b><i>workspace</i><b>, </b><b>std::mt19937&amp; </b><i>train_generator</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>fill_knobs_by_sampling</b>() fills in every hidden knob of the settings, one knob of each setting at a pass: the knob the model is surest of, its value drawn at random by the model's chances, so the settings of a group come out different.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>filled_kernel_settings</i></td><td>the settings; at most batch_settings of them; written</td></tr>
+<tr class="odd"><td class="name"><i>tokenizer</i></td><td>dictionary.json's tokenizer</td></tr>
+<tr><td class="name"><i>knob_names</i></td><td>the knobs' names, in the order the settings give their values</td></tr>
+<tr class="odd"><td class="name"><i>number_statistics</i></td><td>each number's mean and spread, as the tokenizer's make_number_statistics gives them</td></tr>
+<tr><td class="name"><i>cost_model_parameters</i></td><td>the model's parameters</td></tr>
+<tr class="odd"><td class="name"><i>activations</i></td><td>buffers for batch_settings rows; written</td></tr>
+<tr><td class="name"><i>workspace</i></td><td>the buffers the forward shares</td></tr>
+<tr class="odd"><td class="name"><i>train_generator</i></td><td>draws the values; it moves on</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>fill_knobs_by_sampling</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="compute_next_knob_distributions.htm">compute_next_knob_distributions</a></td><td>Return each setting&#x27;s chances for the hidden knob the model is surest of</td></tr>
+<tr><td class="name"><a href="fill_knob.htm">fill_knob</a></td><td>Write a value into one hidden knob of a setting the model fills in</td></tr>
+<tr class="odd"><td class="name"><a href="has_hidden_knobs.htm">has_hidden_knobs</a></td><td>Return whether any of the settings still has a hidden knob</td></tr>
+<tr><td class="name"><a href="sample_knob_value.htm">sample_knob_value</a></td><td>Return a value for a hidden knob drawn at random by the model&#x27;s chances</td></tr>
+</table>
+</body></html>

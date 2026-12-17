@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>CostModel.load</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>CostModel.load</h1>
+<p class="lead">Give the trained model from a saved folder</p>
+<p class="place">Function in <a href="../files/python/cost_model.py.htm">python/cost_model.py</a></p>
+<h2>Synopsis</h2>
+<pre><b>from cost_model import CostModel</b>
+
+<b>CostModel.load(</b><i>folder</i><b>, </b><i>device</i><b>='cpu'</b><b>)</b></pre>
+<h2>Description</h2>
+<p><b>CostModel.load</b>() gives the trained model from a saved folder, its weights in float32 on <i>device</i>, ready to fill in settings.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>folder</i></td><td>the saved model's folder, holding model.safetensors, config.json and dictionary.json</td></tr>
+<tr class="odd"><td class="name"><i>device</i></td><td>where the model runs: "cpu" or "cuda"</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>CostModel.load</b>() returns the trained model from a saved folder, its weights in float32 on <i>device</i>, ready to fill in settings.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/cost_model.py.htm">cost_model.py (program)</a></td><td>Write a setting for a shape with a trained model</td></tr>
+<tr class="odd"><td class="name"><a href="CostModel.__init__.htm">CostModel.__init__</a></td><td>Make the model with config.json&#x27;s sizes and random weights</td></tr>
+<tr><td class="name"><a href="CostModel.rename_tensor.htm">CostModel.rename_tensor</a></td><td>Give the PyTorch layer&#x27;s name for a tensor model.safetensors names</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>BuildMachine.measure_free_disk_gigabytes</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>BuildMachine.measure_free_disk_gigabytes</h1>
+<p class="lead">Return the free space on the build folder's disk, in gigabytes</p>
+<p class="place">Function in <a href="../files/tuner/structures/build/BuildMachine.h.htm">tuner/structures/build/BuildMachine.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/build/BuildMachine.h"</b>
+
+<b>static double BuildMachine::measure_free_disk_gigabytes(</b>
+        <b>const std::string&amp; </b><i>build_folder</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>BuildMachine::measure_free_disk_gigabytes</b>() returns the free space, in gigabytes, on the disk the build folder is on; 0 when it cannot be read.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>build_folder</i></td><td>the folder the build writes to</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>BuildMachine::measure_free_disk_gigabytes</b>() returns the free space, in gigabytes, on the disk the build folder is on; 0 when it cannot be read.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="BuildMachine.read_build_machine.htm">BuildMachine.read_build_machine</a></td><td>Return the machine the program runs on</td></tr>
+</table>
+</body></html>

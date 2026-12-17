@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>attention_8bit_scale</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>attention_8bit_scale</h1>
+<p class="lead">Give a head row's scale</p>
+<p class="place">Function in <a href="../files/kernels/attention_8bit.cuh.htm">kernels/attention_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/attention_8bit.cuh"</b>
+
+<b>float scale_val = attention_8bit_scale(</b><b>row_largest_val</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>attention_8bit_scale</b>() gives a head row's scale: the smallest power of 2 that fits its largest |value| in E4M3.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>row_largest_val</i></td><td>the row's largest |value|</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>attention_8bit_scale</b>() returns a head row's scale: the smallest power of 2 that fits its largest |value| in E4M3.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="attention_8bit_round_qkv_kernel.htm">attention_8bit_round_qkv_kernel</a></td><td>Split qkv into heads and round each head row to E4M3</td></tr>
+</table>
+</body></html>

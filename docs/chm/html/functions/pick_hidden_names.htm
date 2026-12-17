@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>pick_hidden_names</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>pick_hidden_names</h1>
+<p class="lead">Return the names a row hides</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>std::set&lt;std::string&gt; pick_hidden_names(</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>names</i><b>, </b><b>double </b><i>hide_chance</i><b>,</b>
+        <b>std::mt19937&amp; </b><i>train_generator</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>pick_hidden_names</b>() returns the names a row hides: each name, on its own, with the given chance.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>names</i></td><td>the names it can hide</td></tr>
+<tr class="odd"><td class="name"><i>hide_chance</i></td><td>the chance it hides each, from 0 to 1</td></tr>
+<tr><td class="name"><i>train_generator</i></td><td>draws which it hides; it moves on</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>pick_hidden_names</b>() returns the names a row hides: each name, on its own, with the given chance.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="make_train_batch.htm">make_train_batch</a></td><td>Return a pretraining batch&#x27;s rows laid out as the model reads them</td></tr>
+<tr class="odd"><td class="name"><a href="pick_grpo_hidden_knob_names.htm">pick_grpo_hidden_knob_names</a></td><td>Return the knobs a GRPO group hides</td></tr>
+</table>
+</body></html>

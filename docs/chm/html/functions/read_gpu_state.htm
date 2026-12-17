@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>read_gpu_state</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>read_gpu_state</h1>
+<p class="lead">Read the GPU's state from the rest of an answer line</p>
+<p class="place">Function in <a href="../files/tuner/timing_worker.h.htm">tuner/timing_worker.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/timing_worker.h"</b>
+
+<b>void read_gpu_state(</b><b>KernelRunResult&amp; </b><i>kernel_run_result</i><b>,</b>
+                    <b>std::istringstream&amp; </b><i>line_stream</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>read_gpu_state</b>() reads the GPU's state from the rest of an answer line, as <a href="make_timing_reply_line.htm"><b>make_timing_reply_line</b></a>() writes it, into the run's result. An answer without it, missing_number_text in its place, leaves the result without a GPU state.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_run_result</i></td><td>the run's result; its GPU state is written</td></tr>
+<tr class="odd"><td class="name"><i>line_stream</i></td><td>the answer line, read up to the TFLOP/s</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>read_gpu_state</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="read_timing_reply.htm">read_timing_reply</a></td><td>Return the answer one line holds, as make_timing_reply_line writes it</td></tr>
+</table>
+</body></html>

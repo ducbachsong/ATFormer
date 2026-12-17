@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>run_kernel_several_times</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>run_kernel_several_times</h1>
+<p class="lead">Run the kernel warmup_run_count times without keeping the time</p>
+<p class="place">Function in <a href="../files/tuner/timing.cuh.htm">tuner/timing.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/timing.cuh"</b>
+
+<b>template &lt;typename Input&gt;</b>
+<b>KernelRunResult run_kernel_several_times(</b><b>const Input&amp; </b><i>kernel_input</i><b>,</b>
+        <b>int </b><i>warmup_run_count</i><b>, </b><b>int </b><i>timed_run_count</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>run_kernel_several_times</b>() runs the kernel <i>warmup_run_count</i> times without keeping the time, then <i>timed_run_count</i> times, and returns their mean milliseconds. The first run that fails is returned as it is, and a setting with a run longer than max_run_milliseconds is returned as too slow, with that run's time.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_input</i></td><td>what the kernel runs on, with the knobs of the setting to time</td></tr>
+<tr class="odd"><td class="name"><i>warmup_run_count</i></td><td>runs before the timed ones, not counted</td></tr>
+<tr><td class="name"><i>timed_run_count</i></td><td>runs whose mean is the setting's time</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>run_kernel_several_times</b>() returns their mean milliseconds.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="KernelRunResult.has_run.htm">KernelRunResult.has_run</a></td><td>Return whether the kernel ran to the end, so its numbers can be used</td></tr>
+<tr class="odd"><td class="name"><a href="run_kernel_once.htm">run_kernel_once</a></td><td>Launch the kernel once and time it</td></tr>
+<tr><td class="name"><a href="time_requested_setting.htm">time_requested_setting</a></td><td>Time one requested setting and return how its run ended</td></tr>
+</table>
+</body></html>

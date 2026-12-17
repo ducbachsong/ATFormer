@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>is_cuda_context_broken</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>is_cuda_context_broken</h1>
+<p class="lead">Return whether the process's CUDA context is broken</p>
+<p class="place">Function in <a href="../files/tools/time_kernel_settings.cu.htm">tools/time_kernel_settings.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/time_kernel_settings.cu</b>
+
+<b>bool is_cuda_context_broken(</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>is_cuda_context_broken</b>() returns whether the process's CUDA context is broken. A launch error of the usual kind is cleared when it is read, but one from a kernel that crashed, such as an illegal instruction, stays: waiting for the GPU then still fails.</p>
+<h2>Return Value</h2>
+<p><b>is_cuda_context_broken</b>() returns true if the process's CUDA context is broken, and false otherwise.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/time_kernel_settings.htm">time_kernel_settings (program)</a></td><td>Time one kernel&#x27;s settings, as the training&#x27;s timing worker</td></tr>
+</table>
+</body></html>

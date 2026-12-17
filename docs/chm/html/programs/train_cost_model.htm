@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>train_cost_model</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>train_cost_model</h1>
+<p class="lead">Tune one kernel and train its cost model</p>
+<p class="place">Program</p>
+<h2>Synopsis</h2>
+<pre><b>make train</b>
+<b>build/train_cost_model</b></pre>
+<h2>Description</h2>
+<p><b>train_cost_model</b> trains the cost model of the kernel that <b>built_kernel_name</b> names in <i>tuner/config.h</i>: a small transformer that fills in the knobs of a setting for a shape, one knob at a time. It runs on the GPU, from the repository's root, after <b>make data</b> and <b>make build</b>.</p>
+<p>It trains in two stages. The pretraining teaches the model to fill in hidden knobs: each step times the data set's next settings until <b>batch_settings</b> of them have run, hides some knobs and fields of each row at random, and trains one step on them. GRPO then teaches it to fill knobs in with fast values: the model fills in settings, they are timed, and a setting faster than its group's mean has its choices made likelier.</p>
+<p>It never runs the kernel itself. A timing worker does: the kernel's timing program, <a href="time_kernel_settings.htm"><b>time_kernel_settings</b></a>, run as a process of its own. A setting that crashes the GPU loses only the worker, and a new one starts.</p>
+<p>Every <b>validation_every</b> steps, and at the end, the model fills in a setting for each of <b>validation_shape_count</b> shapes it never trains on; those are timed, and it prints how close to the FP8 peak they come. Every <b>save_model_every</b> steps, and at the end, it saves the model.</p>
+<h2>Exit status</h2>
+<table class="list">
+<tr><th>Status</th><th>Meaning</th></tr>
+<tr><td class="name"><b>0</b></td><td>The training ended and the model was saved.</td></tr>
+<tr class="odd"><td class="name"><b>1</b></td><td>An error stopped it; it prints the error.</td></tr>
+</table>
+<h2>Files</h2>
+<table class="list">
+<tr><th>File</th><th>What it is for</th></tr>
+<tr><td class="name"><i>configs/kernels_build_config.json</i></td><td>the kernel and its knobs</td></tr>
+<tr class="odd"><td class="name"><i>configs/data_set_config.json</i></td><td>each knob's values</td></tr>
+<tr><td class="name"><i>configs/dictionary.json</i></td><td>the tokens</td></tr>
+<tr class="odd"><td class="name"><i>data/&lt;kernel&gt;.csv</i></td><td>the data set</td></tr>
+<tr><td class="name"><i>build/&lt;kernel&gt;/&lt;kernel&gt;</i></td><td>the timing program it runs as its worker</td></tr>
+<tr class="odd"><td class="name"><i>build/&lt;kernel&gt;/*.log</i></td><td>each copy's log, for what ptxas reported</td></tr>
+<tr><td class="name"><i>models/&lt;kernel&gt;/</i></td><td>written: model.safetensors, config.json and dictionary.json</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="build_kernel.htm">build_kernel (program)</a></td><td>Build the timing program for one kernel</td></tr>
+<tr class="odd"><td class="name"><a href="cost_model.py.htm">cost_model.py (program)</a></td><td>Write a setting for a shape with a trained model</td></tr>
+<tr><td class="name"><a href="time_kernel_settings.htm">time_kernel_settings (program)</a></td><td>Time one kernel&#x27;s settings, as the training&#x27;s timing worker</td></tr>
+<tr class="odd"><td class="name"><a href="write_data_set.htm">write_data_set (program)</a></td><td>Write a kernel&#x27;s data set of settings</td></tr>
+<tr><td class="name"><a href="../functions/CompiledKnob.find_compiled_knob_places.htm">CompiledKnob.find_compiled_knob_places</a></td><td>Return where each compiled knob&#x27;s value sits in a line of the data set</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/KernelBuildConfig.read_kernel_build_config.htm">KernelBuildConfig.read_kernel_build_config</a></td><td>Return the kernel with this name from kernels_build_config.json and data_set_config.json</td></tr>
+<tr><td class="name"><a href="../functions/KernelSetting.get_all_knob_names.htm">KernelSetting.get_all_knob_names</a></td><td>Return the knobs&#x27; names from a settings file&#x27;s first line</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/KernelSetting.make_settings_path.htm">KernelSetting.make_settings_path</a></td><td>Return the path of a kernel&#x27;s settings file, its data set</td></tr>
+<tr><td class="name"><a href="../functions/KernelSetting.open_settings_file.htm">KernelSetting.open_settings_file</a></td><td>Return a settings file opened for take_next_settings</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/KernelSetting.take_next_settings.htm">KernelSetting.take_next_settings</a></td><td>Return the file&#x27;s next count settings, or the ones left when fewer are</td></tr>
+<tr><td class="name"><a href="../functions/Tokenizer.count_category_rows.htm">Tokenizer.count_category_rows</a></td><td>Return how many rows the category head has</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/Tokenizer.count_row_tokens.htm">Tokenizer.count_row_tokens</a></td><td>Return how many tokens a row has</td></tr>
+<tr><td class="name"><a href="../functions/Tokenizer.list_fillable_knob_names.htm">Tokenizer.list_fillable_knob_names</a></td><td>Return the knobs a row can hide, in the setting&#x27;s order</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/Tokenizer.make_number_statistics.htm">Tokenizer.make_number_statistics</a></td><td>Return each number&#x27;s mean and spread over some rows</td></tr>
+<tr><td class="name"><a href="../functions/compute_mean_peak_percent.htm">compute_mean_peak_percent</a></td><td>Return the percent of the FP8 peak the settings&#x27; mean TFLOP/s reaches</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/compute_train_steps.htm">compute_train_steps</a></td><td>Return how many pretraining steps the model&#x27;s size calls for by Chinchilla&#x27;s rule</td></tr>
+<tr><td class="name"><a href="../functions/count_parameters.htm">count_parameters</a></td><td>Return how many parameters the model has</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/fill_knobs_by_sampling.htm">fill_knobs_by_sampling</a></td><td>Fill in every hidden knob, each value drawn by the model&#x27;s chances</td></tr>
+<tr><td class="name"><a href="../functions/make_cost_model_activations.htm">make_cost_model_activations</a></td><td>Return the buffers the forward writes and the backward reads</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/make_cost_model_train_state.htm">make_cost_model_train_state</a></td><td>Make the model ready to train</td></tr>
+<tr><td class="name"><a href="../functions/make_cost_model_workspace.htm">make_cost_model_workspace</a></td><td>Return the buffers the forward, the loss and the backward share</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/make_grpo_advantages.htm">make_grpo_advantages</a></td><td>Return each setting&#x27;s advantage within its group</td></tr>
+<tr><td class="name"><a href="../functions/make_grpo_batch.htm">make_grpo_batch</a></td><td>Return a GRPO step&#x27;s rows laid out as the model reads them</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/make_grpo_settings.htm">make_grpo_settings</a></td><td>Return a GRPO step&#x27;s settings</td></tr>
+<tr><td class="name"><a href="../functions/make_learning_rate.htm">make_learning_rate</a></td><td>Return a step&#x27;s learning rate within its stage</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/make_model_config.htm">make_model_config</a></td><td>Return the saved model&#x27;s config.json</td></tr>
+<tr><td class="name"><a href="../functions/make_model_folder.htm">make_model_folder</a></td><td>Return the folder the model is saved to</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/make_timing_program_path.htm">make_timing_program_path</a></td><td>Return the path of a kernel&#x27;s timing program, which make build links</td></tr>
+<tr><td class="name"><a href="../functions/make_train_batch.htm">make_train_batch</a></td><td>Return a pretraining batch&#x27;s rows laid out as the model reads them</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/make_validation_shapes.htm">make_validation_shapes</a></td><td>Return validation_shape_count shapes the model never trains on</td></tr>
+<tr><td class="name"><a href="../functions/print_grpo_step.htm">print_grpo_step</a></td><td>Print a GRPO step on a line of its own when it is a print_loss_every-th one</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/print_saved_model.htm">print_saved_model</a></td><td>Print that the model was saved, and after which step</td></tr>
+<tr><td class="name"><a href="../functions/print_train_step.htm">print_train_step</a></td><td>Print a training step on a line of its own when it is a print_loss_every-th one</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/print_training_setup.htm">print_training_setup</a></td><td>Print what the run is about to do, before its first timing</td></tr>
+<tr><td class="name"><a href="../functions/print_validation_result.htm">print_validation_result</a></td><td>Print a validation on a line of its own</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/read_machine_numbers.htm">read_machine_numbers</a></td><td>Return the GPU&#x27;s numbers, by their names in dictionary.json</td></tr>
+<tr><td class="name"><a href="../functions/run_validation.htm">run_validation</a></td><td>Measure the model at the validation shapes</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/save_cost_model.htm">save_cost_model</a></td><td>Save the model to its folder</td></tr>
+<tr><td class="name"><a href="../functions/start_timing_worker.htm">start_timing_worker</a></td><td>Start a worker that runs the timing program</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/stop_timing_worker.htm">stop_timing_worker</a></td><td>End a worker that still answers</td></tr>
+<tr><td class="name"><a href="../functions/time_filled_kernel_settings.htm">time_filled_kernel_settings</a></td><td>Time each setting the model filled in and return its TFLOP/s</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/time_train_batch.htm">time_train_batch</a></td><td>Time the data set&#x27;s next settings until batch_settings of them are timed</td></tr>
+<tr><td class="name"><a href="../functions/train_cost_model_step.htm">train_cost_model_step</a></td><td>Train the model one step on a batch and return what the step gave</td></tr>
+</table>
+</body></html>

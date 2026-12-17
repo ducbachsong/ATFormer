@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>tuner/</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>tuner/</h1><p>The tuner&#x27;s headers.</p><table class="list"><tr><th>#</th><th>Name</th><th>What it holds</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="kernel_runs/index.htm">kernel_runs/</a></td><td>The run files, one for each kernel the tuner can time.</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="structures/index.htm">structures/</a></td><td>The tuner&#x27;s structures, grouped by the part of the tuner that uses them.</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="compile_log.h.htm">compile_log.h</a></td><td>Reads what ptxas reported about a built copy from the copy&#x27;s log: for each kernel function, its registers, its stack, its spills to local memory and its static shared memory</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="cuda_error.h.htm">cuda_error.h</a></td><td>Turns a failed CUDA runtime call into the tuner&#x27;s error, with CUDA&#x27;s own words for why</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="data_set.h.htm">data_set.h</a></td><td>Writes a kernel&#x27;s data set of settings from data_set_config.json to a CSV file named for the kernel: data_set_settings different combinations of its knobs&#x27; values, each knob&#x27;s value picked at random by its probability</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="gpu_state.h.htm">gpu_state.h</a></td><td>Reads the GPU&#x27;s state through NVML, NVIDIA&#x27;s management library, right after a run: its clocks, the power it draws and may draw, its temperature, and why it holds its clocks back</td></tr>
+<tr><td class="number">7</td><td class="name"><a href="kernel_setting_row.h.htm">kernel_setting_row.h</a></td><td>Gathers everything known about one setting into its row, by dictionary.json&#x27;s names, once the setting is timed: how its run ended and the GPU&#x27;s state after it, what ptxas reported for its copy, the numbers worked out from its shape and the GPU, and the GPU&#x27;s own numbers</td></tr>
+<tr class="odd"><td class="number">8</td><td class="name"><a href="machine_numbers.h.htm">machine_numbers.h</a></td><td>Reads the numbers that describe the GPU the tuner runs on and stay the same all through a run: its SMs, its L2, its top SM clock, its FP8 peak and memory bandwidth, and the driver&#x27;s and CUDA&#x27;s versions</td></tr>
+<tr><td class="number">9</td><td class="name"><a href="timing.cuh.htm">timing.cuh</a></td><td>How a run file times its kernel: one launch timed on the GPU, and a setting timed as the mean of several runs</td></tr>
+<tr class="odd"><td class="number">10</td><td class="name"><a href="timing_worker.h.htm">timing_worker.h</a></td><td>How the training program and its workers work together</td></tr>
+</table>
+</body></html>

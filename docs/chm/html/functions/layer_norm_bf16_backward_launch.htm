@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>layer_norm_bf16_backward_launch</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>layer_norm_bf16_backward_launch</h1>
+<p class="lead">Launch the backward's two kernels, the tensors already checked</p>
+<p class="place">Function in <a href="../files/kernels/layer_norm.cuh.htm">kernels/layer_norm.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/layer_norm.cuh"</b>
+
+<b>void layer_norm_bf16_backward_launch(</b><b>const Tensor&amp; </b><i>input_grad_tensor</i><b>,</b>
+                                     <b>const Tensor&amp; </b><i>weight_grad_tensor</i><b>,</b>
+                                     <b>const Tensor&amp; </b><i>bias_grad_tensor</i><b>,</b>
+                                     <b>const Tensor&amp; </b><i>output_grad_tensor</i><b>,</b>
+                                     <b>const Tensor&amp; </b><i>input_tensor</i><b>,</b>
+                                     <b>const Tensor&amp; </b><i>weight_tensor</i><b>,</b>
+                                     <b>const Tensor&amp; </b><i>mean_tensor</i><b>,</b>
+                                     <b>const Tensor&amp; </b><i>rstd_tensor</i><b>,</b>
+                                     <b>int </b><i>blocks_val</i><b>, </b><b>int </b><i>threads_per_block_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>layer_norm_bf16_backward_launch</b>() launches the backward's two kernels, the tensors already checked.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>blocks_val</i></td><td>the first kernel's blocks: LAYER_NORM_BF16_BACKWARD_BLOCKS, or a tune's</td></tr>
+<tr class="odd"><td class="name"><i>threads_per_block_val</i></td><td>its block size</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>layer_norm_bf16_backward_launch</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr class="odd"><td class="name"><a href="layer_norm_bf16_backward.htm">layer_norm_bf16_backward</a></td><td>Add the gradients of input, weight and bias</td></tr>
+<tr><td class="name"><a href="layer_norm_bf16_backward_sums_kernel.htm">layer_norm_bf16_backward_sums_kernel</a></td><td>Add the blocks&#x27; rows of block_sums up</td></tr>
+</table>
+</body></html>

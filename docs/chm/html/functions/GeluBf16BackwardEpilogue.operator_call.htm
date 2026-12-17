@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>GeluBf16BackwardEpilogue.operator()</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>GeluBf16BackwardEpilogue.operator()</h1>
+<p class="lead">Give the pair times gelu'(gelu_input), as it is stored</p>
+<p class="place">Function in <a href="../files/structures/GeluBf16BackwardEpilogue.cuh.htm">structures/GeluBf16BackwardEpilogue.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "structures/GeluBf16BackwardEpilogue.cuh"</b>
+
+<b>__device__ float2 GeluBf16BackwardEpilogue::operator()(</b><b>float2 </b><i>pair_val</i><b>,</b>
+        <b>size_t </b><i>index_val</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>GeluBf16BackwardEpilogue::operator</b>() gives the pair, rounded to bfloat16 first as the unfused path stores gelu_output_grad, times gelu'(gelu_input).</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>pair_val</i></td><td>two neighbouring values of gelu_output's gradient, in float</td></tr>
+<tr class="odd"><td class="name"><i>index_val</i></td><td>the first one's index in gelu_input and gelu_input_grad</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>GeluBf16BackwardEpilogue::operator</b>() returns the pair, rounded to bfloat16 first as the unfused path stores gelu_output_grad, times gelu'(gelu_input).</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="GeluBf16BackwardEpilogue.with_side.htm">GeluBf16BackwardEpilogue.with_side</a></td><td>Give the pair times gelu&#x27; of the pair&#x27;s gelu_input</td></tr>
+</table>
+</body></html>

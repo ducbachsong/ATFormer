@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>cross_entropy_loss_forward_backward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>cross_entropy_loss_forward_backward</h1>
+<p class="lead">Write the loss and every logit's gradient</p>
+<p class="place">Function in <a href="../files/kernels/cross_entropy_loss.cuh.htm">kernels/cross_entropy_loss.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/cross_entropy_loss.cuh"</b>
+
+<b>void cross_entropy_loss_forward_backward(</b><b>const Tensor&amp; </b><i>loss</i><b>,</b>
+        <b>const Tensor&amp; </b><i>category_logits_grad</i><b>, </b><b>const Tensor&amp; </b><i>category_logits</i><b>,</b>
+        <b>const Tensor&amp; </b><i>real_category_rows</i><b>, </b><b>const Tensor&amp; </b><i>first_category_rows</i><b>,</b>
+        <b>const Tensor&amp; </b><i>category_row_counts</i><b>, </b><b>const Tensor&amp; </b><i>category_loss_scales</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>cross_entropy_loss_forward_backward</b>() writes the loss and every logit's gradient.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>loss</i></td><td>{1} float: written</td></tr>
+<tr class="odd"><td class="name"><i>category_logits_grad</i></td><td>{settings x tokens, categories} float: written</td></tr>
+<tr><td class="name"><i>category_logits</i></td><td>{settings x tokens, categories} float</td></tr>
+<tr class="odd"><td class="name"><i>real_category_rows</i></td><td>{settings x tokens} int: each hidden knob's real value's row; any where the scale is 0</td></tr>
+<tr><td class="name"><i>first_category_rows</i></td><td>{settings x tokens} int: the row of the first value of each hidden knob's knob; any where the scale is 0</td></tr>
+<tr class="odd"><td class="name"><i>category_row_counts</i></td><td>{settings x tokens} int: how many values that knob has; any where the scale is 0</td></tr>
+<tr><td class="name"><i>category_loss_scales</i></td><td>{settings x tokens} float: how much each token's loss counts, 0 at a token with no loss</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>cross_entropy_loss_forward_backward</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="cross_entropy_loss_forward_backward_kernel.htm">cross_entropy_loss_forward_backward_kernel</a></td><td>Write the loss and the logits&#x27; gradients</td></tr>
+<tr class="odd"><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr><td class="name"><a href="run_loss.htm">run_loss</a></td><td>Work out the loss of the forward&#x27;s choices and how it changes with each logit</td></tr>
+</table>
+</body></html>

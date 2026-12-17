@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>residual_bf16_forward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>residual_bf16_forward</h1>
+<p class="lead">Write output = residual + branch_output in bfloat16</p>
+<p class="place">Function in <a href="../files/kernels/residual.cuh.htm">kernels/residual.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/residual.cuh"</b>
+
+<b>void residual_bf16_forward(</b><b>const Tensor&amp; </b><i>output_tensor</i><b>,</b>
+                           <b>const Tensor&amp; </b><i>residual_tensor</i><b>,</b>
+                           <b>const Tensor&amp; </b><i>branch_output_tensor</i><b>,</b>
+                           <b>int </b><i>threads_per_block_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>residual_bf16_forward</b>() writes output = residual + branch_output in bfloat16: checks, then launches <a href="residual_bf16_forward_kernel.htm"><b>residual_bf16_forward_kernel</b></a>().</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>output_tensor</i></td><td>the sum; may be residual or branch_output itself</td></tr>
+<tr class="odd"><td class="name"><i>residual_tensor</i></td><td>the row the branch was given</td></tr>
+<tr><td class="name"><i>branch_output_tensor</i></td><td>what the attention or MLP gave</td></tr>
+<tr class="odd"><td class="name"><i>threads_per_block_val</i></td><td>the block size: whole warps, at most HARDWARE_MAX_THREADS_PER_BLOCK; not given: RESIDUAL_BF16_THREADS_PER_BLOCK. Any size gives the same bits; only the time changes.</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>residual_bf16_forward</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="check_threads_per_block.htm">check_threads_per_block</a></td><td>Stop with a message unless a launch&#x27;s block size is whole warps and within CUDA&#x27;s limit</td></tr>
+<tr class="odd"><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr><td class="name"><a href="residual_bf16_blocks.htm">residual_bf16_blocks</a></td><td>Give the blocks for one load per thread, rounded up</td></tr>
+<tr class="odd"><td class="name"><a href="residual_bf16_check_shapes.htm">residual_bf16_check_shapes</a></td><td>Stop with a message unless the three tensors fit</td></tr>
+<tr><td class="name"><a href="residual_bf16_forward_kernel.htm">residual_bf16_forward_kernel</a></td><td>Add residual and branch_output 8 values at a time</td></tr>
+<tr class="odd"><td class="name"><a href="run_block_forward.htm">run_block_forward</a></td><td>Run one transformer block over the settings&#x27; tokens and write its output</td></tr>
+</table>
+</body></html>

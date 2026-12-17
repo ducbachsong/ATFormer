@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_train_batch</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_train_batch</h1>
+<p class="lead">Return a pretraining batch's rows laid out as the model reads them</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>TrainBatch make_train_batch(</b><b>const Tokenizer&amp; </b><i>tokenizer</i><b>,</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>knob_names</i><b>,</b>
+        <b>const std::vector&lt;KernelSettingRow&gt;&amp; </b><i>kernel_setting_rows</i><b>,</b>
+        <b>const std::map&lt;std::string, NumberStatistic&gt;&amp; </b><i>number_statistics</i><b>,</b>
+        <b>std::mt19937&amp; </b><i>train_generator</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_train_batch</b>() returns a pretraining batch's rows laid out as the model reads them. Each row draws two chances, each from 0 to 1: with the first it hides each knob but the sizes, with the second each field. Every hidden knob's loss counts the same, so the batch's loss is the mean over them.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>tokenizer</i></td><td>dictionary.json's tokenizer</td></tr>
+<tr class="odd"><td class="name"><i>knob_names</i></td><td>the knobs' names, in the order the settings give their values</td></tr>
+<tr><td class="name"><i>kernel_setting_rows</i></td><td>the batch's rows, timed</td></tr>
+<tr class="odd"><td class="name"><i>number_statistics</i></td><td>each number's mean and spread, as the tokenizer's make_number_statistics gives them</td></tr>
+<tr><td class="name"><i>train_generator</i></td><td>draws the chances and the knobs and fields they hide; it moves on</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_train_batch</b>() returns a pretraining batch's rows laid out as the model reads them.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.convert_row_to_tokens.htm">Tokenizer.convert_row_to_tokens</a></td><td>Return one setting&#x27;s row of tokens</td></tr>
+<tr><td class="name"><a href="Tokenizer.count_row_tokens.htm">Tokenizer.count_row_tokens</a></td><td>Return how many tokens a row has</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.list_field_names.htm">Tokenizer.list_field_names</a></td><td>Return the names of a row&#x27;s fields after the kernel and the knobs</td></tr>
+<tr><td class="name"><a href="Tokenizer.list_fillable_knob_names.htm">Tokenizer.list_fillable_knob_names</a></td><td>Return the knobs a row can hide, in the setting&#x27;s order</td></tr>
+<tr class="odd"><td class="name"><a href="lay_out_train_batch.htm">lay_out_train_batch</a></td><td>Return rows of tokens laid out as the model reads them</td></tr>
+<tr><td class="name"><a href="pick_hidden_names.htm">pick_hidden_names</a></td><td>Return the names a row hides</td></tr>
+</table>
+</body></html>

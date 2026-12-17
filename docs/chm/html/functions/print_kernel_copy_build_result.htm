@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>print_kernel_copy_build_result</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>print_kernel_copy_build_result</h1>
+<p class="lead">Print one line for a copy whose build ended</p>
+<p class="place">Function in <a href="../files/tools/build_kernel.cpp.htm">tools/build_kernel.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/build_kernel.cpp</b>
+
+<b>void print_kernel_copy_build_result(</b>
+        <b>const KernelCopyBuildResult&amp; </b><i>kernel_copy_build_result</i><b>,</b>
+        <b>const std::string&amp; </b><i>file_stem</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>print_kernel_copy_build_result</b>() prints one line for a copy whose build ended: which copy, whether it built and how long it took, then how long the whole build has run and about how long it has left.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_copy_build_result</i></td><td>how the copy's build ended, as run_commands_in_parallel gives it</td></tr>
+<tr class="odd"><td class="name"><i>file_stem</i></td><td>the copy's name, the one its object file and log share</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>print_kernel_copy_build_result</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="KernelCopyBuildResult.estimate_seconds_left.htm">KernelCopyBuildResult.estimate_seconds_left</a></td><td>Return how many more seconds the whole build should take</td></tr>
+<tr class="odd"><td class="name"><a href="KernelCopyBuildResult.has_built.htm">KernelCopyBuildResult.has_built</a></td><td>Return whether nvcc built the copy</td></tr>
+<tr><td class="name"><a href="build_kernel.htm">build_kernel</a></td><td>Compile the source once for each combination of the compiled knobs&#x27; values it is given</td></tr>
+<tr class="odd"><td class="name"><a href="make_duration_text.htm">make_duration_text</a></td><td>Return a duration as hours, minutes and seconds</td></tr>
+</table>
+</body></html>

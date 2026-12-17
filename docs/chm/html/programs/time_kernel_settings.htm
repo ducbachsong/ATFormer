@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>time_kernel_settings</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>time_kernel_settings</h1>
+<p class="lead">Time one kernel's settings, as the training's timing worker</p>
+<p class="place">Program</p>
+<h2>Synopsis</h2>
+<pre><b>build/&lt;kernel&gt;/&lt;kernel&gt;</b></pre>
+<h2>Description</h2>
+<p><b>time_kernel_settings</b> is the timing program. <a href="build_kernel.htm"><b>build_kernel</b></a> links it with every built copy of one kernel, and <a href="train_cost_model.htm"><b>train_cost_model</b></a> runs it as its timing worker, a process of its own. It is not run by hand.</p>
+<p>It makes the kernel's inputs once, at the largest shape any setting takes, and writes &#x201C;ready&#x201D;. Then it reads one request a line from its standard input: a setting and how many runs to give it. It times the setting, reads the GPU's state through NVML, and writes how the run ended as one line on its standard output. It stops when its input ends.</p>
+<p>A run that breaks the CUDA context leaves nothing more to time in this process. The worker then answers &#x201C;crashed&#x201D; and exits, and the training program starts a new one.</p>
+<h2>Exit status</h2>
+<table class="list">
+<tr><th>Status</th><th>Meaning</th></tr>
+<tr><td class="name"><b>0</b></td><td>Its input ended.</td></tr>
+<tr class="odd"><td class="name"><b>1</b></td><td>A run broke the CUDA context; it answered &#x201C;crashed&#x201D; first.</td></tr>
+<tr><td class="name"><b>2</b></td><td>An error of the tuner's own, which tells the training program to stop.</td></tr>
+</table>
+<h2>Files</h2>
+<table class="list">
+<tr><th>File</th><th>What it is for</th></tr>
+<tr><td class="name"><i>configs/kernels_build_config.json</i></td><td>the kernel and its knobs</td></tr>
+<tr class="odd"><td class="name"><i>data/&lt;kernel&gt;.csv</i></td><td>the data set, for the largest shape and the knobs' order</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="build_kernel.htm">build_kernel (program)</a></td><td>Build the timing program for one kernel</td></tr>
+<tr class="odd"><td class="name"><a href="train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr><td class="name"><a href="../functions/CompiledKnob.get_compiled_knob_names.htm">CompiledKnob.get_compiled_knob_names</a></td><td>Return the names of the kernel&#x27;s compiled knobs</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/KernelBuildConfig.read_kernel_build_config.htm">KernelBuildConfig.read_kernel_build_config</a></td><td>Return the kernel with this name from kernels_build_config.json and data_set_config.json</td></tr>
+<tr><td class="name"><a href="../functions/KernelRunResult.has_run.htm">KernelRunResult.has_run</a></td><td>Return whether the kernel ran to the end, so its numbers can be used</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/KernelSetting.get_all_knob_names.htm">KernelSetting.get_all_knob_names</a></td><td>Return the knobs&#x27; names from a settings file&#x27;s first line</td></tr>
+<tr><td class="name"><a href="../functions/KernelSetting.make_settings_path.htm">KernelSetting.make_settings_path</a></td><td>Return the path of a kernel&#x27;s settings file, its data set</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/add_gpu_state.htm">add_gpu_state</a></td><td>Read the GPU&#x27;s state now and add it to the run&#x27;s result</td></tr>
+<tr><td class="name"><a href="../functions/init_kernel_input.htm">init_kernel_input</a></td><td>Make the kernel&#x27;s entry once, at the largest sizes any run takes</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/is_cuda_context_broken.htm">is_cuda_context_broken</a></td><td>Return whether the process&#x27;s CUDA context is broken</td></tr>
+<tr><td class="name"><a href="../functions/make_largest_shape.htm">make_largest_shape</a></td><td>Return the largest shape any setting takes</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/make_timing_reply_line.htm">make_timing_reply_line</a></td><td>Return an answer as one line</td></tr>
+<tr><td class="name"><a href="../functions/move_standard_output_to_replies.htm">move_standard_output_to_replies</a></td><td>Return a descriptor of its own for the answers</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/open_nvml_device.htm">open_nvml_device</a></td><td>Start NVML and return its handle to the GPU the tuner runs on</td></tr>
+<tr><td class="name"><a href="../functions/read_timing_request.htm">read_timing_request</a></td><td>Return the request one line holds</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/time_requested_setting.htm">time_requested_setting</a></td><td>Time one requested setting and return how its run ended</td></tr>
+<tr><td class="name"><a href="../functions/write_line.htm">write_line</a></td><td>Write one line into a pipe</td></tr>
+</table>
+</body></html>

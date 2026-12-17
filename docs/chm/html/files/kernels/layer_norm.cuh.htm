@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>kernels/layer_norm.cuh</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>layer_norm.cuh</h1><p class="place">File in <a href="index.htm">kernels/</a></p><p>LayerNorm in bfloat16.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/layer_norm_bf16_forward.htm">layer_norm_bf16_forward</a></td><td>Write output = LayerNorm(input) &#x00B7; weight + bias in bfloat16</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/layer_norm_bf16_forward_kernel.htm">layer_norm_bf16_forward_kernel</a></td><td>Normalize the rows, one warp per row</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/layer_norm_bf16_backward.htm">layer_norm_bf16_backward</a></td><td>Add the gradients of input, weight and bias</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/layer_norm_bf16_backward_launch.htm">layer_norm_bf16_backward_launch</a></td><td>Launch the backward&#x27;s two kernels, the tensors already checked</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../functions/layer_norm_bf16_backward_kernel.htm">layer_norm_bf16_backward_kernel</a></td><td>Work out the three gradients</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="../../functions/layer_norm_bf16_backward_kernel_launch.htm">layer_norm_bf16_backward_kernel_launch</a></td><td>Launch layer_norm_bf16_backward_kernel&lt;LOADS_PER_LANE&gt;</td></tr>
+<tr><td class="number">7</td><td class="name"><a href="../../functions/layer_norm_bf16_backward_sums_kernel.htm">layer_norm_bf16_backward_sums_kernel</a></td><td>Add the blocks&#x27; rows of block_sums up</td></tr>
+<tr class="odd"><td class="number">8</td><td class="name"><a href="../../functions/layer_norm_bf16_row_mean_rstd.htm">layer_norm_bf16_row_mean_rstd</a></td><td>Work out one row&#x27;s mean and rstd with its warp</td></tr>
+<tr><td class="number">9</td><td class="name"><a href="../../functions/layer_norm_bf16_check_shapes.htm">layer_norm_bf16_check_shapes</a></td><td>Stop with a message unless the tensors fit</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_compiled_combinations</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_compiled_combinations</h1>
+<p class="lead">Return the combinations of the compiled knobs' values to build</p>
+<p class="place">Function in <a href="../files/tools/build_kernel.cpp.htm">tools/build_kernel.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/build_kernel.cpp</b>
+
+<b>std::vector&lt;std::vector&lt;int&gt;&gt; make_compiled_combinations(</b>
+        <b>const KernelBuildConfig&amp; </b><i>kernel_build_config</i><b>,</b>
+        <b>const std::string&amp; </b><i>settings_path</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_compiled_combinations</b>() returns the combinations of the compiled knobs' values to build, one copy each, as build_mode asks: every combination, or only those the data set's settings use.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_build_config</i></td><td>the kernel, for its compiled knobs</td></tr>
+<tr class="odd"><td class="name"><i>settings_path</i></td><td>the kernel's data set, as write_data_set writes it; read only with build_mode data_set</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_compiled_combinations</b>() returns the combinations of the compiled knobs' values to build, one copy each, as build_mode asks: every combination, or only those the data set's settings use.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/build_kernel.htm">build_kernel (program)</a></td><td>Build the timing program for one kernel</td></tr>
+<tr class="odd"><td class="name"><a href="CompiledKnob.get_compiled_combinations.htm">CompiledKnob.get_compiled_combinations</a></td><td>Return every combination of the compiled knobs&#x27; values</td></tr>
+<tr><td class="name"><a href="CompiledKnob.get_compiled_knobs.htm">CompiledKnob.get_compiled_knobs</a></td><td>Return the kernel&#x27;s compiled knobs</td></tr>
+<tr class="odd"><td class="name"><a href="group_compiled_combinations.htm">group_compiled_combinations</a></td><td>Return the combinations of the compiled knobs&#x27; values the data set&#x27;s settings use</td></tr>
+</table>
+</body></html>

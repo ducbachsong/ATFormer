@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelBuildConfig.read_knobs</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelBuildConfig.read_knobs</h1>
+<p class="lead">Return a kernel's knobs in kernels_build_config.json's order</p>
+<p class="place">Function in <a href="../files/tuner/structures/build/KernelBuildConfig.h.htm">tuner/structures/build/KernelBuildConfig.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/build/KernelBuildConfig.h"</b>
+
+<b>static std::vector&lt;Knob&gt; KernelBuildConfig::read_knobs(</b>
+        <b>const nlohmann::ordered_json&amp; </b><i>kernel_json</i><b>,</b>
+        <b>const nlohmann::ordered_json&amp; </b><i>data_set_kernel_json</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>KernelBuildConfig::read_knobs</b>() returns a kernel's knobs in kernels_build_config.json's order, each with its run type from kernels_build_config.json and its values from data_set_config.json.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_json</i></td><td>the kernel's part of kernels_build_config.json</td></tr>
+<tr class="odd"><td class="name"><i>data_set_kernel_json</i></td><td>the kernel's part of data_set_config.json</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelBuildConfig::read_knobs</b>() returns a kernel's knobs in kernels_build_config.json's order, each with its run type from kernels_build_config.json and its values from data_set_config.json.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="KernelBuildConfig.read_kernels_build_config.htm">KernelBuildConfig.read_kernels_build_config</a></td><td>Return the kernels in kernels_build_config.json</td></tr>
+<tr class="odd"><td class="name"><a href="KernelBuildConfig.run_type_from.htm">KernelBuildConfig.run_type_from</a></td><td>Return the run type kernels_build_config.json spells as &quot;compiled&quot; or &quot;launched&quot;</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_adamw_8bit_state</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_adamw_8bit_state</h1>
+<p class="lead">Return AdamW's state at its start for one tensor</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>AdamW8bitState make_adamw_8bit_state(</b><b>const Tensor&amp; </b><i>parameter</i><b>,</b>
+                                     <b>const Tensor&amp; </b><i>gradient</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_adamw_8bit_state</b>() returns AdamW's state at its start for one tensor: its master copy as the tensor's values, and its moments at 0.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>parameter</i></td><td>the model's tensor, with its first values</td></tr>
+<tr class="odd"><td class="name"><i>gradient</i></td><td>its gradient, the same shape</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_adamw_8bit_state</b>() returns AdamW's state at its start for one tensor: its master copy as the tensor's values, and its moments at 0.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="make_cost_model_adamw_state.htm">make_cost_model_adamw_state</a></td><td>Return AdamW&#x27;s state at its start</td></tr>
+</table>
+</body></html>

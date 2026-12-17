@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>add_derived_numbers</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>add_derived_numbers</h1>
+<p class="lead">Add the numbers worked out from the shape</p>
+<p class="place">Function in <a href="../files/tuner/kernel_setting_row.h.htm">tuner/kernel_setting_row.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/kernel_setting_row.h"</b>
+
+<b>void add_derived_numbers(</b><b>KernelSettingRow&amp; </b><i>kernel_setting_row</i><b>,</b>
+                         <b>const KernelBuildConfig&amp; </b><i>kernel_build_config</i><b>,</b>
+                         <b>const std::vector&lt;int&gt;&amp; </b><i>shape</i><b>,</b>
+                         <b>const std::map&lt;std::string, double&gt;&amp; </b><i>machine_numbers</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>add_derived_numbers</b>() adds the numbers worked out from the shape: the product's operations, the fewest bytes it must move (each input read once and the output moved once), their ratio, and whether that ratio leaves the product bound by the tensor cores or by the memory, as the roofline model says: by the tensor cores when it is at least the ratio of the GPU's FP8 peak to its bandwidth.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_setting_row</i></td><td>the setting's row; written</td></tr>
+<tr class="odd"><td class="name"><i>kernel_build_config</i></td><td>the kernel, for the bytes of its values</td></tr>
+<tr><td class="name"><i>shape</i></td><td>the setting's m, n and k, in that order</td></tr>
+<tr class="odd"><td class="name"><i>machine_numbers</i></td><td>the GPU's numbers, as <a href="read_machine_numbers.htm"><b>read_machine_numbers</b></a>() gives them</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>add_derived_numbers</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="make_kernel_setting_row.htm">make_kernel_setting_row</a></td><td>Return a timed setting&#x27;s row</td></tr>
+</table>
+</body></html>

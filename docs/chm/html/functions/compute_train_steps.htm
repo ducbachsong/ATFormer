@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>compute_train_steps</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>compute_train_steps</h1>
+<p class="lead">Return how many pretraining steps the model's size calls for by Chinchilla's rule</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>int compute_train_steps(</b><b>std::size_t </b><i>parameter_count</i><b>, </b><b>std::size_t </b><i>token_count</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>compute_train_steps</b>() returns how many pretraining steps the model's size calls for by Chinchilla's rule: tokens_per_parameter tokens for each parameter, a setting <i>token_count</i> tokens, and batch_settings settings a step.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>parameter_count</i></td><td>how many parameters the model has, as <a href="count_parameters.htm"><b>count_parameters</b></a>() gives it</td></tr>
+<tr class="odd"><td class="name"><i>token_count</i></td><td>how many tokens a setting's row has</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>compute_train_steps</b>() returns how many pretraining steps the model's size calls for by Chinchilla's rule: tokens_per_parameter tokens for each parameter, a setting <i>token_count</i> tokens, and batch_settings settings a step.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+</table>
+</body></html>

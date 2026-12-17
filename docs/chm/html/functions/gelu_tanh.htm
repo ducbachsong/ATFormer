@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>gelu_tanh</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>gelu_tanh</h1>
+<p class="lead">GPT-2's tanh GELU, as the CUDA kernels use</p>
+<p class="place">Function in <a href="../files/python/cost_model.py.htm">python/cost_model.py</a></p>
+<h2>Synopsis</h2>
+<pre><b>from cost_model import gelu_tanh</b>
+
+<b>gelu_tanh(</b><i>x</i><b>)</b></pre>
+<h2>Description</h2>
+<p><b>gelu_tanh</b>() gpt-2's tanh GELU, as the CUDA kernels use.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>x</i></td><td>a tensor</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>gelu_tanh</b>() returns GELU of each value of <i>x</i>, a tensor of the same shape.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="CostModel.__init__.htm">CostModel.__init__</a></td><td>Make the model with config.json&#x27;s sizes and random weights</td></tr>
+<tr class="odd"><td class="name"><a href="CostModel.forward.htm">CostModel.forward</a></td><td>Give each token&#x27;s logits from the rows&#x27; token ids and token values</td></tr>
+</table>
+</body></html>

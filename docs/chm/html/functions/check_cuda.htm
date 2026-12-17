@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>check_cuda</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>check_cuda</h1>
+<p class="lead">Throw when a CUDA call failed, with CUDA's own words for why</p>
+<p class="place">Function in <a href="../files/tuner/cuda_error.h.htm">tuner/cuda_error.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/cuda_error.h"</b>
+
+<b>void check_cuda(</b><b>cudaError_t </b><i>cuda_result</i><b>, </b><b>const char* </b><i>call_name</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>check_cuda</b>() throws when a CUDA call failed, with CUDA's own words for why.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>cuda_result</i></td><td>what the call returned</td></tr>
+<tr class="odd"><td class="name"><i>call_name</i></td><td>the call, named in the error</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>check_cuda</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>cuda_failed</b> (&#x201C;a CUDA call failed&#x201D;)</td><td><i>cuda_result</i> is not <b>cudaSuccess</b>; the details are <i>call_name</i> and CUDA's own words for the error.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="open_nvml_device.htm">open_nvml_device</a></td><td>Start NVML and return its handle to the GPU the tuner runs on</td></tr>
+<tr class="odd"><td class="name"><a href="read_device_attribute.htm">read_device_attribute</a></td><td>Return one of the GPU&#x27;s attributes, as CUDA gives it</td></tr>
+<tr><td class="name"><a href="read_machine_numbers.htm">read_machine_numbers</a></td><td>Return the GPU&#x27;s numbers, by their names in dictionary.json</td></tr>
+<tr class="odd"><td class="name"><a href="write_tensor_values.htm">write_tensor_values</a></td><td>Write one tensor&#x27;s values as they are on the GPU</td></tr>
+</table>
+</body></html>

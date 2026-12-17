@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_timing_request_line</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_timing_request_line</h1>
+<p class="lead">Return a request as one line</p>
+<p class="place">Function in <a href="../files/tuner/timing_worker.h.htm">tuner/timing_worker.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/timing_worker.h"</b>
+
+<b>std::string make_timing_request_line(</b><b>const TimingRequest&amp; </b><i>timing_request</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_timing_request_line</b>() returns a request as one line: the warmup runs, the timed runs, then the setting's values apart by commas, as a settings file writes them.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>timing_request</i></td><td>the setting and how many runs to give it</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_timing_request_line</b>() returns a request as one line: the warmup runs, the timed runs, then the setting's values apart by commas, as a settings file writes them.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="request_timing.htm">request_timing</a></td><td>Ask the worker to time one setting and return how its run ended</td></tr>
+</table>
+</body></html>

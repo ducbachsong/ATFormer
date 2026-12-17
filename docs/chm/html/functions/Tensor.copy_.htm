@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tensor.copy_</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tensor.copy_</h1>
+<p class="lead">Copy other's values in</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>const Tensor&amp; Tensor::copy_(</b><b>const Tensor&amp; </b><i>other</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tensor::copy_</b>() copies other's values in, GPU to GPU, converting between float, half and bfloat16.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>other</i></td><td>the same numel; the shape may differ</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tensor::copy_</b>() returns the tensor itself.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li><i>other</i> holds another number of values than the tensor.</li><li>Either tensor is int32 or E4M3.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr class="odd"><td class="name"><a href="tensor_convert.htm">tensor_convert</a></td><td>Launch tensor_convert_kernel for the dtype of from</td></tr>
+</table>
+</body></html>

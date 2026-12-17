@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>residual_bf16_forward_kernel</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>residual_bf16_forward_kernel</h1>
+<p class="lead">Add residual and branch_output 8 values at a time</p>
+<p class="place">Function in <a href="../files/kernels/residual.cuh.htm">kernels/residual.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/residual.cuh"</b>
+
+<b>__global__ void residual_bf16_forward_kernel(</b><b>nv_bfloat16* </b><i>output_ptr</i><b>,</b>
+        <b>const nv_bfloat16* </b><i>residual_ptr</i><b>,</b>
+        <b>const nv_bfloat16* </b><i>branch_output_ptr</i><b>, </b><b>size_t </b><i>total_loads_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>residual_bf16_forward_kernel</b>() adds residual and branch_output 8 values at a time, in float, rounded once.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>output_ptr</i>, <i>residual_ptr</i>, <i>branch_output_ptr</i></td><td>as in <a href="residual_bf16_forward.htm"><b>residual_bf16_forward</b></a>()</td></tr>
+<tr class="odd"><td class="name"><i>total_loads_val</i></td><td>values / RESIDUAL_BF16_VALUES_PER_LOAD</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>residual_bf16_forward_kernel</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="read8_as_float.htm">read8_as_float</a></td><td>Read first[0 .. 7] with one 16-byte load and give them as floats (exact)</td></tr>
+<tr class="odd"><td class="name"><a href="residual_bf16_forward.htm">residual_bf16_forward</a></td><td>Write output = residual + branch_output in bfloat16</td></tr>
+<tr><td class="name"><a href="write8_from_float.htm">write8_from_float</a></td><td>Write 8 floats into first[0 .. 7] as bfloat16s with one 16-byte store</td></tr>
+</table>
+</body></html>

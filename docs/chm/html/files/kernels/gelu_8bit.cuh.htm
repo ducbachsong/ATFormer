@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>kernels/gelu_8bit.cuh</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>gelu_8bit.cuh</h1><p class="place">File in <a href="index.htm">kernels/</a></p><p>GPT-2&#x27;s MLP GELU for a bfloat16 model whose linear layers multiply in 8 bits, done inside those layers&#x27; products.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/gelu_bf16_check_beside.htm">gelu_bf16_check_beside</a></td><td>Stop with a message unless a tensor the epilogue reads or writes at the product&#x27;s indices fits</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/gelu_8bit_forward.htm">gelu_8bit_forward</a></td><td>Write gelu_input = input &#x00B7; weight&#x1D40; + bias (the product in 8 bits) and gelu_output = gelu(gelu_input)</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/gelu_8bit_backward.htm">gelu_8bit_backward</a></td><td>Work out the backward of the linear after GELU and of GELU itself</td></tr>
+</table>
+</body></html>

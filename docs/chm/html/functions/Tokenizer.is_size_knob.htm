@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tokenizer.is_size_knob</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tokenizer.is_size_knob</h1>
+<p class="lead">Return whether a knob is a size</p>
+<p class="place">Function in <a href="../files/tuner/structures/cost_model/Tokenizer.h.htm">tuner/structures/cost_model/Tokenizer.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/cost_model/Tokenizer.h"</b>
+
+<b>bool Tokenizer::is_size_knob(</b><b>const std::string&amp; </b><i>knob_name</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tokenizer::is_size_knob</b>() returns whether a knob is a size, which dictionary.json gives one token id, not one for each value.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>knob_name</i></td><td>the knob's name</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tokenizer::is_size_knob</b>() returns true if a knob is a size, which dictionary.json gives one token id, not one for each value, and false otherwise.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tokenizer.convert_setting_to_token_values.htm">Tokenizer.convert_setting_to_token_values</a></td><td>Return one setting&#x27;s token values, in the setting&#x27;s order</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.list_dictionary_value_knob_names.htm">Tokenizer.list_dictionary_value_knob_names</a></td><td>Return every knob dictionary.json reads by its value, in its order</td></tr>
+<tr><td class="name"><a href="Tokenizer.list_fillable_knob_names.htm">Tokenizer.list_fillable_knob_names</a></td><td>Return the knobs a row can hide, in the setting&#x27;s order</td></tr>
+</table>
+</body></html>

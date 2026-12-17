@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>collect_used_knob_values</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>collect_used_knob_values</h1>
+<p class="lead">Return every knob value some kernel takes</p>
+<p class="place">Function in <a href="../files/tests/test_dictionary.cpp.htm">tests/test_dictionary.cpp</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tests/test_dictionary.cpp</b>
+
+<b>std::set&lt;std::string&gt; collect_used_knob_values(</b>
+        <b>const std::vector&lt;KernelBuildConfig&gt;&amp; </b><i>kernels_build_config</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>collect_used_knob_values</b>() returns every knob value some kernel takes, each as <a href="make_knob_value_text.htm"><b>make_knob_value_text</b></a>() writes it, and every knob some kernel has, with no value.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernels_build_config</i></td><td>every kernel kernels_build_config.json lists, with its knobs' values</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>collect_used_knob_values</b>() returns every knob value some kernel takes, each as <a href="make_knob_value_text.htm"><b>make_knob_value_text</b></a>() writes it, and every knob some kernel has, with no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="add_unused_knob_tokens.htm">add_unused_knob_tokens</a></td><td>Add to the list every knob token that no kernel&#x27;s settings can give</td></tr>
+<tr class="odd"><td class="name"><a href="make_knob_value_text.htm">make_knob_value_text</a></td><td>Return a knob and one of its values as one line of text</td></tr>
+</table>
+</body></html>

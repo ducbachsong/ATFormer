@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tensor.tolist</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tensor.tolist</h1>
+<p class="lead">Give every value on the CPU, flat, in row order</p>
+<p class="place">Function in <a href="../files/common/tensor.cuh.htm">common/tensor.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/tensor.cuh"</b>
+
+<b>template &lt;typename T&gt;</b>
+<b>std::vector&lt;T&gt; Tensor::tolist(</b><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>Tensor::tolist</b>() gives every value on the CPU, flat, in row order: a 2x4 gives 8 values.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>T</i></td><td>the tensor's dtype: tolist&lt;nv_bfloat16&gt;() for a bfloat16 one</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>Tensor::tolist</b>() returns every value on the CPU, flat, in row order: a 2x4 gives 8 values.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tensor.copy_to_cpu.htm">Tensor.copy_to_cpu</a></td><td>Copy numel values out to the CPU</td></tr>
+</table>
+</body></html>

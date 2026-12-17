@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>attention_8bit_round_qkv</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>attention_8bit_round_qkv</h1>
+<p class="lead">Round query, key and value to E4M3, each head row with its own scale</p>
+<p class="place">Function in <a href="../files/kernels/attention_8bit.cuh.htm">kernels/attention_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/attention_8bit.cuh"</b>
+
+<b>void attention_8bit_round_qkv(</b><b>const Tensor&amp; </b><i>query_8bit_tensor</i><b>,</b>
+                              <b>const Tensor&amp; </b><i>key_8bit_tensor</i><b>,</b>
+                              <b>const Tensor&amp; </b><i>value_8bit_tensor</i><b>,</b>
+                              <b>const Tensor&amp; </b><i>query_scales_tensor</i><b>,</b>
+                              <b>const Tensor&amp; </b><i>key_scales_tensor</i><b>,</b>
+                              <b>const Tensor&amp; </b><i>value_scales_tensor</i><b>,</b>
+                              <b>const Tensor&amp; </b><i>qkv_tensor</i><b>,</b>
+                              <b>int </b><i>threads_per_block_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>attention_8bit_round_qkv</b>() rounds query, key and value to E4M3, each head row with its own scale.</p>
+<p>query_8bit_tensor, key_8bit_tensor, value_8bit_tensor                            {batch_size, num_heads, seq_len, head_size} E4M3: written query_scales_tensor, key_scales_tensor, value_scales_tensor                          {batch_size, num_heads, seq_len} float: written qkv_tensor                                   {batch_size, seq_len, 3 &#x00B7; embed_dim} bfloat16: the qkv linear's output threads_per_block_val                        the block size: whole warps, at most HARDWARE_MAX_THREADS_PER_BLOCK; not given: ATTENTION_8BIT_THREADS_PER_BLOCK. Any size gives the same bits; only the time changes.</p>
+<h2>Return Value</h2>
+<p><b>attention_8bit_round_qkv</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="attention_8bit_check_copies.htm">attention_8bit_check_copies</a></td><td>Stop with a message unless the rounding or the turn-back can run these tensors</td></tr>
+<tr class="odd"><td class="name"><a href="attention_8bit_round_qkv_kernel.htm">attention_8bit_round_qkv_kernel</a></td><td>Split qkv into heads and round each head row to E4M3</td></tr>
+<tr><td class="name"><a href="bidirectional_attention_8bit_forward.htm">bidirectional_attention_8bit_forward</a></td><td>Round query, key and value to E4M3 and write the attention over every token</td></tr>
+<tr class="odd"><td class="name"><a href="check_threads_per_block.htm">check_threads_per_block</a></td><td>Stop with a message unless a launch&#x27;s block size is whole warps and within CUDA&#x27;s limit</td></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelSetting.is_shape_knob</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelSetting.is_shape_knob</h1>
+<p class="lead">Return whether a knob is one of the sizes</p>
+<p class="place">Function in <a href="../files/tuner/structures/run/KernelSetting.h.htm">tuner/structures/run/KernelSetting.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/run/KernelSetting.h"</b>
+
+<b>static bool KernelSetting::is_shape_knob(</b><b>const std::string&amp; </b><i>knob_name</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>KernelSetting::is_shape_knob</b>() returns whether a knob is one of the sizes, m, n or k, which together make the shape.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>knob_name</i></td><td>the knob's name</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelSetting::is_shape_knob</b>() returns true if a knob is one of the sizes, m, n or k, which together make the shape, and false otherwise.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="make_largest_shape.htm">make_largest_shape</a></td><td>Return the largest shape any setting takes</td></tr>
+<tr class="odd"><td class="name"><a href="make_validation_shape.htm">make_validation_shape</a></td><td>Return a shape the model has never trained on</td></tr>
+</table>
+</body></html>

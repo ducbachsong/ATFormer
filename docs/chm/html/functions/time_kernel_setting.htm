@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>time_kernel_setting</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>time_kernel_setting</h1>
+<p class="lead">Time one setting through the timing worker and return how its run ended</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>KernelRunResult time_kernel_setting(</b><b>TimingWorker&amp; </b><i>timing_worker</i><b>,</b>
+        <b>std::set&lt;std::vector&lt;int&gt;&gt;&amp; </b><i>crashed_compiled_values</i><b>,</b>
+        <b>const std::vector&lt;std::size_t&gt;&amp; </b><i>compiled_knob_places</i><b>,</b>
+        <b>const KernelSetting&amp; </b><i>kernel_setting</i><b>, </b><b>int </b><i>warmup_run_count</i><b>,</b>
+        <b>int </b><i>timed_run_count</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>time_kernel_setting</b>() times one setting through the timing worker and returns how its run ended, with its TFLOP/s and the GPU's state when it ran. A setting on a copy that crashed before is not run: it is returned as crashed at once. When the setting crashes, the worker is gone, and a new one is started in its place.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>timing_worker</i></td><td>the worker that times the setting; a new one takes its place when the setting crashes</td></tr>
+<tr class="odd"><td class="name"><i>crashed_compiled_values</i></td><td>the copies that crashed, by their compiled knobs' values; a new crash is added</td></tr>
+<tr><td class="name"><i>compiled_knob_places</i></td><td>where each compiled knob's value sits in a setting</td></tr>
+<tr class="odd"><td class="name"><i>kernel_setting</i></td><td>the setting to time</td></tr>
+<tr><td class="name"><i>warmup_run_count</i></td><td>runs before the timed ones, not counted</td></tr>
+<tr class="odd"><td class="name"><i>timed_run_count</i></td><td>runs whose mean is the setting's time</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>time_kernel_setting</b>() returns how its run ended, with its TFLOP/s and the GPU's state when it ran.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="KernelSetting.make_compiled_values.htm">KernelSetting.make_compiled_values</a></td><td>Return the setting&#x27;s compiled knobs&#x27; values</td></tr>
+<tr class="odd"><td class="name"><a href="print_crashed_setting.htm">print_crashed_setting</a></td><td>Print a line for a setting that crashed</td></tr>
+<tr><td class="name"><a href="request_timing.htm">request_timing</a></td><td>Ask the worker to time one setting and return how its run ended</td></tr>
+<tr class="odd"><td class="name"><a href="start_timing_worker.htm">start_timing_worker</a></td><td>Start a worker that runs the timing program</td></tr>
+<tr><td class="name"><a href="time_filled_kernel_settings.htm">time_filled_kernel_settings</a></td><td>Time each setting the model filled in and return its TFLOP/s</td></tr>
+<tr class="odd"><td class="name"><a href="time_train_batch.htm">time_train_batch</a></td><td>Time the data set&#x27;s next settings until batch_settings of them are timed</td></tr>
+</table>
+</body></html>

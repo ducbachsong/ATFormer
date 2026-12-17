@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>time_train_batch</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>time_train_batch</h1>
+<p class="lead">Time the data set's next settings until batch_settings of them are timed</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>std::vector&lt;KernelSettingRow&gt; train_kernel_setting_rows = time_train_batch(</b>
+        <b>timing_worker, </b><b>crashed_compiled_values, </b><b>compiled_knob_places,</b>
+        <b>knob_names, </b><b>kernel_build_config, </b><b>machine_numbers, </b><b>settings_file</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>time_train_batch</b>() times the data set's next settings until batch_settings of them are timed, and returns their rows. A setting that failed is in the batch, at 0 TFLOP/s; one that ran too slow is skipped. A batch with fewer settings means the data set ran out.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>timing_worker</i></td><td>the worker that times the settings; a new one takes its place when a setting crashes</td></tr>
+<tr class="odd"><td class="name"><i>crashed_compiled_values</i></td><td>the copies that crashed, by their compiled knobs' values; a new crash is added</td></tr>
+<tr><td class="name"><i>compiled_knob_places</i></td><td>where each compiled knob's value sits in a setting</td></tr>
+<tr class="odd"><td class="name"><i>knob_names</i></td><td>the knobs' names, in the order the settings give their values</td></tr>
+<tr><td class="name"><i>kernel_build_config</i></td><td>the kernel, for the bytes of its values</td></tr>
+<tr class="odd"><td class="name"><i>machine_numbers</i></td><td>the GPU's numbers, as <a href="read_machine_numbers.htm"><b>read_machine_numbers</b></a>() gives them</td></tr>
+<tr><td class="name"><i>settings_file</i></td><td>the data set's settings file, as open_settings_file opens it; it moves past the rows read</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>time_train_batch</b>() returns their rows.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="KernelRunResult.has_failed.htm">KernelRunResult.has_failed</a></td><td>Return whether the setting failed through its own fault</td></tr>
+<tr><td class="name"><a href="KernelRunResult.has_run.htm">KernelRunResult.has_run</a></td><td>Return whether the kernel ran to the end, so its numbers can be used</td></tr>
+<tr class="odd"><td class="name"><a href="KernelSetting.take_next_settings.htm">KernelSetting.take_next_settings</a></td><td>Return the file&#x27;s next count settings, or the ones left when fewer are</td></tr>
+<tr><td class="name"><a href="make_kernel_setting_row.htm">make_kernel_setting_row</a></td><td>Return a timed setting&#x27;s row</td></tr>
+<tr class="odd"><td class="name"><a href="time_kernel_setting.htm">time_kernel_setting</a></td><td>Time one setting through the timing worker and return how its run ended</td></tr>
+</table>
+</body></html>

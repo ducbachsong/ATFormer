@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>token_embedding_forward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>token_embedding_forward</h1>
+<p class="lead">Write each setting's tokens</p>
+<p class="place">Function in <a href="../files/kernels/token_embedding.cuh.htm">kernels/token_embedding.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/token_embedding.cuh"</b>
+
+<b>void token_embedding_forward(</b><b>const Tensor&amp; </b><i>tokens</i><b>, </b><b>const Tensor&amp; </b><i>token_ids</i><b>,</b>
+                             <b>const Tensor&amp; </b><i>token_values</i><b>,</b>
+                             <b>const Tensor&amp; </b><i>embedding_table</i><b>,</b>
+                             <b>const Tensor&amp; </b><i>value_weight</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>token_embedding_forward</b>() writes each setting's tokens: the table's row for each of its token ids, in the row's order, plus the token's value times its row of <i>value_weight</i>.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>tokens</i></td><td>{settings, tokens, embedding_dim} bfloat16: written</td></tr>
+<tr class="odd"><td class="name"><i>token_ids</i></td><td>{settings, tokens} int</td></tr>
+<tr><td class="name"><i>token_values</i></td><td>{settings, tokens} float: a number's normalized value, 0 for a token whose id says it all</td></tr>
+<tr class="odd"><td class="name"><i>embedding_table</i></td><td>{vocab_size, embedding_dim} bfloat16</td></tr>
+<tr><td class="name"><i>value_weight</i></td><td>{vocab_size, embedding_dim} bfloat16</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>token_embedding_forward</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr class="odd"><td class="name"><a href="run_forward.htm">run_forward</a></td><td>Work out every token&#x27;s logits</td></tr>
+<tr><td class="name"><a href="token_embedding_forward_kernel.htm">token_embedding_forward_kernel</a></td><td>Write one value of the tokens</td></tr>
+</table>
+</body></html>

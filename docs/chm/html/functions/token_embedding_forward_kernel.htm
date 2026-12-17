@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>token_embedding_forward_kernel</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>token_embedding_forward_kernel</h1>
+<p class="lead">Write one value of the tokens</p>
+<p class="place">Function in <a href="../files/kernels/token_embedding.cuh.htm">kernels/token_embedding.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/token_embedding.cuh"</b>
+
+<b>__global__ void token_embedding_forward_kernel(</b><b>nv_bfloat16* </b><i>tokens</i><b>,</b>
+        <b>const int* </b><i>token_ids</i><b>, </b><b>const float* </b><i>token_values</i><b>,</b>
+        <b>const nv_bfloat16* </b><i>embedding_table</i><b>, </b><b>const nv_bfloat16* </b><i>value_weight</i><b>,</b>
+        <b>std::size_t </b><i>token_count</i><b>, </b><b>int </b><i>embedding_dim</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>token_embedding_forward_kernel</b>() writes one value of the tokens: from the table plus the token's value times its row of <i>value_weight</i>; one thread for each value.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>tokens</i></td><td>{<i>token_count</i>, <i>embedding_dim</i>}: written</td></tr>
+<tr class="odd"><td class="name"><i>token_ids</i></td><td>{<i>token_count</i>}</td></tr>
+<tr><td class="name"><i>token_values</i></td><td>{<i>token_count</i>}</td></tr>
+<tr class="odd"><td class="name"><i>embedding_table</i></td><td>{vocab_size, <i>embedding_dim</i>}</td></tr>
+<tr><td class="name"><i>value_weight</i></td><td>{vocab_size, <i>embedding_dim</i>}</td></tr>
+<tr class="odd"><td class="name"><i>token_count</i></td><td>every setting's tokens together</td></tr>
+<tr><td class="name"><i>embedding_dim</i></td><td>the size of a row</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>token_embedding_forward_kernel</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="token_embedding_forward.htm">token_embedding_forward</a></td><td>Write each setting&#x27;s tokens</td></tr>
+</table>
+</body></html>

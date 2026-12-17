@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelBuildConfig.read_kernel_build_config</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelBuildConfig.read_kernel_build_config</h1>
+<p class="lead">Return the kernel with this name from kernels_build_config.json and data_set_config.json</p>
+<p class="place">Function in <a href="../files/tuner/structures/build/KernelBuildConfig.h.htm">tuner/structures/build/KernelBuildConfig.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/build/KernelBuildConfig.h"</b>
+
+<b>static KernelBuildConfig KernelBuildConfig::read_kernel_build_config(</b>
+        <b>const std::string&amp; </b><i>name</i><b>,</b>
+        <b>const std::string&amp; </b><i>path</i><b> = default_kernels_build_config_path,</b>
+        <b>const std::string&amp; </b><i>data_set_config_path</i><b> = default_data_set_config_path</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>KernelBuildConfig::read_kernel_build_config</b>() returns the kernel with this name from kernels_build_config.json and data_set_config.json.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>name</i></td><td>the kernel's name, such as "qkv_8bit_baseline"</td></tr>
+<tr class="odd"><td class="name"><i>path</i></td><td>the kernels_build_config.json to read; default_kernels_build_config_path when not given</td></tr>
+<tr><td class="name"><i>data_set_config_path</i></td><td>the data_set_config.json to read; default_data_set_config_path when not given</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelBuildConfig::read_kernel_build_config</b>() returns the kernel with this name from kernels_build_config.json and data_set_config.json.</p>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>not_found</b> (&#x201C;not found&#x201D;)</td><td>No kernel in <i>path</i> has the name <i>name</i>.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/build_kernel.htm">build_kernel (program)</a></td><td>Build the timing program for one kernel</td></tr>
+<tr class="odd"><td class="name"><a href="../programs/time_kernel_settings.htm">time_kernel_settings (program)</a></td><td>Time one kernel&#x27;s settings, as the training&#x27;s timing worker</td></tr>
+<tr><td class="name"><a href="../programs/train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="../programs/write_data_set.htm">write_data_set (program)</a></td><td>Write a kernel&#x27;s data set of settings</td></tr>
+<tr><td class="name"><a href="KernelBuildConfig.read_kernels_build_config.htm">KernelBuildConfig.read_kernels_build_config</a></td><td>Return the kernels in kernels_build_config.json</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>common/</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>common/</h1><p>The code the kernels share.</p><table class="list"><tr><th>#</th><th>Name</th><th>What it holds</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="cuda_common.h.htm">cuda_common.h</a></td><td>What every CUDA file here needs: error checks, and sums and maxes across a warp and a block</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="round_8bit.cuh.htm">round_8bit.cuh</a></td><td>A bfloat16 matrix rounded to FP8 E4M3: the 8-bit copies every 8-bit product reads</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="tensor.cuh.htm">tensor.cuh</a></td><td>A tensor on the GPU, a small version of libtorch&#x27;s at::Tensor, called the same way</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="tensor_buffer.cuh.htm">tensor_buffer.cuh</a></td><td>Many tensors in one GPU allocation, one after the other, in groups</td></tr>
+</table>
+</body></html>

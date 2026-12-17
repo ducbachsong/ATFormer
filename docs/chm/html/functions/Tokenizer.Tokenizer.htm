@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Tokenizer.Tokenizer</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>Tokenizer.Tokenizer</h1>
+<p class="lead">Make a tokenizer holding dictionary.json and its vocab_size</p>
+<p class="place">Function in <a href="../files/tuner/structures/cost_model/Tokenizer.h.htm">tuner/structures/cost_model/Tokenizer.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/cost_model/Tokenizer.h"</b>
+
+<b>explicit Tokenizer::Tokenizer(</b>
+        <b>const std::string&amp; </b><i>path</i><b> = default_dictionary_path</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>Tokenizer::Tokenizer</b>() makes a tokenizer holding dictionary.json and its vocab_size, read when the tokenizer is made.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>path</i></td><td>the dictionary.json to read; default_dictionary_path when not given</td></tr>
+</table>
+<h2>Errors</h2>
+<p>It throws <b>tuner::Error</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>cannot_open</b> (&#x201C;cannot open the file&#x201D;)</td><td><i>path</i> cannot be opened.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tokenizer.count_vocab_size.htm">Tokenizer.count_vocab_size</a></td><td>Return how many token ids there are, 0 included</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>layer_norm_bf16_row_mean_rstd</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>layer_norm_bf16_row_mean_rstd</h1>
+<p class="lead">Work out one row's mean and rstd with its warp</p>
+<p class="place">Function in <a href="../files/kernels/layer_norm.cuh.htm">kernels/layer_norm.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/layer_norm.cuh"</b>
+
+<b>__device__ void layer_norm_bf16_row_mean_rstd(</b><b>float* </b><i>row_mean_ptr</i><b>,</b>
+        <b>float* </b><i>row_rstd_ptr</i><b>, </b><b>const nv_bfloat16* </b><i>input_row_ptr</i><b>,</b>
+        <b>int </b><i>lane_index_val</i><b>, </b><b>size_t </b><i>embed_dim_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>layer_norm_bf16_row_mean_rstd</b>() works out one row's mean and rstd with its warp, 8 values a lane at a time.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>row_mean_ptr</i>, <i>row_rstd_ptr</i></td><td>written: the row's mean and 1 / sqrt(variance + LAYER_NORM_BF16_EPS)</td></tr>
+<tr class="odd"><td class="name"><i>input_row_ptr</i></td><td>the row, embed_dim bfloat16s on 16 bytes</td></tr>
+<tr><td class="name"><i>lane_index_val</i></td><td>this lane of the row's warp</td></tr>
+<tr class="odd"><td class="name"><i>embed_dim_val</i></td><td>the row length: 768</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>layer_norm_bf16_row_mean_rstd</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="layer_norm_bf16_forward_kernel.htm">layer_norm_bf16_forward_kernel</a></td><td>Normalize the rows, one warp per row</td></tr>
+<tr class="odd"><td class="name"><a href="read8_as_float.htm">read8_as_float</a></td><td>Read first[0 .. 7] with one 16-byte load and give them as floats (exact)</td></tr>
+<tr><td class="name"><a href="warp_reduce_sum.htm">warp_reduce_sum</a></td><td>Give the sum of value_val over the warp&#x27;s HARDWARE_THREADS_PER_WARP threads</td></tr>
+</table>
+</body></html>

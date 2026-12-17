@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>layer_norm_bf16_backward_kernel_launch</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>layer_norm_bf16_backward_kernel_launch</h1>
+<p class="lead">Launch layer_norm_bf16_backward_kernel&lt;LOADS_PER_LANE&gt;</p>
+<p class="place">Function in <a href="../files/kernels/layer_norm.cuh.htm">kernels/layer_norm.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/layer_norm.cuh"</b>
+
+<b>template &lt;int LOADS_PER_LANE&gt;</b>
+<b>void layer_norm_bf16_backward_kernel_launch(</b><b>int </b><i>blocks_val</i><b>,</b>
+        <b>int </b><i>threads_per_block_val</i><b>, </b><b>size_t </b><i>shared_bytes_val</i><b>,</b>
+        <b>nv_bfloat16* </b><i>input_grad_ptr</i><b>, </b><b>nv_bfloat16* </b><i>weight_grad_ptr</i><b>,</b>
+        <b>nv_bfloat16* </b><i>bias_grad_ptr</i><b>, </b><b>const nv_bfloat16* </b><i>output_grad_ptr</i><b>,</b>
+        <b>const nv_bfloat16* </b><i>input_ptr</i><b>, </b><b>const nv_bfloat16* </b><i>weight_ptr</i><b>,</b>
+        <b>const float* </b><i>mean_ptr</i><b>, </b><b>const float* </b><i>rstd_ptr</i><b>, </b><b>float* </b><i>block_sums_ptr</i><b>,</b>
+        <b>size_t </b><i>rows_val</i><b>, </b><b>size_t </b><i>embed_dim_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>layer_norm_bf16_backward_kernel_launch</b>() launches <a href="layer_norm_bf16_backward_kernel.htm"><b>layer_norm_bf16_backward_kernel</b></a>()&lt;LOADS_PER_LANE&gt;, its block no larger than its registers allow.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>blocks_val</i>, <i>threads_per_block_val</i>, <i>shared_bytes_val</i></td><td>the launch asked for</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>layer_norm_bf16_backward_kernel_launch</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr class="odd"><td class="name"><a href="layer_norm_bf16_backward_kernel.htm">layer_norm_bf16_backward_kernel</a></td><td>Work out the three gradients</td></tr>
+</table>
+</body></html>

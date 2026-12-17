@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>build_kernel</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>build_kernel</h1>
+<p class="lead">Build the timing program for one kernel</p>
+<p class="place">Program</p>
+<h2>Synopsis</h2>
+<pre><b>make build</b>
+<b>build/build_kernel</b></pre>
+<h2>Description</h2>
+<p><b>build_kernel</b> builds the timing program of the kernel that <b>built_kernel_name</b> names in <i>tuner/config.h</i>. It runs on the CPU, from the repository's root, and uses every core at once.</p>
+<p>It compiles the kernel once for each combination of its compiled knobs' values that <b>build_mode</b> asks for: every combination (<b>all</b>), or only the ones the data set's settings use (<b>data_set</b>, which needs <b>make data</b> first). Each copy goes into its own object file, with its log beside it. Then it links every copy that built with <i>tools/time_kernel_settings.cu</i> into one program.</p>
+<p>A copy that nvcc cannot build is counted as failed and left out; it does not stop the build. The training counts that copy's settings as <b>compile_failed</b>.</p>
+<p>It prints the machine it runs on, one line for each copy as its build ends, and the program's path.</p>
+<h2>Exit status</h2>
+<table class="list">
+<tr><th>Status</th><th>Meaning</th></tr>
+<tr><td class="name"><b>0</b></td><td>The program was linked.</td></tr>
+<tr class="odd"><td class="name"><b>1</b></td><td>An error stopped it, such as a failed link; it prints the error.</td></tr>
+</table>
+<h2>Files</h2>
+<table class="list">
+<tr><th>File</th><th>What it is for</th></tr>
+<tr><td class="name"><i>configs/kernels_build_config.json</i></td><td>the kernel, its entry and its compiled knobs</td></tr>
+<tr class="odd"><td class="name"><i>data/&lt;kernel&gt;.csv</i></td><td>the data set, read with build_mode data_set</td></tr>
+<tr><td class="name"><i>build/&lt;kernel&gt;/kernel_copy.cu</i></td><td>written: the source each copy is built from</td></tr>
+<tr class="odd"><td class="name"><i>build/&lt;kernel&gt;/kernel_flags.txt</i></td><td>written: the flags that say which kernel it is</td></tr>
+<tr><td class="name"><i>build/&lt;kernel&gt;/*.o, *.log</i></td><td>written: each copy's object file and nvcc's log</td></tr>
+<tr class="odd"><td class="name"><i>build/&lt;kernel&gt;/objects.txt</i></td><td>written: the object files the link takes</td></tr>
+<tr><td class="name"><i>build/&lt;kernel&gt;/&lt;kernel&gt;</i></td><td>written: the timing program</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="time_kernel_settings.htm">time_kernel_settings (program)</a></td><td>Time one kernel&#x27;s settings, as the training&#x27;s timing worker</td></tr>
+<tr class="odd"><td class="name"><a href="train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr><td class="name"><a href="write_data_set.htm">write_data_set (program)</a></td><td>Write a kernel&#x27;s data set of settings</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/BuildMachine.read_build_machine.htm">BuildMachine.read_build_machine</a></td><td>Return the machine the program runs on</td></tr>
+<tr><td class="name"><a href="../functions/KernelBuildConfig.read_kernel_build_config.htm">KernelBuildConfig.read_kernel_build_config</a></td><td>Return the kernel with this name from kernels_build_config.json and data_set_config.json</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/KernelSetting.make_settings_path.htm">KernelSetting.make_settings_path</a></td><td>Return the path of a kernel&#x27;s settings file, its data set</td></tr>
+<tr><td class="name"><a href="../functions/build_kernel.htm">build_kernel</a></td><td>Compile the source once for each combination of the compiled knobs&#x27; values it is given</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/compute_mean_build_seconds.htm">compute_mean_build_seconds</a></td><td>Return how long a copy took to build on average</td></tr>
+<tr><td class="name"><a href="../functions/link_objects_into_program.htm">link_objects_into_program</a></td><td>Compile the timing program and link it with every built copy</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/make_compiled_combinations.htm">make_compiled_combinations</a></td><td>Return the combinations of the compiled knobs&#x27; values to build</td></tr>
+<tr><td class="name"><a href="../functions/measure_seconds_since.htm">measure_seconds_since</a></td><td>Return how many seconds have passed since a moment on the steady clock</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/print_build_machine.htm">print_build_machine</a></td><td>Print the machine the build runs on</td></tr>
+<tr><td class="name"><a href="../functions/select_built_kernel_object_files.htm">select_built_kernel_object_files</a></td><td>Return the copies whose build succeeded</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/write_kernel_copy_source.htm">write_kernel_copy_source</a></td><td>Write the kernel&#x27;s copy file into its folder</td></tr>
+<tr><td class="name"><a href="../functions/write_kernel_flags.htm">write_kernel_flags</a></td><td>Write the flags that say which kernel it is into the kernel&#x27;s folder</td></tr>
+</table>
+</body></html>

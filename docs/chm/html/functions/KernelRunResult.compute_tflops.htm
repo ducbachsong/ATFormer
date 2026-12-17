@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelRunResult.compute_tflops</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelRunResult.compute_tflops</h1>
+<p class="lead">Return how many TFLOP/s a product of these sizes ran at in this time</p>
+<p class="place">Function in <a href="../files/tuner/structures/run/KernelRunResult.h.htm">tuner/structures/run/KernelRunResult.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/run/KernelRunResult.h"</b>
+
+<b>static double KernelRunResult::compute_tflops(</b><b>double </b><i>m</i><b>, </b><b>double </b><i>n</i><b>, </b><b>double </b><i>k</i><b>,</b>
+        <b>double </b><i>milliseconds</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>KernelRunResult::compute_tflops</b>() returns how many TFLOP/s a product of these sizes ran at in this time.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>m</i></td><td>the output's rows</td></tr>
+<tr class="odd"><td class="name"><i>n</i></td><td>the output's columns</td></tr>
+<tr><td class="name"><i>k</i></td><td>the length of each sum</td></tr>
+<tr class="odd"><td class="name"><i>milliseconds</i></td><td>how long the product took</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelRunResult::compute_tflops</b>() returns how many TFLOP/s a product of these sizes ran at in this time.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="KernelRunResult.set_speed.htm">KernelRunResult.set_speed</a></td><td>Add the run&#x27;s speed from its milliseconds</td></tr>
+</table>
+</body></html>

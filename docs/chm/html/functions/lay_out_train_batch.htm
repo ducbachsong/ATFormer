@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>lay_out_train_batch</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>lay_out_train_batch</h1>
+<p class="lead">Return rows of tokens laid out as the model reads them</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>TrainBatch lay_out_train_batch(</b>
+        <b>const std::vector&lt;std::vector&lt;RowToken&gt;&gt;&amp; </b><i>all_row_tokens</i><b>,</b>
+        <b>const std::vector&lt;std::vector&lt;float&gt;&gt;&amp; </b><i>all_loss_scales</i><b>,</b>
+        <b>std::size_t </b><i>row_count</i><b>, </b><b>std::size_t </b><i>token_count</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>lay_out_train_batch</b>() returns rows of tokens laid out as the model reads them, one row after another, then rows of token id 0 with no loss up to <i>row_count</i>, since the model's buffers hold <i>row_count</i> rows.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>all_row_tokens</i></td><td>every row's tokens, as the tokenizer's convert_row_to_tokens gives them; at most <i>row_count</i> rows</td></tr>
+<tr class="odd"><td class="name"><i>all_loss_scales</i></td><td>for each row, how much each of its tokens' loss counts</td></tr>
+<tr><td class="name"><i>row_count</i></td><td>how many rows the batch has</td></tr>
+<tr class="odd"><td class="name"><i>token_count</i></td><td>how many tokens a row has</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>lay_out_train_batch</b>() returns rows of tokens laid out as the model reads them, one row after another, then rows of token id 0 with no loss up to <i>row_count</i>, since the model's buffers hold <i>row_count</i> rows.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="make_fill_batch.htm">make_fill_batch</a></td><td>Return the settings as they stand, laid out as the model reads them</td></tr>
+<tr class="odd"><td class="name"><a href="make_grpo_batch.htm">make_grpo_batch</a></td><td>Return a GRPO step&#x27;s rows laid out as the model reads them</td></tr>
+<tr><td class="name"><a href="make_train_batch.htm">make_train_batch</a></td><td>Return a pretraining batch&#x27;s rows laid out as the model reads them</td></tr>
+</table>
+</body></html>

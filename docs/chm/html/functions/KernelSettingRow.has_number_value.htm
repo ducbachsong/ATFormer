@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelSettingRow.has_number_value</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelSettingRow.has_number_value</h1>
+<p class="lead">Return whether the number with this name is known for the setting</p>
+<p class="place">Function in <a href="../files/tuner/structures/run/KernelSettingRow.h.htm">tuner/structures/run/KernelSettingRow.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/run/KernelSettingRow.h"</b>
+
+<b>bool KernelSettingRow::has_number_value(</b><b>const std::string&amp; </b><i>number_name</i><b>) const;</b></pre>
+<h2>Description</h2>
+<p><b>KernelSettingRow::has_number_value</b>() returns whether the number with this name is known for the setting.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>number_name</i></td><td>the number's name in dictionary.json</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelSettingRow::has_number_value</b>() returns true if the number with this name is known for the setting, and false otherwise.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tokenizer.add_number_tokens.htm">Tokenizer.add_number_tokens</a></td><td>Add a token for each number on one side of dictionary.json</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.make_number_statistic.htm">Tokenizer.make_number_statistic</a></td><td>Return one number&#x27;s mean and spread over the rows that know it</td></tr>
+</table>
+</body></html>

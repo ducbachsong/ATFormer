@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>KernelObjectFile.run_commands_in_parallel</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>KernelObjectFile.run_commands_in_parallel</h1>
+<p class="lead">Run every copy's nvcc command</p>
+<p class="place">Function in <a href="../files/tuner/structures/build/KernelObjectFile.h.htm">tuner/structures/build/KernelObjectFile.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/structures/build/KernelObjectFile.h"</b>
+
+<b>static std::vector&lt;KernelCopyBuildResult&gt; KernelObjectFile::run_commands_in_parallel(</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>commands</i><b>,</b>
+        <b>const std::function&lt;void(const KernelCopyBuildResult&amp;)&gt;&amp; </b><i>on_copy_built</i><b>,</b>
+        <b>std::size_t </b><i>workers</i><b> = cpu_count()</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>KernelObjectFile::run_commands_in_parallel</b>() runs every copy's nvcc command, as many at once as there are workers, and returns how each build ended, in the commands' order. As each command ends, <i>on_copy_built</i> is given how it ended, one call at a time.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>commands</i></td><td>the nvcc commands, one for each copy</td></tr>
+<tr class="odd"><td class="name"><i>on_copy_built</i></td><td>called as each command ends, with how it ended and how far the whole build has come</td></tr>
+<tr><td class="name"><i>workers</i></td><td>how many commands run at once; cpu_count() when not given</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>KernelObjectFile::run_commands_in_parallel</b>() returns how each build ended, in the commands' order.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="build_kernel.htm">build_kernel</a></td><td>Compile the source once for each combination of the compiled knobs&#x27; values it is given</td></tr>
+</table>
+</body></html>

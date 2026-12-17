@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>category_head_forward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>category_head_forward</h1>
+<p class="lead">Write each row's logits</p>
+<p class="place">Function in <a href="../files/kernels/category_head.cuh.htm">kernels/category_head.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/category_head.cuh"</b>
+
+<b>void category_head_forward(</b><b>const Tensor&amp; </b><i>category_logits</i><b>,</b>
+                           <b>const Tensor&amp; </b><i>readout_hidden</i><b>,</b>
+                           <b>const Tensor&amp; </b><i>category_weight</i><b>,</b>
+                           <b>const Tensor&amp; </b><i>category_bias</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>category_head_forward</b>() writes each row's logits: its <i>readout_hidden</i> times each category value's row of <i>category_weight</i>, added up, plus the value's bias.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>category_logits</i></td><td>{rows, categories} float: written</td></tr>
+<tr class="odd"><td class="name"><i>readout_hidden</i></td><td>{rows, embedding_dim} bfloat16</td></tr>
+<tr><td class="name"><i>category_weight</i></td><td>{categories, embedding_dim} bfloat16</td></tr>
+<tr class="odd"><td class="name"><i>category_bias</i></td><td>bfloat16: its first categories values are read</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>category_head_forward</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="category_head_forward_kernel.htm">category_head_forward_kernel</a></td><td>Write one logit</td></tr>
+<tr class="odd"><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr><td class="name"><a href="run_forward.htm">run_forward</a></td><td>Work out every token&#x27;s logits</td></tr>
+</table>
+</body></html>

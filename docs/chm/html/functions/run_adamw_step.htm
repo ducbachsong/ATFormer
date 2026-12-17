@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>run_adamw_step</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>run_adamw_step</h1>
+<p class="lead">Move every parameter one AdamW step against its gradient</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void run_adamw_step(</b><b>const CostModelAdamWState&amp; </b><i>cost_model_adamw_state</i><b>,</b>
+                    <b>int </b><i>step_number</i><b>, </b><b>float </b><i>learning_rate</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>run_adamw_step</b>() moves every parameter one AdamW step against its gradient, then sets every gradient back to 0 for the next backward. The gradients are first clipped together to max_gradient_norm, so one large step cannot throw the model off.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>cost_model_adamw_state</i></td><td>AdamW's state for each of the model's tensors</td></tr>
+<tr class="odd"><td class="name"><i>step_number</i></td><td>which step this is, from 1; AdamW uses it to correct its moments, which start at 0</td></tr>
+<tr><td class="name"><i>learning_rate</i></td><td>how far this step moves the parameters, from the schedule</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>run_adamw_step</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="GradNormBf16.GradNormBf16.htm">GradNormBf16.GradNormBf16</a></td><td>Make a GradNormBf16 on a float view of a buffer</td></tr>
+<tr class="odd"><td class="name"><a href="adamw_update_8bit.htm">adamw_update_8bit</a></td><td>Do one AdamW step on all the parameters</td></tr>
+<tr><td class="name"><a href="run_train_step.htm">run_train_step</a></td><td>Train the model one step on a batch and return the batch&#x27;s loss before the step and the gradients&#x27; norm</td></tr>
+</table>
+</body></html>

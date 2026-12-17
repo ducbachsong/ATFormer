@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>tuner/compile_log.h</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>compile_log.h</h1><p class="place">File in <a href="index.htm">tuner/</a></p><p>Reads what ptxas reported about a built copy from the copy&#x27;s log: for each kernel function, its registers, its stack, its spills to local memory and its static shared memory. The builder passes ptxas -v, which prints them; the training program reads them as the copy&#x27;s compile numbers.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/read_compiled_functions.htm">read_compiled_functions</a></td><td>Return every kernel function ptxas reported in a copy&#x27;s log</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/find_main_compiled_function.htm">find_main_compiled_function</a></td><td>Return the kernel&#x27;s main function among the copy&#x27;s functions</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/read_compiled_line.htm">read_compiled_line</a></td><td>Read one line of the log into the functions</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/read_compiled_parts.htm">read_compiled_parts</a></td><td>Read the parts of a stack line or a used line</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../functions/trim_spaces.htm">trim_spaces</a></td><td>Return the text without the spaces at its start and end</td></tr>
+</table>
+</body></html>

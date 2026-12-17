@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_knob_distribution</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_knob_distribution</h1>
+<p class="lead">Return the model's chances for one hidden knob's values</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>KnobDistribution make_knob_distribution(</b>
+        <b>const std::vector&lt;float&gt;&amp; </b><i>category_logits</i><b>, </b><b>std::size_t </b><i>logits_offset</i><b>,</b>
+        <b>const std::string&amp; </b><i>knob_name</i><b>, </b><b>const Tokenizer&amp; </b><i>tokenizer</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_knob_distribution</b>() returns the model's chances for one hidden knob's values: the softmax of its knob's values' logits at its token.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>category_logits</i></td><td>every token's logits, {settings x tokens, categories} one after another</td></tr>
+<tr class="odd"><td class="name"><i>logits_offset</i></td><td>where the knob's token's logits start among them</td></tr>
+<tr><td class="name"><i>knob_name</i></td><td>the hidden knob</td></tr>
+<tr class="odd"><td class="name"><i>tokenizer</i></td><td>dictionary.json's tokenizer, for the knob's rows in the category head</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_knob_distribution</b>() returns the model's chances for one hidden knob's values: the softmax of its knob's values' logits at its token.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tokenizer.find_first_category_row.htm">Tokenizer.find_first_category_row</a></td><td>Return the category head&#x27;s row of a knob&#x27;s first value</td></tr>
+<tr class="odd"><td class="name"><a href="Tokenizer.list_knob_value_names.htm">Tokenizer.list_knob_value_names</a></td><td>Return a knob&#x27;s value names</td></tr>
+<tr><td class="name"><a href="compute_next_knob_distributions.htm">compute_next_knob_distributions</a></td><td>Return each setting&#x27;s chances for the hidden knob the model is surest of</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>round_8bit_scale</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>round_8bit_scale</h1>
+<p class="lead">Give a row's scale</p>
+<p class="place">Function in <a href="../files/common/round_8bit.cuh.htm">common/round_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/round_8bit.cuh"</b>
+
+<b>float scale_val = round_8bit_scale(</b><b>row_largest_val</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>round_8bit_scale</b>() gives a row's scale: the smallest power of 2 that fits its largest |value| in E4M3.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>row_largest_val</i></td><td>the row's largest |value|</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>round_8bit_scale</b>() returns a row's scale: the smallest power of 2 that fits its largest |value| in E4M3.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="round_8bit_rows_kernel.htm">round_8bit_rows_kernel</a></td><td>Round one row to E4M3 per block, reading it once</td></tr>
+<tr class="odd"><td class="name"><a href="round_8bit_tile_kernel.htm">round_8bit_tile_kernel</a></td><td>Write the 8-bit copies of the input, one tile per block: the tile kernels&#x27; second read</td></tr>
+</table>
+</body></html>

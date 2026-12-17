@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>linear_8bit_forward</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>linear_8bit_forward</h1>
+<p class="lead">Write output = input &#x00B7; weight&#x1D40; + bias with the product in 8 bits</p>
+<p class="place">Function in <a href="../files/kernels/linear_8bit.cuh.htm">kernels/linear_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/linear_8bit.cuh"</b>
+
+<b>template &lt;typename EPILOGUE&gt;</b>
+<b>void linear_8bit_forward(</b><b>const Tensor&amp; </b><i>output_tensor</i><b>,</b>
+                         <b>const Tensor&amp; </b><i>input_tensor</i><b>,</b>
+                         <b>const Tensor&amp; </b><i>weight_tensor</i><b>,</b>
+                         <b>const Tensor&amp; </b><i>bias_tensor</i><b>,</b>
+                         <b>const Linear8bitWorkspace&amp; </b><i>workspace_val</i><b>,</b>
+                         <b>const EPILOGUE&amp; </b><i>output_epilogue_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>linear_8bit_forward</b>() writes output = input &#x00B7; weight&#x1D40; + bias with the product in 8 bits.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>output_tensor</i></td><td>{..., out_features} bfloat16: written over</td></tr>
+<tr class="odd"><td class="name"><i>input_tensor</i></td><td>{..., in_features} bfloat16: {batch_size, seq_len, in_features} in GPT-2</td></tr>
+<tr><td class="name"><i>weight_tensor</i></td><td>{out_features, in_features} bfloat16</td></tr>
+<tr class="odd"><td class="name"><i>bias_tensor</i></td><td>{out_features} bfloat16, or Tensor() for none (the head)</td></tr>
+<tr><td class="name"><i>workspace_val</i></td><td>made for these sizes: its output_copies are written</td></tr>
+<tr class="odd"><td class="name"><i>output_epilogue_val</i></td><td>what is done to each pair of output as it is stored (the 8-bit products' above); not given: nothing</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>linear_8bit_forward</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="gelu_8bit_forward.htm">gelu_8bit_forward</a></td><td>Write gelu_input = input &#x00B7; weight&#x1D40; + bias (the product in 8 bits) and gelu_output = gelu(gelu_input)</td></tr>
+<tr class="odd"><td class="name"><a href="linear_8bit_check_sizes.htm">linear_8bit_check_sizes</a></td><td>Stop with a message unless the layer&#x27;s sizes fit 8 bits and the workspace was made for them</td></tr>
+<tr><td class="name"><a href="linear_bf16_check_forward.htm">linear_bf16_check_forward</a></td><td>Stop with a message unless a forward&#x27;s tensors fit</td></tr>
+<tr class="odd"><td class="name"><a href="round_8bit.htm">round_8bit</a></td><td>Write input rounded to E4M3, one power-of-2 scale per row</td></tr>
+<tr><td class="name"><a href="run_block_forward.htm">run_block_forward</a></td><td>Run one transformer block over the settings&#x27; tokens and write its output</td></tr>
+<tr class="odd"><td class="name"><a href="wgmma_matmul_8bit.htm">wgmma_matmul_8bit</a></td><td>Write output = left_scale &#x00B7; right_scale &#x00B7; (left_8bit &#x00B7; right_8bit&#x1D40;) (+ bias) (+ output)</td></tr>
+</table>
+</body></html>

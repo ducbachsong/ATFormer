@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>bidirectional_attention_8bit_backward_kernel</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>bidirectional_attention_8bit_backward_kernel</h1>
+<p class="lead">Write one (setting, head)'s query, key and value gradients</p>
+<p class="place">Function in <a href="../files/kernels/bidirectional_attention_8bit.cuh.htm">kernels/bidirectional_attention_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/bidirectional_attention_8bit.cuh"</b>
+
+<b>__global__ void bidirectional_attention_8bit_backward_kernel(</b>
+        <b>nv_bfloat16* </b><i>qkv_grad</i><b>, </b><b>const nv_bfloat16* </b><i>output_grad</i><b>,</b>
+        <b>const float* </b><i>probabilities</i><b>, </b><b>const __nv_fp8_e4m3* </b><i>query_8bit</i><b>,</b>
+        <b>const __nv_fp8_e4m3* </b><i>key_8bit</i><b>, </b><b>const __nv_fp8_e4m3* </b><i>value_8bit</i><b>,</b>
+        <b>const float* </b><i>query_scales</i><b>, </b><b>const float* </b><i>key_scales</i><b>,</b>
+        <b>const float* </b><i>value_scales</i><b>, </b><b>int </b><i>head_count</i><b>, </b><b>int </b><i>token_count</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>bidirectional_attention_8bit_backward_kernel</b>() writes one (setting, head)'s query, key and value gradients into <i>qkv_grad</i>; one block for each (setting, head), one thread for each of the head's columns.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>qkv_grad</i></td><td>{settings, tokens, 3 x heads x head_size}: written, this head's columns</td></tr>
+<tr class="odd"><td class="name"><i>output_grad</i></td><td>{settings, tokens, heads x head_size}</td></tr>
+<tr><td class="name"><i>probabilities</i></td><td>{settings, heads, tokens, tokens}: the forward's</td></tr>
+<tr class="odd"><td class="name"><i>query_8bit</i>, <i>...</i>, <i>value_scales</i></td><td>the forward's</td></tr>
+<tr><td class="name"><i>head_count</i>, <i>token_count</i></td><td>the sizes</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>bidirectional_attention_8bit_backward_kernel</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="bidirectional_attention_8bit_backward.htm">bidirectional_attention_8bit_backward</a></td><td>Write qkv_grad, the attention&#x27;s backward</td></tr>
+</table>
+</body></html>

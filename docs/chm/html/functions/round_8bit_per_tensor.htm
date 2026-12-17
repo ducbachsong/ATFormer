@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>round_8bit_per_tensor</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>round_8bit_per_tensor</h1>
+<p class="lead">Write the 8-bit copies of one matrix with one scale for the whole tensor</p>
+<p class="place">Function in <a href="../files/common/round_8bit.cuh.htm">common/round_8bit.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "common/round_8bit.cuh"</b>
+
+<b>void round_8bit_per_tensor(</b><b>const Tensor&amp; </b><i>rows_8bit_tensor</i><b>,</b>
+                           <b>const Tensor&amp; </b><i>columns_8bit_tensor</i><b>,</b>
+                           <b>const Tensor&amp; </b><i>scale_tensor</i><b>,</b>
+                           <b>const Tensor&amp; </b><i>input_tensor</i><b>,</b>
+                           <b>const Round8bitHistory* </b><i>history_ptr</i><b>,</b>
+                           <b>bool </b><i>same_input_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>round_8bit_per_tensor</b>() writes the 8-bit copies of one matrix with ONE scale for the whole tensor.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>rows_8bit_tensor</i></td><td>{rows, columns} E4M3: written; or Tensor()</td></tr>
+<tr class="odd"><td class="name"><i>columns_8bit_tensor</i></td><td>{columns, rows} E4M3, turned round: written; or Tensor() (not both)</td></tr>
+<tr><td class="name"><i>scale_tensor</i></td><td>{1} float: written, both copies' scale</td></tr>
+<tr class="odd"><td class="name"><i>input_tensor</i></td><td>bfloat16 {..., columns} (rows = all the other dims); rows and columns multiples of ROUND_8BIT_ROW_LENGTH_MULTIPLE</td></tr>
+<tr><td class="name"><i>history_ptr</i></td><td>the place's history, or nullptr (not given)</td></tr>
+<tr class="odd"><td class="name"><i>same_input_val</i></td><td>see above; needs a history</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>round_8bit_per_tensor</b>() returns no value.</p>
+<h2>Errors</h2>
+<p>It prints why to stderr and stops the program with <b>EXIT_FAILURE</b> when:</p>
+<ul><li>The tensors do not fit: <i>input_tensor</i> must be bfloat16 {rows, columns}, both multiples of the rounding's multiple, starting on 16 bytes, with E4M3 copies {rows, columns} and/or {columns, rows}, and <i>scale_tensor</i> one float.</li></ul>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="cuda_check.htm">cuda_check</a></td><td>Stop with the file and line if a CUDA call failed</td></tr>
+<tr class="odd"><td class="name"><a href="round_8bit_delayed_largest.htm">round_8bit_delayed_largest</a></td><td>Take a delayed scale&#x27;s turn in a history</td></tr>
+<tr><td class="name"><a href="round_8bit_tensor_largest_kernel.htm">round_8bit_tensor_largest_kernel</a></td><td>Max the largest |value| of a whole bfloat16 tensor onto largest_ptr</td></tr>
+<tr class="odd"><td class="name"><a href="round_8bit_tile_kernel.htm">round_8bit_tile_kernel</a></td><td>Write the 8-bit copies of the input, one tile per block: the tile kernels&#x27; second read</td></tr>
+</table>
+</body></html>

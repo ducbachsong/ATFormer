@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>layer_norm_bf16_backward_sums_kernel</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>layer_norm_bf16_backward_sums_kernel</h1>
+<p class="lead">Add the blocks' rows of block_sums up</p>
+<p class="place">Function in <a href="../files/kernels/layer_norm.cuh.htm">kernels/layer_norm.cuh</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "kernels/layer_norm.cuh"</b>
+
+<b>__global__ void layer_norm_bf16_backward_sums_kernel(</b>
+        <b>nv_bfloat16* </b><i>weight_grad_ptr</i><b>, </b><b>nv_bfloat16* </b><i>bias_grad_ptr</i><b>,</b>
+        <b>const float* </b><i>block_sums_ptr</i><b>, </b><b>int </b><i>blocks_val</i><b>, </b><b>size_t </b><i>embed_dim_val</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>layer_norm_bf16_backward_sums_kernel</b>() adds the blocks' rows of block_sums up, in float, then onto bias_grad and weight_grad.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>weight_grad_ptr</i>, <i>bias_grad_ptr</i></td><td>{embed_dim} bfloat16: added onto</td></tr>
+<tr class="odd"><td class="name"><i>block_sums_ptr</i></td><td>{blocks, 2, embed_dim}: each block's bias_grad, then weight_grad</td></tr>
+<tr><td class="name"><i>blocks_val</i></td><td>the rows</td></tr>
+<tr class="odd"><td class="name"><i>embed_dim_val</i></td><td>the row length</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>layer_norm_bf16_backward_sums_kernel</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="layer_norm_bf16_backward_launch.htm">layer_norm_bf16_backward_launch</a></td><td>Launch the backward&#x27;s two kernels, the tensors already checked</td></tr>
+</table>
+</body></html>

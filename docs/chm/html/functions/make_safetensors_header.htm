@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_safetensors_header</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_safetensors_header</h1>
+<p class="lead">Return the safetensors header</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>std::string make_safetensors_header(</b><b>const std::vector&lt;Tensor&gt;&amp; </b><i>tensors</i><b>,</b>
+        <b>const std::vector&lt;std::string&gt;&amp; </b><i>tensor_names</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_safetensors_header</b>() returns the safetensors header: each tensor's dtype, shape and byte range by its name, the ranges one after another from 0, padded with spaces to a multiple of safetensors_alignment.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>tensors</i></td><td>the model's tensors, as <a href="list_tensors.htm"><b>list_tensors</b></a>() gives them</td></tr>
+<tr class="odd"><td class="name"><i>tensor_names</i></td><td>their names, in the same order</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_safetensors_header</b>() returns the safetensors header: each tensor's dtype, shape and byte range by its name, the ranges one after another from 0, padded with spaces to a multiple of safetensors_alignment.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="make_safetensors_dtype_text.htm">make_safetensors_dtype_text</a></td><td>Return the safetensors format&#x27;s name for a tensor&#x27;s dtype</td></tr>
+<tr class="odd"><td class="name"><a href="write_safetensors.htm">write_safetensors</a></td><td>Write the tensors into one safetensors file</td></tr>
+</table>
+</body></html>

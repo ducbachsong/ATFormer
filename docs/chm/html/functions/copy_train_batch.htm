@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>copy_train_batch</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>copy_train_batch</h1>
+<p class="lead">Copy a batch to the GPU, where the model reads it</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>void copy_train_batch(</b><b>const CostModelActivations&amp; </b><i>activations</i><b>,</b>
+                      <b>const TrainBatch&amp; </b><i>train_batch</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>copy_train_batch</b>() copies a batch to the GPU, where the model reads it: its token ids and values, and at each hidden knob its real value, its knob's rows and its loss scale.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>activations</i></td><td>its token ids and values and the loss's inputs are written</td></tr>
+<tr class="odd"><td class="name"><i>train_batch</i></td><td>the batch, with as many rows as activations holds</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>copy_train_batch</b>() returns no value.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tensor.copy_from_cpu.htm">Tensor.copy_from_cpu</a></td><td>Copy numel values in from the CPU</td></tr>
+<tr class="odd"><td class="name"><a href="compute_next_knob_distributions.htm">compute_next_knob_distributions</a></td><td>Return each setting&#x27;s chances for the hidden knob the model is surest of</td></tr>
+<tr><td class="name"><a href="train_cost_model_step.htm">train_cost_model_step</a></td><td>Train the model one step on a batch and return what the step gave</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>pick_likeliest_knob_value</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>pick_likeliest_knob_value</h1>
+<p class="lead">Return a hidden knob's likeliest value by the model's chances</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>int pick_likeliest_knob_value(</b><b>const KnobDistribution&amp; </b><i>knob_distribution</i><b>,</b>
+                              <b>const Tokenizer&amp; </b><i>tokenizer</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>pick_likeliest_knob_value</b>() returns a hidden knob's likeliest value by the model's chances.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>knob_distribution</i></td><td>the model's chances for the knob's values</td></tr>
+<tr class="odd"><td class="name"><i>tokenizer</i></td><td>dictionary.json's tokenizer, for the value a row of the category head stands for</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>pick_likeliest_knob_value</b>() returns a hidden knob's likeliest value by the model's chances.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="Tokenizer.find_knob_value.htm">Tokenizer.find_knob_value</a></td><td>Return the knob value a row of the category head stands for</td></tr>
+<tr class="odd"><td class="name"><a href="fill_knobs_by_likeliest_values.htm">fill_knobs_by_likeliest_values</a></td><td>Fill in every hidden knob with its likeliest value</td></tr>
+</table>
+</body></html>

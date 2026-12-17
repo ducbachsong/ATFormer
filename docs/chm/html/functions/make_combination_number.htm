@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>make_combination_number</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>make_combination_number</h1>
+<p class="lead">Return a combination's own number, from 0 to count_combinations - 1</p>
+<p class="place">Function in <a href="../files/tuner/data_set.h.htm">tuner/data_set.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/data_set.h"</b>
+
+<b>std::size_t make_combination_number(</b><b>const std::vector&lt;Knob&gt;&amp; </b><i>knobs</i><b>,</b>
+        <b>const std::vector&lt;std::size_t&gt;&amp; </b><i>value_indexes</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>make_combination_number</b>() returns a combination's own number, from 0 to <a href="count_combinations.htm"><b>count_combinations</b></a>() - 1: its knobs' places read as the digits of one number, each knob's digit counting up to its list's length.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>knobs</i></td><td>the kernel's knobs</td></tr>
+<tr class="odd"><td class="name"><i>value_indexes</i></td><td>each knob's place in its list of values</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>make_combination_number</b>() returns a combination's own number, from 0 to <a href="count_combinations.htm"><b>count_combinations</b></a>() - 1: its knobs' places read as the digits of one number, each knob's digit counting up to its list's length.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="write_kernel_settings.htm">write_kernel_settings</a></td><td>Write a kernel&#x27;s data set of settings to a CSV file</td></tr>
+</table>
+</body></html>

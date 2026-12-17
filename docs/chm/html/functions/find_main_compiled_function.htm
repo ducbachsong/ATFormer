@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>find_main_compiled_function</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>find_main_compiled_function</h1>
+<p class="lead">Return the kernel's main function among the copy's functions</p>
+<p class="place">Function in <a href="../files/tuner/compile_log.h.htm">tuner/compile_log.h</a></p>
+<h2>Synopsis</h2>
+<pre><b>#include "tuner/compile_log.h"</b>
+
+<b>std::optional&lt;CompiledFunction&gt; find_main_compiled_function(</b>
+        <b>const std::vector&lt;CompiledFunction&gt;&amp; </b><i>compiled_functions</i><b>,</b>
+        <b>const std::string&amp; </b><i>main_kernel_name</i><b>);</b></pre>
+<h2>Description</h2>
+<p><b>find_main_compiled_function</b>() returns the kernel's main function among the copy's functions, the one kernels_build_config.json names as its main_kernel; the others are small ones the shared headers hold. None when the copy has no such function.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>compiled_functions</i></td><td>the copy's functions, as <a href="read_compiled_functions.htm"><b>read_compiled_functions</b></a>() gives them</td></tr>
+<tr class="odd"><td class="name"><i>main_kernel_name</i></td><td>the main function's name, as kernels_build_config.json gives it</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>find_main_compiled_function</b>() returns the kernel's main function among the copy's functions, the one kernels_build_config.json names as its main_kernel; the others are small ones the shared headers hold.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="add_compile_numbers.htm">add_compile_numbers</a></td><td>Add what ptxas reported for the copy&#x27;s main kernel function</td></tr>
+</table>
+</body></html>

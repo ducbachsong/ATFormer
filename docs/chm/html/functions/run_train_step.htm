@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>run_train_step</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>run_train_step</h1>
+<p class="lead">Train the model one step on a batch and return the batch's loss before the step and the gradients' norm</p>
+<p class="place">Function in <a href="../files/tools/train_cost_model.cu.htm">tools/train_cost_model.cu</a></p>
+<h2>Synopsis</h2>
+<pre><b>// tools/train_cost_model.cu</b>
+
+<b>TrainStepResult train_step_result = run_train_step(</b><b>cost_model_parameters,</b>
+        <b>gradients, </b><b>cost_model_adamw_state, </b><b>activations, </b><b>workspace,</b>
+        <b>step_number, </b><b>learning_rate</b><b>);</b></pre>
+<h2>Description</h2>
+<p><b>run_train_step</b>() trains the model one step on a batch and returns the batch's loss before the step and the gradients' norm: the forward, the loss, the backward, then one AdamW step. The step's time is left for the caller.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>cost_model_parameters</i></td><td>the model's parameters; the step changes them</td></tr>
+<tr class="odd"><td class="name"><i>gradients</i></td><td>the parameters' gradients, all 0 before; they are 0 again after the step</td></tr>
+<tr><td class="name"><i>cost_model_adamw_state</i></td><td>AdamW's state for each of the model's tensors; the step changes it</td></tr>
+<tr class="odd"><td class="name"><i>activations</i></td><td>holds the batch, as <a href="copy_train_batch.htm"><b>copy_train_batch</b></a>() copies it; the rest is written</td></tr>
+<tr><td class="name"><i>workspace</i></td><td>the buffers the steps share, used only inside this call</td></tr>
+<tr class="odd"><td class="name"><i>step_number</i></td><td>which step this is, from 1</td></tr>
+<tr><td class="name"><i>learning_rate</i></td><td>how far this step moves the parameters, from the schedule</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>run_train_step</b>() returns the batch's loss before the step and the gradients' norm: the forward, the loss, the backward, then one AdamW step.</p>
+<h2>See also</h2>
+<table class="list"><tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="run_adamw_step.htm">run_adamw_step</a></td><td>Move every parameter one AdamW step against its gradient</td></tr>
+<tr class="odd"><td class="name"><a href="run_backward.htm">run_backward</a></td><td>Work out every parameter&#x27;s gradient from the loss&#x27;s gradients of the logits</td></tr>
+<tr><td class="name"><a href="run_forward.htm">run_forward</a></td><td>Work out every token&#x27;s logits</td></tr>
+<tr class="odd"><td class="name"><a href="run_loss.htm">run_loss</a></td><td>Work out the loss of the forward&#x27;s choices and how it changes with each logit</td></tr>
+<tr><td class="name"><a href="train_cost_model_step.htm">train_cost_model_step</a></td><td>Train the model one step on a batch and return what the step gave</td></tr>
+</table>
+</body></html>

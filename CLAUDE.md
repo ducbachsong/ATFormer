@@ -24,10 +24,10 @@ when they are next rewritten.
   it does (`train_cost_model.cu`); `tests/` the checks `make test` runs; `python/` the code that loads and uses a saved
   model (`cost_model.py`); `configs/` the JSON files; `third_party/` code not written here (`json.hpp`, nlohmann/json);
   `docs/` the diagrams, a UML activity diagram of each main flow in PlantUML with the SVG it renders beside it
-  (`3_build_kernel_activity_diagram.puml`), and `dictionary_tokens.md`, which explains each token of `dictionary.json`.
-  What the programs write goes in `data/` (the data sets), `models/` (each trained model a folder: `model.safetensors`,
-  `config.json` and `dictionary.json`, as Hugging Face keeps a model) and `build/`, at the root, which git ignores. The
-  `Makefile` runs every step.
+  (`3_build_kernel_activity_diagram.puml`), `dictionary_tokens.md`, which explains each token of `dictionary.json`, and
+  the help file, `ATFormer.chm`, with the pages it is compiled from in `chm/`. What the programs write goes in `data/`
+  (the data sets), `models/` (each trained model a folder: `model.safetensors`, `config.json` and `dictionary.json`, as
+  Hugging Face keeps a model) and `build/`, at the root, which git ignores. The `Makefile` runs every step.
 - A name is spelled one way everywhere: `data_set`, never `dataset` or `data-set`.
 - On this branch the kernels serve the tuner's model: when the model needs a kernel to work differently, change the
   kernel's own code, rather than adding a copy, a wrapper or a workaround beside it.
@@ -334,6 +334,29 @@ when they are next rewritten.
   passed from one step to the next is an object node, a plain box (`:compiled_combinations; <<object>>`), and the
   files a step reads or writes go in a note beside it.
 - A diagram's file starts with a `'` comment that says what it draws and how to render it.
+
+## Help file
+
+- Every function written here, and every program, has a page in the help file, `docs/ATFormer.chm`, a Windows
+  Compiled HTML Help file. Its project in `docs/chm/` is laid out as HTML Help projects are, as Sandcastle builds
+  them: the project, contents and index files at its root, the pages in `html/` as `.htm` files, written by hand, and
+  the stylesheet in `styles/`. In `html/`: `index.htm` the start page and `programs.htm` the list of programs;
+  `functions/` one page for each function, named for it (`write_kernel_settings.htm`), a member function's for its
+  class, a dot and the function (`KernelSetting.make_shape.htm`), and overloads on one page; `programs/` one for each
+  program; `files/` the repository's folders as they are, an `index.htm` in each, a table of what the folder holds, and
+  a page for each source file, named for it (`files/tuner/data_set.h.htm`), its header paragraph and a table of its
+  functions. Getters and setters have none, nor do the kernels in `target/`, which are main's.
+- A function's page has, in this order: its name, what it does in a few words and the file it is in; Synopsis, the
+  `#include` it needs, or the program file it sits in, and its declaration; Description, what it does, then a table of
+  each parameter's meaning; Return value; Errors, a table of each error it throws, or a list of each case that stops
+  the program, when it has one; See also, a table of the functions it calls, those that call it and the programs whose
+  `main` calls it, each with what it does. A program's page has Synopsis, Description, Options when it takes any, Exit
+  status, Files and See also.
+- `ATFormer.hhc` is the contents tree, the folders, files and functions as the repository lays them out;
+  `ATFormer.hhk` the index, every function by its name and a member function also by its own; `ATFormer.hhp` the
+  project, which lists every page.
+- A page tells the code as it is: a change to a function or a program changes its page, the tree and the index in the
+  same commit, and `make chm` compiles `docs/ATFormer.chm` again, committed with them.
 
 ## Commits
 

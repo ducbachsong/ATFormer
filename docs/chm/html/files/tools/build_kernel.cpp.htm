@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>tools/build_kernel.cpp</title><link rel="stylesheet" href="../../../styles/style.css"></head>
+<body>
+<h1>build_kernel.cpp</h1><p class="place">File in <a href="index.htm">tools/</a></p><p>The program that builds the timing program for one kernel, on the CPU, using every core at once. It compiles the kernel once for each combination of its compiled knobs&#x27; values that build_mode asks for (every combination, or those the data set&#x27;s settings use), each into its own object file with its log beside it, then links them all with the timing program&#x27;s main file into one program. It runs from the repository&#x27;s root; with build_mode data_set, after the data set is written.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../functions/print_build_machine.htm">print_build_machine</a></td><td>Print the machine the build runs on</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../functions/write_kernel_copy_source.htm">write_kernel_copy_source</a></td><td>Write the kernel&#x27;s copy file into its folder</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../functions/write_kernel_flags.htm">write_kernel_flags</a></td><td>Write the flags that say which kernel it is into the kernel&#x27;s folder</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../functions/make_run_path.htm">make_run_path</a></td><td>Return the path of the kernel&#x27;s run file, made from its name</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../functions/make_compiled_combinations.htm">make_compiled_combinations</a></td><td>Return the combinations of the compiled knobs&#x27; values to build</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="../../functions/group_compiled_combinations.htm">group_compiled_combinations</a></td><td>Return the combinations of the compiled knobs&#x27; values the data set&#x27;s settings use</td></tr>
+<tr><td class="number">7</td><td class="name"><a href="../../functions/build_kernel.htm">build_kernel</a></td><td>Compile the source once for each combination of the compiled knobs&#x27; values it is given</td></tr>
+<tr class="odd"><td class="number">8</td><td class="name"><a href="../../functions/print_build_start.htm">print_build_start</a></td><td>Print the line that starts the build</td></tr>
+<tr><td class="number">9</td><td class="name"><a href="../../functions/print_kernel_copy_build_result.htm">print_kernel_copy_build_result</a></td><td>Print one line for a copy whose build ended</td></tr>
+<tr class="odd"><td class="number">10</td><td class="name"><a href="../../functions/make_duration_text.htm">make_duration_text</a></td><td>Return a duration as hours, minutes and seconds</td></tr>
+<tr><td class="number">11</td><td class="name"><a href="../../functions/build_command.htm">build_command</a></td><td>Return the nvcc command that compiles the source into an object file at the compiled knobs&#x27; values</td></tr>
+<tr class="odd"><td class="number">12</td><td class="name"><a href="../../functions/make_nvcc_flags.htm">make_nvcc_flags</a></td><td>Return the flags every build uses, made from config.h&#x27;s build settings</td></tr>
+<tr><td class="number">13</td><td class="name"><a href="../../functions/make_knob_macro_name.htm">make_knob_macro_name</a></td><td>Return the macro a compiled knob is passed as</td></tr>
+<tr class="odd"><td class="number">14</td><td class="name"><a href="../../functions/select_built_kernel_object_files.htm">select_built_kernel_object_files</a></td><td>Return the copies whose build succeeded</td></tr>
+<tr><td class="number">15</td><td class="name"><a href="../../functions/compute_mean_build_seconds.htm">compute_mean_build_seconds</a></td><td>Return how long a copy took to build on average</td></tr>
+<tr class="odd"><td class="number">16</td><td class="name"><a href="../../functions/measure_seconds_since.htm">measure_seconds_since</a></td><td>Return how many seconds have passed since a moment on the steady clock</td></tr>
+<tr><td class="number">17</td><td class="name"><a href="../../functions/link_objects_into_program.htm">link_objects_into_program</a></td><td>Compile the timing program and link it with every built copy</td></tr>
+<tr class="odd"><td class="number">18</td><td class="name"><a href="../../functions/write_object_list.htm">write_object_list</a></td><td>Write the copies&#x27; object file paths into a file</td></tr>
+<tr><td class="number">19</td><td class="name"><a href="../../functions/make_link_command.htm">make_link_command</a></td><td>Return the nvcc command that compiles the main file</td></tr>
+</table>
+</body></html>
