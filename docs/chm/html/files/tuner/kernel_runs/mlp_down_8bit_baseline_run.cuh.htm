@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>tuner/kernel_runs/mlp_down_8bit_baseline_run.cuh</title><link rel="stylesheet" href="../../../../styles/style.css"></head>
+<body>
+<h1>mlp_down_8bit_baseline_run.cuh</h1><p class="place">File in <a href="index.htm">tuner/kernel_runs/</a></p><p>How the tuner times mlp_down_8bit_baseline through its entry. It makes the entry once at the largest sizes, then for each setting views it at the setting&#x27;s sizes and times the entry function.</p><h2>Functions</h2><table class="list"><tr><th>#</th><th>Name</th><th>Description</th></tr>
+<tr><td class="number">1</td><td class="name"><a href="../../../functions/init_kernel_input.htm">init_kernel_input</a></td><td>Make the kernel&#x27;s entry once, at the largest sizes any run takes</td></tr>
+<tr class="odd"><td class="number">2</td><td class="name"><a href="../../../functions/set_kernel_size.htm">set_kernel_size</a></td><td>Set one of the kernel&#x27;s sizes by its name</td></tr>
+<tr><td class="number">3</td><td class="name"><a href="../../../functions/make_kernel_entry_view.htm">make_kernel_entry_view</a></td><td>Return the entry viewed at this run&#x27;s sizes</td></tr>
+<tr class="odd"><td class="number">4</td><td class="name"><a href="../../../functions/set_kernel_setting.htm">set_kernel_setting</a></td><td>Put one setting into the kernel&#x27;s input</td></tr>
+<tr><td class="number">5</td><td class="name"><a href="../../../functions/set_kernel_knob.htm">set_kernel_knob</a></td><td>Set one of the kernel&#x27;s knobs by its name</td></tr>
+<tr class="odd"><td class="number">6</td><td class="name"><a href="../../../functions/set_compiled_knob.htm">set_compiled_knob</a></td><td>Set a compiled knob by its name</td></tr>
+<tr><td class="number">7</td><td class="name"><a href="../../../functions/set_launched_knob.htm">set_launched_knob</a></td><td>Set a launched knob by its name</td></tr>
+<tr class="odd"><td class="number">8</td><td class="name"><a href="../../../functions/run_kernel_once.htm">run_kernel_once</a></td><td>Launch the kernel once and time it</td></tr>
+<tr><td class="number">9</td><td class="name"><a href="../../../functions/kernel_copies.htm">kernel_copies</a></td><td>Return the table of the kernel&#x27;s compiled copies</td></tr>
+<tr class="odd"><td class="number">10</td><td class="name"><a href="../../../functions/add_kernel_copy.htm">add_kernel_copy</a></td><td>Add the copy of the kernel built for these compiled knobs&#x27; values</td></tr>
+</table>
+</body></html>

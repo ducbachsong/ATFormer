@@ -41,7 +41,7 @@ constexpr const char* run_file_suffix = "_run.cuh";
 //===----------------------------------------------------------------------===//
 
 // The kernel to build, as kernels_build_config.json names it.
-constexpr const char* built_kernel_name = "mlp_up_8bit_baseline";
+constexpr const char* built_kernel_name = "mlp_down_8bit_baseline";
 
 //===----------------------------------------------------------------------===//
 // The build
