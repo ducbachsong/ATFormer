@@ -453,6 +453,7 @@ html/files/tuner/timing.cuh.htm
 html/files/tuner/timing_worker.h.htm
 html/files/tuner/kernel_runs/attention_output_8bit_baseline_run.cuh.htm
 html/files/tuner/kernel_runs/index.htm
+html/files/tuner/kernel_runs/qkv_8bit_baseline_run.cuh.htm
 html/files/tuner/structures/Error.h.htm
 html/files/tuner/structures/index.htm
 html/files/tuner/structures/build/BuildMachine.h.htm

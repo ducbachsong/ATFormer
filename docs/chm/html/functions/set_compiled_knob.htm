@@ -3,9 +3,9 @@
 <body>
 <h1>set_compiled_knob</h1>
 <p class="lead">Set a compiled knob by its name</p>
-<p class="place">Function in <a href="../files/tuner/kernel_runs/attention_output_8bit_baseline_run.cuh.htm">tuner/kernel_runs/attention_output_8bit_baseline_run.cuh</a></p>
+<p class="place">Function in each kernel's run file: <a href="../files/tuner/kernel_runs/attention_output_8bit_baseline_run.cuh.htm">tuner/kernel_runs/attention_output_8bit_baseline_run.cuh</a>, <a href="../files/tuner/kernel_runs/qkv_8bit_baseline_run.cuh.htm">tuner/kernel_runs/qkv_8bit_baseline_run.cuh</a></p>
 <h2>Synopsis</h2>
-<pre><b>#include "tuner/kernel_runs/attention_output_8bit_baseline_run.cuh"</b>
+<pre><b>#include "tuner/kernel_runs/</b><i>kernel</i><b>_run.cuh"</b>
 
 <b>bool set_compiled_knob(</b><b>KernelInput&amp; </b><i>kernel_input</i><b>,</b>
                        <b>const std::string&amp; </b><i>knob_name</i><b>, </b><b>int </b><i>knob_value</i><b>);</b></pre>

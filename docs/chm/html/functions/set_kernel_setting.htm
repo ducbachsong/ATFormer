@@ -3,9 +3,9 @@
 <body>
 <h1>set_kernel_setting</h1>
 <p class="lead">Put one setting into the kernel's input</p>
-<p class="place">Function in <a href="../files/tuner/kernel_runs/attention_output_8bit_baseline_run.cuh.htm">tuner/kernel_runs/attention_output_8bit_baseline_run.cuh</a></p>
+<p class="place">Function in each kernel's run file: <a href="../files/tuner/kernel_runs/attention_output_8bit_baseline_run.cuh.htm">tuner/kernel_runs/attention_output_8bit_baseline_run.cuh</a>, <a href="../files/tuner/kernel_runs/qkv_8bit_baseline_run.cuh.htm">tuner/kernel_runs/qkv_8bit_baseline_run.cuh</a></p>
 <h2>Synopsis</h2>
-<pre><b>#include "tuner/kernel_runs/attention_output_8bit_baseline_run.cuh"</b>
+<pre><b>#include "tuner/kernel_runs/</b><i>kernel</i><b>_run.cuh"</b>
 
 <b>void set_kernel_setting(</b><b>KernelInput&amp; </b><i>kernel_input</i><b>,</b>
                         <b>const std::vector&lt;std::string&gt;&amp; </b><i>knob_names</i><b>,</b>
