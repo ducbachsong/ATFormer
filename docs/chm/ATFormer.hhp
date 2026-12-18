@@ -456,6 +456,7 @@ html/files/tuner/kernel_runs/index.htm
 html/files/tuner/kernel_runs/mlp_down_8bit_baseline_run.cuh.htm
 html/files/tuner/kernel_runs/mlp_up_8bit_baseline_run.cuh.htm
 html/files/tuner/kernel_runs/qkv_8bit_baseline_run.cuh.htm
+html/files/tuner/kernel_runs/qkv_input_grad_8bit_baseline_run.cuh.htm
 html/files/tuner/structures/Error.h.htm
 html/files/tuner/structures/index.htm
 html/files/tuner/structures/build/BuildMachine.h.htm

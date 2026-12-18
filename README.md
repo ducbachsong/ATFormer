@@ -266,8 +266,9 @@ tuner runs is data, in `kernels_build_config.json`:
 }
 ```
 
-Only `attention_output_8bit_baseline.cuh`, `qkv_8bit_baseline.cuh`, `mlp_up_8bit_baseline.cuh` and
-`mlp_down_8bit_baseline.cuh` have their entries so far, so only they can be built; the other 11 get theirs next.
+Only `attention_output_8bit_baseline.cuh`, `qkv_8bit_baseline.cuh`, `mlp_up_8bit_baseline.cuh`,
+`mlp_down_8bit_baseline.cuh` and `qkv_input_grad_8bit_baseline.cuh` have their entries so far, so only they can be
+built; the other 10 get theirs next.
 
 Each kernel multiplies its two sides in FP8 E4M3, each side with one float scale, on the tensor cores (WGMMA), with
 tiles loaded by TMA into shared memory, and adds the sums in float registers. A producer warpgroup only loads tiles;
