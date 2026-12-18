@@ -33,7 +33,7 @@ else ([data_set])
   <font:monospaced>group_compiled_combinations</font>;
   note right
     reads data/~<kernel>.csv
-    about 1,490 groups for 3,000 rows
+    about 1,960 groups for 6,000 rows
   end note
 endif
 :compiled_combinations; <<object>>

@@ -99,7 +99,7 @@ export PATH=/usr/local/cuda/bin:$PATH
 # 0. Check dictionary.json against the configs (a second).
 make test
 
-# 1. Write the data set: 3,000 settings of the kernel, each knob's value picked by its probability (a second).
+# 1. Write the data set: 6,000 settings of the kernel, each knob's value picked by its probability (a second).
 #    Each run picks anew: with build_mode data_set, build again after it.
 make data
 
@@ -149,7 +149,7 @@ The training program's log is described in [Reading the log](#reading-the-log).
         ├──────────────┬───────────────┤                            │
         ▼              ▼               ▼                            │
   build_kernel   (compiled knobs)  write_data_set                   │
-  one object file per                3,000 settings, by probability │
+  one object file per                6,000 settings, by probability │
   compiled combination,              data/<kernel>.csv              │
   its ptxas report in its log               │                       │
         │                                   ▼                       ▼
@@ -326,11 +326,11 @@ and took most of the timing in an early run. For the same reason `block_rows_per
 
 ### The data set
 
-`write_data_set` writes `data/<kernel>.csv`: `data_set_settings`, 3,000, of the kernel's settings, each a different
+`write_data_set` writes `data/<kernel>.csv`: `data_set_settings`, 6,000, of the kernel's settings, each a different
 combination of one value of every knob. Each knob's value is picked at random by its probability: a Gaussian over the
 values' places in the knob's list, centered on the list's middle, with the places' own spread, so the middle values
 come up more often than the ends. Each run starts from a new random seed, so each data set is a new pick. For
-`attention_output_8bit_baseline` that is 3,000 of its 8,960,000 settings, and the knobs' values have these chances:
+`attention_output_8bit_baseline` that is 6,000 of its 8,960,000 settings, and the knobs' values have these chances:
 
 ```text
 n                      0.04 0.07 0.10 0.13 0.15 0.15 0.13 0.10 0.07 0.04
@@ -349,8 +349,8 @@ m,n,k,block_rows_per_group,blocks,row_groups,columns,stages,cluster,producer_reg
 ```
 
 The rows are in random order, so any run of rows is a fair sample of every knob and every shape. The training program
-reads them in order, from the top, and each row is used once. When the rows run out, the training stops and saves
-the model: 3,000 settings fill about 11 steps of 256.
+reads them in order, from the top, and each row is used once. When the rows run out, the pretraining ends and GRPO
+starts: 6,000 settings fill about 23 steps of 256.
 
 Each size knob lists 10 sizes, spread evenly in log2 between its smallest and its largest, all multiples of 64, so
 `qkv` has 100 shapes. [Diagram 2](docs/2_write_data_set_activity_diagram.svg) draws how the settings are picked.
@@ -377,8 +377,8 @@ Then it works out which copies to build, as `build_mode` in `tuner/config.h` say
 - `data_set`: only the copies the data set's settings use. It reads the data set and groups its settings by their
   compiled knobs' values. Settings with the same compiled values run on the same copy, whatever their launched knobs,
   so each group is one copy to build. The data set is written first, and a new data set needs a new build.
-  `attention_output_8bit_baseline`'s 3,000 settings form about 1,480 groups, most picks between 1,440 and 1,530, so a
-  little over half of its 2,560 copies are built, in a little over half the time.
+  `attention_output_8bit_baseline`'s 6,000 settings form about 1,960 groups, most picks between 1,930 and 1,990, so
+  about three quarters of its 2,560 copies are built, in about three quarters of the time.
 
 Then it:
 
@@ -832,7 +832,7 @@ The constants of `config.h` most often changed:
 | --- | --- | --- |
 | `built_kernel_name` | `"qkv_8bit_baseline"` | The kernel `write_data_set` and `build_kernel` work on. |
 | `build_mode` | `BuildMode::all` | Which copies `build_kernel` builds: `all`, every combination of the compiled knobs; `data_set`, one for each group of the data set's settings with the same compiled knobs. |
-| `data_set_settings` | 3,000 | Settings in the data set. |
+| `data_set_settings` | 6,000 | Settings in the data set. |
 | `embedding_dim` | 128 | Numbers in each token's row; a whole number of 128-wide attention heads. |
 | `block_count` | 3 | Transformer blocks. |
 | `batch_settings` | 256 | Settings a training step, in either stage; a multiple of 16 and of `grpo_group_settings`. |
