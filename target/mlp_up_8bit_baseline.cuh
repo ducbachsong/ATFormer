@@ -12,10 +12,15 @@
 //     the copies    E4M3, one float scale each         MlpUp8bitCopies's: left {rows, k},
 //                                                      right {columns, k}
 //     sums          float                              in registers
+//
+// A program that tunes this kernel calls only its entry, mlp_up_8bit_entry, on an MlpUp8bitEntry (the entry, at the
+// top of the file): every knob is passed in, none is read from the defines.
 #ifndef MLP_UP_8BIT_CUH
 #define MLP_UP_8BIT_CUH
 
+#include <string>                   // the entry's launched knobs, by name
 #include <type_traits>              // std::true_type: the split kernel or not
+#include <vector>                   // the history's first largest, from the CPU
 #include <cuda.h>                    // CUtensorMap, the TMA tile description (the types only: no -lcuda)
 #include <cudaTypedefs.h>            // PFN_cuTensorMapEncodeTiled, to get it from the driver at run time
 #include <cuda_bf16.h>
@@ -23,6 +28,62 @@
 #include "../common/cuda_common.h"       // cudaCheck, check_threads_per_block, the HARDWARE_ numbers
 #include "../common/tensor.cuh"
 #include "../common/round_8bit.cuh"         // the 8-bit copies: round_8bit_per_tensor, ROUND_8BIT_ROW_LENGTH_MULTIPLE
+
+//===----------------------------------------------------------------------===//
+// The entry: what a program that tunes this kernel calls
+//===----------------------------------------------------------------------===//
+/// The 8-bit copies of the product's two sides, each E4M3 with one float scale for the whole side.
+struct MlpUp8bitCopies {
+    // The 8-bit copies of the product's two sides: left {rows, k} and right {columns, k}, each E4M3
+    // with one float scale for the whole side, as round_8bit_per_tensor writes them and the product reads them. Made once for a size, used
+    // by every call.
+    Tensor left_8bit_tensor;             // {rows, k} E4M3
+    Tensor left_scale_tensor;            // {1} float: every value's scale
+    Tensor right_8bit_tensor;            // {columns, k} E4M3
+    Tensor right_scale_tensor;           // {1} float: every value's scale
+
+    MlpUp8bitCopies() = default;
+    /// Makes the copies, all 0, for output {rows, columns} with a sum of k (a multiple of ROUND_8BIT_ROW_LENGTH_MULTIPLE).
+    MlpUp8bitCopies(size_t rows_val, size_t columns_val, size_t k_val)
+        : left_8bit_tensor(Tensor::zeros({rows_val, k_val}, DType::E4M3)),
+          left_scale_tensor(Tensor::zeros({1})),
+          right_8bit_tensor(Tensor::zeros({columns_val, k_val}, DType::E4M3)),
+          right_scale_tensor(Tensor::zeros({1})) {}
+};
+
+/// gelu_output in 8 bits: both copies mlp_down reads, and their one scale.
+struct MlpUp8bitGelu8bit {
+    // gelu_output in 8 bits, as mlp_up_8bit_gelu_8bit writes it: both copies mlp_down reads, their one scale (a float in GPU
+    // memory, written here), and where that scale comes from. rows_8bit is mlp_down's left side (its forward), turned_8bit
+    // its weight_grad's right; scale both's.
+    Tensor rows_8bit_tensor;                 // {rows, columns} E4M3: written
+    Tensor scale_tensor;                     // {1} float: written, the one scale of both copies
+    Tensor turned_8bit_tensor;               // {columns, rows} E4M3: written
+    const unsigned* scale_largest_ptr = nullptr;   // the largest |value| the scale is made from (a float's bits, in GPU memory)
+    float margin_val = 1.0f;                       // ... times this (ROUND_8BIT_DELAYED_MARGIN for a delayed one)
+    unsigned* next_largest_ptr = nullptr;          // this tensor's largest |value| maxed onto it (0 before), or nullptr
+};
+
+/// Everything the entry function runs on: gelu_input and the bias, the input and the weight already rounded to 8 bits,
+/// as the model hands them to mlp_up_8bit_gelu_8bit, gelu_output's 8-bit copies and the history its scale comes from,
+/// and the launched knobs.
+struct MlpUp8bitEntry {
+    Tensor gelu_input_tensor;                   // {rows, out_features} bfloat16: written, the model's mlp_up_output
+    Tensor bias_tensor;                         // {out_features} bfloat16
+    MlpUp8bitCopies copies_val;                 // the input {rows, in_features} and the weight {out_features, in_features}, rounded
+    MlpUp8bitGelu8bit gelu_val;                 // gelu_output's copies {rows, out_features} and {out_features, rows} and their scale: written
+    Round8bitHistory gelu_history_val;          // gelu_output's largest |value| from call to call, which its delayed scale comes from
+    int block_rows_per_group_val = 1;           // launched knob: rows of squares a group of blocks runs down (at least 1)
+    int blocks_val = 0;                         // launched knob: blocks launched; 0, as many as the GPU runs at once
+
+    MlpUp8bitEntry() = default;
+    MlpUp8bitEntry(size_t rows_val, size_t out_features_val, size_t in_features_val);
+    MlpUp8bitEntry make_view(size_t rows_val, size_t out_features_val, size_t in_features_val) const;
+    bool set_launched_knob(const std::string& knob_name, int knob_value);
+};
+template <int ROW_GROUPS, int COLUMNS, int STAGES, int CLUSTER, int PRODUCER_REGISTERS, int IN_FLIGHT, int PINGPONG, int PROMOTION_STEPS>
+void mlp_up_8bit_entry(const MlpUp8bitEntry& entry_val);
+
 
 // the setting: tune_mlp_up_8bit sweeps each and prints the fastest
 #define MLP_UP_8BIT_ROW_GROUPS 2                       // consumer warpgroups a block, 64 rows each: 1 or 2
@@ -486,38 +547,6 @@ inline void mlp_up_8bit_check_tensor(const char* caller_ptr, const char* name_pt
     }
 }
 
-/// The 8-bit copies of the product's two sides, each E4M3 with one float scale for the whole side.
-struct MlpUp8bitCopies {
-    // The 8-bit copies of the product's two sides: left {rows, k} and right {columns, k}, each E4M3
-    // with one float scale for the whole side, as round_8bit_per_tensor writes them and the product reads them. Made once for a size, used
-    // by every call.
-    Tensor left_8bit_tensor;             // {rows, k} E4M3
-    Tensor left_scale_tensor;            // {1} float: every value's scale
-    Tensor right_8bit_tensor;            // {columns, k} E4M3
-    Tensor right_scale_tensor;           // {1} float: every value's scale
-
-    MlpUp8bitCopies() = default;
-    /// Makes the copies, all 0, for output {rows, columns} with a sum of k (a multiple of ROUND_8BIT_ROW_LENGTH_MULTIPLE).
-    MlpUp8bitCopies(size_t rows_val, size_t columns_val, size_t k_val)
-        : left_8bit_tensor(Tensor::zeros({rows_val, k_val}, DType::E4M3)),
-          left_scale_tensor(Tensor::zeros({1})),
-          right_8bit_tensor(Tensor::zeros({columns_val, k_val}, DType::E4M3)),
-          right_scale_tensor(Tensor::zeros({1})) {}
-};
-
-/// gelu_output in 8 bits: both copies mlp_down reads, and their one scale.
-struct MlpUp8bitGelu8bit {
-    // gelu_output in 8 bits, as mlp_up_8bit_gelu_8bit writes it: both copies mlp_down reads, their one scale (a float in GPU
-    // memory, written here), and where that scale comes from. rows_8bit is mlp_down's left side (its forward), turned_8bit
-    // its weight_grad's right; scale both's.
-    Tensor rows_8bit_tensor;                 // {rows, columns} E4M3: written
-    Tensor scale_tensor;                     // {1} float: written, the one scale of both copies
-    Tensor turned_8bit_tensor;               // {columns, rows} E4M3: written
-    const unsigned* scale_largest_ptr = nullptr;   // the largest |value| the scale is made from (a float's bits, in GPU memory)
-    float margin_val = 1.0f;                       // ... times this (ROUND_8BIT_DELAYED_MARGIN for a delayed one)
-    unsigned* next_largest_ptr = nullptr;          // this tensor's largest |value| maxed onto it (0 before), or nullptr
-};
-
 // ── the product ───────────────────────────────────────────────────────────────
 void mlp_up_8bit(const Tensor& gelu_input_tensor, const Tensor& gelu_output_tensor, const Tensor& input_tensor, const Tensor& weight_tensor, const Tensor& bias_tensor, const MlpUp8bitCopies& copies_val);
 void mlp_up_8bit_rounded(const Tensor& gelu_input_tensor, const Tensor& gelu_output_tensor, const Tensor& bias_tensor, const MlpUp8bitCopies& copies_val);
@@ -559,6 +588,88 @@ __global__ void mlp_up_8bit_kernel(const __grid_constant__ CUtensorMap left_map_
                            float side_margin_val, unsigned* side_next_largest_ptr);
 
 // ══ the code, in the order of the list above ══════════════════════════════════
+
+//===----------------------------------------------------------------------===//
+// The entry: what a program that tunes this kernel calls
+//===----------------------------------------------------------------------===//
+
+/// Makes random input, weight and bias for an output {rows, out_features} with sums of in_features, an empty gelu_input
+/// and gelu_output's empty copies, rounds the input and the weight into the copies, once, and starts gelu_output's
+/// history.
+///
+///   rows_val           the output's rows; each a multiple of ROUND_8BIT_ROW_LENGTH_MULTIPLE, as are the two below
+///   out_features_val   the output's columns
+///   in_features_val    the length of each sum
+inline MlpUp8bitEntry::MlpUp8bitEntry(size_t rows_val, size_t out_features_val, size_t in_features_val)
+    : gelu_input_tensor(Tensor::empty({rows_val, out_features_val}, DType::BFloat16)),
+      bias_tensor(Tensor::randn({out_features_val}, DType::BFloat16)),
+      copies_val(rows_val, out_features_val, in_features_val) {
+    // The model's inputs come in 8 bits, so the rounding runs here, once, and the entry times only the product.
+    const Tensor input_tensor = Tensor::randn({rows_val, in_features_val}, DType::BFloat16);
+    const Tensor weight_tensor = Tensor::randn({out_features_val, in_features_val}, DType::BFloat16);
+    mlp_up_8bit_round(copies_val, input_tensor, weight_tensor);
+    gelu_val.rows_8bit_tensor = Tensor::empty({rows_val, out_features_val}, DType::E4M3);
+    gelu_val.turned_8bit_tensor = Tensor::empty({out_features_val, rows_val}, DType::E4M3);
+    gelu_val.scale_tensor = Tensor::empty({1});
+    gelu_val.margin_val = ROUND_8BIT_DELAYED_MARGIN;
+    // gelu_output's scale is a delayed one, from the largest |value| of the call before. The model starts its history
+    // at scale 1 (a largest of HARDWARE_E4M3_LARGEST / ROUND_8BIT_DELAYED_MARGIN) before its first call, so every call
+    // takes its scale from the history, the first one too; the entry starts it the same way.
+    const std::vector<float> largest_slots = {HARDWARE_E4M3_LARGEST / ROUND_8BIT_DELAYED_MARGIN, 0.0f};
+    gelu_history_val.largest_tensor.copy_from_cpu(largest_slots.data());
+    gelu_history_val.calls_val = 1;
+}
+
+/// Gives the same tensors' first values as an entry for a smaller product, with the same launched knobs, scale and
+/// history: nothing is made or copied, so an entry made once at the largest sizes serves every smaller one.
+///
+///   rows_val, out_features_val, in_features_val   the smaller product's sizes, no more than this entry's
+inline MlpUp8bitEntry MlpUp8bitEntry::make_view(size_t rows_val, size_t out_features_val, size_t in_features_val) const {
+    // A copy of this entry shares its tensors, so only those the product's sizes shape are cut down: an entry made
+    // empty would make a new history in GPU memory.
+    MlpUp8bitEntry view_val = *this;
+    view_val.gelu_input_tensor = gelu_input_tensor.first_values({rows_val, out_features_val});
+    view_val.bias_tensor = bias_tensor.first_values({out_features_val});
+    view_val.copies_val.left_8bit_tensor = copies_val.left_8bit_tensor.first_values({rows_val, in_features_val});
+    view_val.copies_val.right_8bit_tensor = copies_val.right_8bit_tensor.first_values({out_features_val, in_features_val});
+    view_val.gelu_val.rows_8bit_tensor = gelu_val.rows_8bit_tensor.first_values({rows_val, out_features_val});
+    view_val.gelu_val.turned_8bit_tensor = gelu_val.turned_8bit_tensor.first_values({out_features_val, rows_val});
+    return view_val;
+}
+
+/// Sets one of the launched knobs by the name kernels_build_config.json gives it, and says whether the knob is one of
+/// them: a program that tunes the kernel sets them without knowing which this kernel has.
+///
+///   knob_name    the knob's name
+///   knob_value   its value
+inline bool MlpUp8bitEntry::set_launched_knob(const std::string& knob_name, int knob_value) {
+    if (knob_name == "block_rows_per_group") {
+        block_rows_per_group_val = knob_value;
+        return true;
+    }
+    if (knob_name == "blocks") {
+        blocks_val = knob_value;
+        return true;
+    }
+    return false;
+}
+
+/// Works out the product once at the setting given, gelu_output in 8 bits: the compiled knobs as the template,
+/// everything else from the entry. It is what the model does for mlp_up, a turn of gelu_output's delayed scale
+/// (round_8bit_delayed_largest) and then mlp_up_8bit_gelu_8bit, with every knob passed in.
+///
+///   entry_val   what it runs on and its launched knobs, made by MlpUp8bitEntry (or its make_view)
+template <int ROW_GROUPS, int COLUMNS, int STAGES, int CLUSTER, int PRODUCER_REGISTERS, int IN_FLIGHT, int PINGPONG, int PROMOTION_STEPS>
+inline void mlp_up_8bit_entry(const MlpUp8bitEntry& entry_val) {
+    // The template takes the compiled knobs in kernels_build_config.json's order, ping-pong before the promotion; the
+    // kernel's own functions take those two the other way round. The turn writes the scale's place into this call's
+    // copy of gelu_val, as the model's does into its own.
+    MlpUp8bitGelu8bit gelu_val = entry_val.gelu_val;
+    round_8bit_delayed_largest(entry_val.gelu_history_val, gelu_val.scale_largest_ptr, gelu_val.next_largest_ptr);
+    mlp_up_8bit_gelu_8bit_at<ROW_GROUPS, COLUMNS, STAGES, CLUSTER, PRODUCER_REGISTERS, IN_FLIGHT, PROMOTION_STEPS, PINGPONG>(
+        entry_val.gelu_input_tensor, gelu_val, entry_val.bias_tensor, entry_val.copies_val, entry_val.block_rows_per_group_val,
+        entry_val.blocks_val);
+}
 
 // ── the product ───────────────────────────────────────────────────────────────
 

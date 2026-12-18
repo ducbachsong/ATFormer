@@ -151,6 +151,19 @@
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="kernel_copies"><param name="Local" value="html/functions/kernel_copies.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="add_kernel_copy"><param name="Local" value="html/functions/add_kernel_copy.htm"></OBJECT>
 </UL>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="mlp_up_8bit_baseline_run.cuh"><param name="Local" value="html/files/tuner/kernel_runs/mlp_up_8bit_baseline_run.cuh.htm"></OBJECT>
+<UL>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="init_kernel_input"><param name="Local" value="html/functions/init_kernel_input.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="set_kernel_size"><param name="Local" value="html/functions/set_kernel_size.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="make_kernel_entry_view"><param name="Local" value="html/functions/make_kernel_entry_view.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="set_kernel_setting"><param name="Local" value="html/functions/set_kernel_setting.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="set_kernel_knob"><param name="Local" value="html/functions/set_kernel_knob.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="set_compiled_knob"><param name="Local" value="html/functions/set_compiled_knob.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="set_launched_knob"><param name="Local" value="html/functions/set_launched_knob.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="run_kernel_once"><param name="Local" value="html/functions/run_kernel_once.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="kernel_copies"><param name="Local" value="html/functions/kernel_copies.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="add_kernel_copy"><param name="Local" value="html/functions/add_kernel_copy.htm"></OBJECT>
+</UL>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="qkv_8bit_baseline_run.cuh"><param name="Local" value="html/files/tuner/kernel_runs/qkv_8bit_baseline_run.cuh.htm"></OBJECT>
 <UL>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="init_kernel_input"><param name="Local" value="html/functions/init_kernel_input.htm"></OBJECT>
