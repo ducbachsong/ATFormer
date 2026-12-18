@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>kill_worker</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>kill_worker</h1>
+<p class="lead">End a worker at once</p>
+<p class="place">Function in <a href="../files/python/compare_with_nanochat.py.htm">python/compare_with_nanochat.py</a></p>
+<h2>Synopsis</h2>
+<pre><b># python/compare_with_nanochat.py</b>
+
+<b>kill_worker(</b><i>timing_worker</i><b>)</b></pre>
+<h2>Description</h2>
+<p><b>kill_worker</b>() ends a worker at once, whatever it is doing, and waits for it to exit. A worker that has already exited keeps the way it ended.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>timing_worker</i></td><td>the worker, as start_worker starts it</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>kill_worker</b>() returns the worker's exit code.</p>
+<h2>See also</h2>
+<table class="list">
+<tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="kill_timing_worker.htm">kill_timing_worker</a></td><td>End a worker at once</td></tr>
+<tr class="odd"><td class="name"><a href="request_run.htm">request_run</a></td><td>Ask the worker to time one setting</td></tr>
+<tr><td class="name"><a href="start_worker.htm">start_worker</a></td><td>Start the kernel&#x27;s timing program as a worker</td></tr>
+<tr class="odd"><td class="name"><a href="time_settings.htm">time_settings</a></td><td>Time each setting several times, the settings taking turns</td></tr>
+</table>
+</body></html>

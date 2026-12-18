@@ -11,6 +11,7 @@
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="time_kernel_settings"><param name="Local" value="html/programs/time_kernel_settings.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="train_cost_model"><param name="Local" value="html/programs/train_cost_model.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="cost_model.py"><param name="Local" value="html/programs/cost_model.py.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="compare_with_nanochat.py"><param name="Local" value="html/programs/compare_with_nanochat.py.htm"></OBJECT>
 </UL>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="tools/"><param name="Local" value="html/files/tools/index.htm"></OBJECT>
 <UL>
@@ -558,6 +559,22 @@
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="CostModel.forward"><param name="Local" value="html/functions/CostModel.forward.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="CostModel.tokenize"><param name="Local" value="html/functions/CostModel.tokenize.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="CostModel.fill_setting"><param name="Local" value="html/functions/CostModel.fill_setting.htm"></OBJECT>
+</UL>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="compare_with_nanochat.py"><param name="Local" value="html/files/python/compare_with_nanochat.py.htm"></OBJECT>
+<UL>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="check_shape_fits"><param name="Local" value="html/functions/check_shape_fits.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="read_knob_order"><param name="Local" value="html/functions/read_knob_order.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="read_nanochat_setting"><param name="Local" value="html/functions/read_nanochat_setting.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="read_macro_values"><param name="Local" value="html/functions/read_macro_values.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="time_settings"><param name="Local" value="html/functions/time_settings.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="start_worker"><param name="Local" value="html/functions/start_worker.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="request_run"><param name="Local" value="html/functions/request_run.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="read_worker_line"><param name="Local" value="html/functions/read_worker_line.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="stop_worker"><param name="Local" value="html/functions/stop_worker.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="kill_worker"><param name="Local" value="html/functions/kill_worker.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="summarize_runs"><param name="Local" value="html/functions/summarize_runs.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="print_comparison"><param name="Local" value="html/functions/print_comparison.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="print_timed_setting"><param name="Local" value="html/functions/print_timed_setting.htm"></OBJECT>
 </UL>
 </UL>
 </UL>

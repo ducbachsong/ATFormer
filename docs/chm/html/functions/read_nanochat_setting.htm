@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>read_nanochat_setting</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>read_nanochat_setting</h1>
+<p class="lead">Return the setting nanochat&#x27;s main branch runs the kernel with</p>
+<p class="place">Function in <a href="../files/python/compare_with_nanochat.py.htm">python/compare_with_nanochat.py</a></p>
+<h2>Synopsis</h2>
+<pre><b># python/compare_with_nanochat.py</b>
+
+<b>read_nanochat_setting(</b><i>kernel_name</i><b>, </b><i>knob_names</i><b>, </b><i>shape</i><b>)</b></pre>
+<h2>Description</h2>
+<p><b>read_nanochat_setting</b>() returns the setting nanochat's main branch runs the kernel with, at this shape. Each other knob's value is the #define the kernel's own file, the one kernels_build_config.json names, sets it to: the macro is named for main's kernel, the kernel's name without _baseline, in capitals, then an underscore and the knob's name in capitals.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_name</i></td><td>the kernel's name in the configs</td></tr>
+<tr class="odd"><td class="name"><i>knob_names</i></td><td>the knobs' names, as read_knob_order gives them</td></tr>
+<tr><td class="name"><i>shape</i></td><td>m, n and k</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>read_nanochat_setting</b>() returns every knob's value, a dict by the knob's name: the sizes from the shape, the others from the kernel's file.</p>
+<h2>Errors</h2>
+<p>It raises <b>ValueError</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>not found</b></td><td>A knob has no #define in the kernel&#x27;s file whose value is a whole number.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list">
+<tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/compare_with_nanochat.py.htm">compare_with_nanochat.py (program)</a></td><td>Time the model&#x27;s setting for a shape against nanochat&#x27;s</td></tr>
+<tr class="odd"><td class="name"><a href="read_knob_order.htm">read_knob_order</a></td><td>Return the knobs&#x27; names in the order the worker takes a setting&#x27;s values</td></tr>
+<tr><td class="name"><a href="read_macro_values.htm">read_macro_values</a></td><td>Return each macro a file defines as a whole number</td></tr>
+</table>
+</body></html>

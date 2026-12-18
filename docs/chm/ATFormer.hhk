@@ -56,11 +56,13 @@
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="category_head_weight_grad_kernel"><param name="Local" value="html/functions/category_head_weight_grad_kernel.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="check_cuda"><param name="Local" value="html/functions/check_cuda.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="check_nvml"><param name="Local" value="html/functions/check_nvml.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="check_shape_fits"><param name="Local" value="html/functions/check_shape_fits.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="check_threads_per_block"><param name="Local" value="html/functions/check_threads_per_block.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="clone (Tensor)"><param name="Local" value="html/functions/Tensor.clone.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="close_timing_worker_pipes"><param name="Local" value="html/functions/close_timing_worker_pipes.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="collect_token_ids"><param name="Local" value="html/functions/collect_token_ids.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="collect_used_knob_values"><param name="Local" value="html/functions/collect_used_knob_values.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="compare_with_nanochat.py (program)"><param name="Local" value="html/programs/compare_with_nanochat.py.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="CompiledKnob.count_compiled_combinations"><param name="Local" value="html/functions/CompiledKnob.count_compiled_combinations.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="CompiledKnob.find_compiled_knob_places"><param name="Local" value="html/functions/CompiledKnob.find_compiled_knob_places.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="CompiledKnob.get_compiled_combinations"><param name="Local" value="html/functions/CompiledKnob.get_compiled_combinations.htm"></OBJECT>
@@ -200,6 +202,7 @@
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="KernelSettingRow.has_category_value"><param name="Local" value="html/functions/KernelSettingRow.has_category_value.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="KernelSettingRow.has_number_value"><param name="Local" value="html/functions/KernelSettingRow.has_number_value.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="kill_timing_worker"><param name="Local" value="html/functions/kill_timing_worker.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="kill_worker"><param name="Local" value="html/functions/kill_worker.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="Knob.compute_value_probabilities"><param name="Local" value="html/functions/Knob.compute_value_probabilities.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="Knob.make_value_index_distribution"><param name="Local" value="html/functions/Knob.make_value_index_distribution.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="lay_out_train_batch"><param name="Local" value="html/functions/lay_out_train_batch.htm"></OBJECT>
@@ -306,11 +309,13 @@
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="print_build_machine"><param name="Local" value="html/functions/print_build_machine.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="print_build_start"><param name="Local" value="html/functions/print_build_start.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="print_check_result"><param name="Local" value="html/functions/print_check_result.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="print_comparison"><param name="Local" value="html/functions/print_comparison.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="print_crashed_setting"><param name="Local" value="html/functions/print_crashed_setting.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="print_grpo_step"><param name="Local" value="html/functions/print_grpo_step.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="print_kernel_copy_build_result"><param name="Local" value="html/functions/print_kernel_copy_build_result.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="print_problems"><param name="Local" value="html/functions/print_problems.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="print_saved_model"><param name="Local" value="html/functions/print_saved_model.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="print_timed_setting"><param name="Local" value="html/functions/print_timed_setting.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="print_train_step"><param name="Local" value="html/functions/print_train_step.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="print_training_setup"><param name="Local" value="html/functions/print_training_setup.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="print_validation_result"><param name="Local" value="html/functions/print_validation_result.htm"></OBJECT>
@@ -332,16 +337,21 @@
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="read_kernel_build_config (KernelBuildConfig)"><param name="Local" value="html/functions/KernelBuildConfig.read_kernel_build_config.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="read_kernel_setting (KernelSetting)"><param name="Local" value="html/functions/KernelSetting.read_kernel_setting.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="read_kernels_build_config (KernelBuildConfig)"><param name="Local" value="html/functions/KernelBuildConfig.read_kernels_build_config.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="read_knob_order"><param name="Local" value="html/functions/read_knob_order.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="read_knobs (KernelBuildConfig)"><param name="Local" value="html/functions/KernelBuildConfig.read_knobs.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="read_machine_numbers"><param name="Local" value="html/functions/read_machine_numbers.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="read_macro_values"><param name="Local" value="html/functions/read_macro_values.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="read_memory_gigabytes (BuildMachine)"><param name="Local" value="html/functions/BuildMachine.read_memory_gigabytes.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="read_nanochat_setting"><param name="Local" value="html/functions/read_nanochat_setting.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="read_nvcc_version (BuildMachine)"><param name="Local" value="html/functions/BuildMachine.read_nvcc_version.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="read_reply_line"><param name="Local" value="html/functions/read_reply_line.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="read_status_text"><param name="Local" value="html/functions/read_status_text.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="read_text (KernelBuildConfig)"><param name="Local" value="html/functions/KernelBuildConfig.read_text.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="read_timing_reply"><param name="Local" value="html/functions/read_timing_reply.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="read_timing_request"><param name="Local" value="html/functions/read_timing_request.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="read_worker_line"><param name="Local" value="html/functions/read_worker_line.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="rename_tensor (CostModel)"><param name="Local" value="html/functions/CostModel.rename_tensor.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="request_run"><param name="Local" value="html/functions/request_run.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="request_timing"><param name="Local" value="html/functions/request_timing.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="residual_bf16_backward"><param name="Local" value="html/functions/residual_bf16_backward.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="residual_bf16_backward_kernel"><param name="Local" value="html/functions/residual_bf16_backward_kernel.htm"></OBJECT>
@@ -384,11 +394,14 @@
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="side_of (GeluBf16ForwardEpilogue)"><param name="Local" value="html/functions/GeluBf16ForwardEpilogue.side_of.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="size (Tensor)"><param name="Local" value="html/functions/Tensor.size.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="start_timing_worker"><param name="Local" value="html/functions/start_timing_worker.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="start_worker"><param name="Local" value="html/functions/start_worker.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="stop_if_no_group (TensorBuffer)"><param name="Local" value="html/functions/TensorBuffer.stop_if_no_group.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="stop_if_no_tensor (TensorBuffer)"><param name="Local" value="html/functions/TensorBuffer.stop_if_no_tensor.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="stop_if_not_allocated (TensorBuffer)"><param name="Local" value="html/functions/TensorBuffer.stop_if_not_allocated.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="stop_timing_worker"><param name="Local" value="html/functions/stop_timing_worker.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="stop_worker"><param name="Local" value="html/functions/stop_worker.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="stride (Tensor)"><param name="Local" value="html/functions/Tensor.stride.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="summarize_runs"><param name="Local" value="html/functions/summarize_runs.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="take_next_settings (KernelSetting)"><param name="Local" value="html/functions/KernelSetting.take_next_settings.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="Tensor (Tensor)"><param name="Local" value="html/functions/Tensor.Tensor.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="tensor (TensorBuffer)"><param name="Local" value="html/functions/TensorBuffer.tensor.htm"></OBJECT>
@@ -441,6 +454,7 @@
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="time_kernel_setting"><param name="Local" value="html/functions/time_kernel_setting.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="time_kernel_settings (program)"><param name="Local" value="html/programs/time_kernel_settings.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="time_requested_setting"><param name="Local" value="html/functions/time_requested_setting.htm"></OBJECT>
+<LI> <OBJECT type="text/sitemap"><param name="Name" value="time_settings"><param name="Local" value="html/functions/time_settings.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="time_train_batch"><param name="Local" value="html/functions/time_train_batch.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="to (Tensor)"><param name="Local" value="html/functions/Tensor.to.htm"></OBJECT>
 <LI> <OBJECT type="text/sitemap"><param name="Name" value="token_embedding_backward"><param name="Local" value="html/functions/token_embedding_backward.htm"></OBJECT>

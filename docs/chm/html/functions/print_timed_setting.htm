@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>print_timed_setting</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>print_timed_setting</h1>
+<p class="lead">Print one setting and its time</p>
+<p class="place">Function in <a href="../files/python/compare_with_nanochat.py.htm">python/compare_with_nanochat.py</a></p>
+<h2>Synopsis</h2>
+<pre><b># python/compare_with_nanochat.py</b>
+
+<b>print_timed_setting(</b><i>timed_setting</i><b>, </b><i>run_summary</i><b>, </b><i>knob_names</i><b>, </b><i>peak_fp8_tflops</i><b>)</b></pre>
+<h2>Description</h2>
+<p><b>print_timed_setting</b>() prints one setting on two lines: its knobs but the sizes, then its median time, the fastest and slowest of its rounds, its TFLOP/s and how close to the FP8 peak it comes. A round that did not run is listed by its status.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>timed_setting</i></td><td>the setting and its answers</td></tr>
+<tr class="odd"><td class="name"><i>run_summary</i></td><td>its rounds, as summarize_runs gives them</td></tr>
+<tr><td class="name"><i>knob_names</i></td><td>the knobs' names, as read_knob_order gives them</td></tr>
+<tr class="odd"><td class="name"><i>peak_fp8_tflops</i></td><td>the GPU's FP8 peak, from the model's config.json</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>print_timed_setting</b>() returns nothing.</p>
+<h2>See also</h2>
+<table class="list">
+<tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="print_comparison.htm">print_comparison</a></td><td>Print both settings with their times, and how many times faster the model&#x27;s runs</td></tr>
+<tr class="odd"><td class="name"><a href="summarize_runs.htm">summarize_runs</a></td><td>Return a setting&#x27;s rounds in a few numbers</td></tr>
+</table>
+</body></html>

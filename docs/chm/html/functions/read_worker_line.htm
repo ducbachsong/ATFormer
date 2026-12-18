@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>read_worker_line</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>read_worker_line</h1>
+<p class="lead">Return the worker&#x27;s next line</p>
+<p class="place">Function in <a href="../files/python/compare_with_nanochat.py.htm">python/compare_with_nanochat.py</a></p>
+<h2>Synopsis</h2>
+<pre><b># python/compare_with_nanochat.py</b>
+
+<b>read_worker_line(</b><i>timing_worker</i><b>, </b><i>timeout_seconds</i><b>)</b></pre>
+<h2>Description</h2>
+<p><b>read_worker_line</b>() reads the worker's next line from its pipe, waiting at most timeout_seconds from the start of the wait.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>timing_worker</i></td><td>the worker; what is read past the line is kept in its reply buffer for the next read</td></tr>
+<tr class="odd"><td class="name"><i>timeout_seconds</i></td><td>how long to wait for the whole line</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>read_worker_line</b>() returns the line without its end, or None when none comes within the time limit or the worker is gone.</p>
+<h2>See also</h2>
+<table class="list">
+<tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="read_reply_line.htm">read_reply_line</a></td><td>Return the worker&#x27;s next line</td></tr>
+<tr class="odd"><td class="name"><a href="request_run.htm">request_run</a></td><td>Ask the worker to time one setting</td></tr>
+<tr><td class="name"><a href="start_worker.htm">start_worker</a></td><td>Start the kernel&#x27;s timing program as a worker</td></tr>
+</table>
+</body></html>

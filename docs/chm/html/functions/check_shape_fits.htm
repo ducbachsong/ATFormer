@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>check_shape_fits</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>check_shape_fits</h1>
+<p class="lead">Stop when a size is larger than the timing program&#x27;s inputs</p>
+<p class="place">Function in <a href="../files/python/compare_with_nanochat.py.htm">python/compare_with_nanochat.py</a></p>
+<h2>Synopsis</h2>
+<pre><b># python/compare_with_nanochat.py</b>
+
+<b>check_shape_fits(</b><i>kernel_name</i><b>, </b><i>shape</i><b>)</b></pre>
+<h2>Description</h2>
+<p><b>check_shape_fits</b>() stops the program when a size is larger than the timing program's inputs, which it makes once, at each size knob's largest value in data_set_config.json.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_name</i></td><td>the kernel's name in the configs</td></tr>
+<tr class="odd"><td class="name"><i>shape</i></td><td>m, n and k</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>check_shape_fits</b>() returns nothing.</p>
+<h2>Errors</h2>
+<p>It raises <b>ValueError</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>larger than the timing program&#x27;s inputs</b></td><td>m, n or k is larger than its knob&#x27;s largest value in data_set_config.json.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list">
+<tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/compare_with_nanochat.py.htm">compare_with_nanochat.py (program)</a></td><td>Time the model&#x27;s setting for a shape against nanochat&#x27;s</td></tr>
+<tr class="odd"><td class="name"><a href="make_largest_shape.htm">make_largest_shape</a></td><td>Return the largest shape any setting takes</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>compare_with_nanochat.py</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>compare_with_nanochat.py</h1>
+<p class="lead">Time the model&#x27;s setting for a shape against nanochat&#x27;s</p>
+<p class="place">Program</p>
+<h2>Synopsis</h2>
+<pre><b>python python/compare_with_nanochat.py --model</b> <i>folder</i> <b>--shape</b> <i>m n k</i></pre>
+<h2>Description</h2>
+<p><b>compare_with_nanochat.py</b> loads a model that <a href="train_cost_model.htm"><b>train_cost_model</b></a> saved, lets it write its setting for one shape, as <a href="cost_model.py.htm"><b>cost_model.py</b></a> does, and times that setting against the one nanochat's main branch runs the kernel with, at the same shape. It runs from the repository's root, on the machine that ran make build.</p>
+<p>nanochat's setting is the one the kernel's own file runs at: each knob's #define in the file kernels_build_config.json names. The settings are timed by the kernel's timing program, <a href="time_kernel_settings.htm"><b>time_kernel_settings</b></a>, run as a worker as the training runs it. The two take turns for five rounds, so a change in the GPU's clock over the run falls on both alike, and each round gives a setting 3 warmup and 10 timed runs, as the training's validation does. A setting's time is the median over its rounds.</p>
+<p>It prints each setting with its median milliseconds, the fastest and slowest of its rounds, its TFLOP/s and how close to the FP8 peak it comes, then how many times as fast the model's setting runs as nanochat's: above 1, the model's is the faster.</p>
+<h2>Options</h2>
+<table class="list">
+<tr><th>Option</th><th>Meaning</th></tr>
+<tr><td class="name"><b>--model</b> <i>folder</i></td><td>the model's folder, such as models/&lt;kernel&gt;</td></tr>
+<tr class="odd"><td class="name"><b>--shape</b> <i>m n k</i></td><td>the shape to compare the settings at; each size at most its knob's largest value in data_set_config.json</td></tr>
+</table>
+<h2>Exit status</h2>
+<table class="list">
+<tr><th>Status</th><th>Meaning</th></tr>
+<tr><td class="name"><b>0</b></td><td>Both settings were timed and compared.</td></tr>
+<tr class="odd"><td class="name"><b>1</b></td><td>An error stopped it: a size larger than the timing program's inputs, a knob with no #define in the kernel's file, or a timing program that failed.</td></tr>
+<tr><td class="name"><b>2</b></td><td>The arguments are wrong.</td></tr>
+</table>
+<h2>Files</h2>
+<table class="list">
+<tr><th>File</th><th>What it is for</th></tr>
+<tr><td class="name"><i>models/&lt;kernel&gt;/</i></td><td>the saved model: model.safetensors, config.json and dictionary.json</td></tr>
+<tr class="odd"><td class="name"><i>build/&lt;kernel&gt;/&lt;kernel&gt;</i></td><td>the kernel's timing program, which make build links, run as the worker</td></tr>
+<tr><td class="name"><i>data/&lt;kernel&gt;.csv</i></td><td>the data set, whose first line gives the order of a setting's values</td></tr>
+<tr class="odd"><td class="name"><i>configs/kernels_build_config.json</i></td><td>the kernel's file</td></tr>
+<tr><td class="name"><i>configs/data_set_config.json</i></td><td>each size knob's largest value, the timing program's inputs</td></tr>
+<tr class="odd"><td class="name"><i>target/&lt;kernel&gt;.cuh</i></td><td>the kernel's file, whose #defines are nanochat's setting</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list">
+<tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="cost_model.py.htm">cost_model.py (program)</a></td><td>Write a setting for a shape with a trained model</td></tr>
+<tr class="odd"><td class="name"><a href="time_kernel_settings.htm">time_kernel_settings (program)</a></td><td>Time one kernel&#x27;s settings, as the training&#x27;s timing worker</td></tr>
+<tr><td class="name"><a href="train_cost_model.htm">train_cost_model (program)</a></td><td>Tune one kernel and train its cost model</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/CostModel.fill_setting.htm">CostModel.fill_setting</a></td><td>Give the setting the model writes for this shape</td></tr>
+<tr><td class="name"><a href="../functions/CostModel.load.htm">CostModel.load</a></td><td>Give the trained model from a saved folder</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/check_shape_fits.htm">check_shape_fits</a></td><td>Stop when a size is larger than the timing program&#x27;s inputs</td></tr>
+<tr><td class="name"><a href="../functions/print_comparison.htm">print_comparison</a></td><td>Print both settings with their times, and how many times faster the model&#x27;s runs</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/read_knob_order.htm">read_knob_order</a></td><td>Return the knobs&#x27; names in the order the worker takes a setting&#x27;s values</td></tr>
+<tr><td class="name"><a href="../functions/read_nanochat_setting.htm">read_nanochat_setting</a></td><td>Return the setting nanochat&#x27;s main branch runs the kernel with</td></tr>
+<tr class="odd"><td class="name"><a href="../functions/summarize_runs.htm">summarize_runs</a></td><td>Return a setting&#x27;s rounds in a few numbers</td></tr>
+<tr><td class="name"><a href="../functions/time_settings.htm">time_settings</a></td><td>Time each setting several times, the settings taking turns</td></tr>
+</table>
+</body></html>

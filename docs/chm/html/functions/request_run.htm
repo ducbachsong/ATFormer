@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>request_run</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>request_run</h1>
+<p class="lead">Ask the worker to time one setting</p>
+<p class="place">Function in <a href="../files/python/compare_with_nanochat.py.htm">python/compare_with_nanochat.py</a></p>
+<h2>Synopsis</h2>
+<pre><b># python/compare_with_nanochat.py</b>
+
+<b>request_run(</b><i>timing_worker</i><b>, </b><i>knob_names</i><b>, </b><i>setting</i><b>)</b></pre>
+<h2>Description</h2>
+<p><b>request_run</b>() asks the worker to time one setting, with WARMUP_RUN_COUNT warmup and TIMED_RUN_COUNT timed runs, and reads its answer. A worker that gives no answer within WORKER_REPLY_SECONDS, or exits, has crashed with the setting.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>timing_worker</i></td><td>the worker, as start_worker starts it</td></tr>
+<tr class="odd"><td class="name"><i>knob_names</i></td><td>the knobs' names, as read_knob_order gives them</td></tr>
+<tr><td class="name"><i>setting</i></td><td>every knob's value, by its name</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>request_run</b>() returns how the setting's runs ended, a RunReply: the status word, the milliseconds and the TFLOP/s; crashed, with no numbers, when no answer came.</p>
+<h2>Errors</h2>
+<p>It raises <b>RuntimeError</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>command failed</b></td><td>The worker exits with WORKER_ERROR_EXIT_CODE: it met an error of the tuner&#x27;s own, which every setting would meet.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list">
+<tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="kill_worker.htm">kill_worker</a></td><td>End a worker at once</td></tr>
+<tr class="odd"><td class="name"><a href="read_worker_line.htm">read_worker_line</a></td><td>Return the worker&#x27;s next line</td></tr>
+<tr><td class="name"><a href="request_timing.htm">request_timing</a></td><td>Ask the worker to time one setting and return how its run ended</td></tr>
+<tr class="odd"><td class="name"><a href="time_settings.htm">time_settings</a></td><td>Time each setting several times, the settings taking turns</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>time_settings</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>time_settings</h1>
+<p class="lead">Time each setting several times, the settings taking turns</p>
+<p class="place">Function in <a href="../files/python/compare_with_nanochat.py.htm">python/compare_with_nanochat.py</a></p>
+<h2>Synopsis</h2>
+<pre><b># python/compare_with_nanochat.py</b>
+
+<b>time_settings(</b><i>kernel_name</i><b>, </b><i>knob_names</i><b>, </b><i>timed_settings</i><b>)</b></pre>
+<h2>Description</h2>
+<p><b>time_settings</b>() times each setting ROUND_COUNT times through the kernel's timing program, build/&lt;kernel&gt;/&lt;kernel&gt;, the settings taking turns, so a change in the GPU's clock over the run falls on both alike, and adds each answer to its setting. A setting that crashes the GPU takes its worker with it, so a new one is started.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>kernel_name</i></td><td>the kernel's name in the configs</td></tr>
+<tr class="odd"><td class="name"><i>knob_names</i></td><td>the knobs' names, as read_knob_order gives them</td></tr>
+<tr><td class="name"><i>timed_settings</i></td><td>the settings; their answers are added</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>time_settings</b>() returns nothing; each setting's answers are added to it.</p>
+<h2>See also</h2>
+<table class="list">
+<tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/compare_with_nanochat.py.htm">compare_with_nanochat.py (program)</a></td><td>Time the model&#x27;s setting for a shape against nanochat&#x27;s</td></tr>
+<tr class="odd"><td class="name"><a href="kill_worker.htm">kill_worker</a></td><td>End a worker at once</td></tr>
+<tr><td class="name"><a href="request_run.htm">request_run</a></td><td>Ask the worker to time one setting</td></tr>
+<tr class="odd"><td class="name"><a href="start_worker.htm">start_worker</a></td><td>Start the kernel&#x27;s timing program as a worker</td></tr>
+<tr><td class="name"><a href="stop_worker.htm">stop_worker</a></td><td>End a worker that still answers</td></tr>
+</table>
+</body></html>

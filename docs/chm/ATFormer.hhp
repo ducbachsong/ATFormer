@@ -183,6 +183,7 @@ html/functions/category_head_input_grad_kernel.htm
 html/functions/category_head_weight_grad_kernel.htm
 html/functions/check_cuda.htm
 html/functions/check_nvml.htm
+html/functions/check_shape_fits.htm
 html/functions/check_threads_per_block.htm
 html/functions/close_timing_worker_pipes.htm
 html/functions/collect_token_ids.htm
@@ -227,6 +228,7 @@ html/functions/is_cuda_context_broken.htm
 html/functions/join_values.htm
 html/functions/kernel_copies.htm
 html/functions/kill_timing_worker.htm
+html/functions/kill_worker.htm
 html/functions/lay_out_train_batch.htm
 html/functions/layer_norm_bf16_backward.htm
 html/functions/layer_norm_bf16_backward_kernel.htm
@@ -295,11 +297,13 @@ html/functions/pick_value_indexes.htm
 html/functions/print_build_machine.htm
 html/functions/print_build_start.htm
 html/functions/print_check_result.htm
+html/functions/print_comparison.htm
 html/functions/print_crashed_setting.htm
 html/functions/print_grpo_step.htm
 html/functions/print_kernel_copy_build_result.htm
 html/functions/print_problems.htm
 html/functions/print_saved_model.htm
+html/functions/print_timed_setting.htm
 html/functions/print_train_step.htm
 html/functions/print_training_setup.htm
 html/functions/print_validation_result.htm
@@ -310,11 +314,16 @@ html/functions/read_compiled_line.htm
 html/functions/read_compiled_parts.htm
 html/functions/read_device_attribute.htm
 html/functions/read_gpu_state.htm
+html/functions/read_knob_order.htm
 html/functions/read_machine_numbers.htm
+html/functions/read_macro_values.htm
+html/functions/read_nanochat_setting.htm
 html/functions/read_reply_line.htm
 html/functions/read_status_text.htm
 html/functions/read_timing_reply.htm
 html/functions/read_timing_request.htm
+html/functions/read_worker_line.htm
+html/functions/request_run.htm
 html/functions/request_timing.htm
 html/functions/residual_bf16_backward.htm
 html/functions/residual_bf16_backward_kernel.htm
@@ -352,7 +361,10 @@ html/functions/set_kernel_setting.htm
 html/functions/set_kernel_size.htm
 html/functions/set_launched_knob.htm
 html/functions/start_timing_worker.htm
+html/functions/start_worker.htm
 html/functions/stop_timing_worker.htm
+html/functions/stop_worker.htm
+html/functions/summarize_runs.htm
 html/functions/tensor_convert.htm
 html/functions/tensor_convert_kernel.htm
 html/functions/tensor_fill_kernel.htm
@@ -360,6 +372,7 @@ html/functions/time_filled_kernel_settings.htm
 html/functions/time_kernel_launch.htm
 html/functions/time_kernel_setting.htm
 html/functions/time_requested_setting.htm
+html/functions/time_settings.htm
 html/functions/time_train_batch.htm
 html/functions/token_embedding_backward.htm
 html/functions/token_embedding_backward_kernel.htm
@@ -389,6 +402,7 @@ html/functions/write_safetensors.htm
 html/functions/write_setting.htm
 html/functions/write_tensor_values.htm
 html/programs/build_kernel.htm
+html/programs/compare_with_nanochat.py.htm
 html/programs/cost_model.py.htm
 html/programs/test_dictionary.htm
 html/programs/time_kernel_settings.htm
@@ -412,6 +426,7 @@ html/files/kernels/layer_norm.cuh.htm
 html/files/kernels/linear_8bit.cuh.htm
 html/files/kernels/residual.cuh.htm
 html/files/kernels/token_embedding.cuh.htm
+html/files/python/compare_with_nanochat.py.htm
 html/files/python/cost_model.py.htm
 html/files/python/index.htm
 html/files/structures/GeluBf16BackwardEpilogue.cuh.htm

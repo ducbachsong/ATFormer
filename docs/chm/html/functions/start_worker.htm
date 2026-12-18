@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>start_worker</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>start_worker</h1>
+<p class="lead">Start the kernel&#x27;s timing program as a worker</p>
+<p class="place">Function in <a href="../files/python/compare_with_nanochat.py.htm">python/compare_with_nanochat.py</a></p>
+<h2>Synopsis</h2>
+<pre><b># python/compare_with_nanochat.py</b>
+
+<b>start_worker(</b><i>program_path</i><b>)</b></pre>
+<h2>Description</h2>
+<p><b>start_worker</b>() starts the kernel's timing program as a worker, a pipe from this program its standard input and a pipe to it its standard output, and waits until the program has made its inputs and said it is ready.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>program_path</i></td><td>the timing program, build/&lt;kernel&gt;/&lt;kernel&gt;</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>start_worker</b>() returns the worker, a TimingWorker.</p>
+<h2>Errors</h2>
+<p>It raises <b>RuntimeError</b>, whose message starts with one of these:</p>
+<table class="list">
+<tr><th>Message</th><th>When</th></tr>
+<tr><td class="name"><b>command failed</b></td><td>The timing program does not say it is ready within WORKER_START_SECONDS.</td></tr>
+</table>
+<h2>See also</h2>
+<table class="list">
+<tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="kill_worker.htm">kill_worker</a></td><td>End a worker at once</td></tr>
+<tr class="odd"><td class="name"><a href="read_worker_line.htm">read_worker_line</a></td><td>Return the worker&#x27;s next line</td></tr>
+<tr><td class="name"><a href="start_timing_worker.htm">start_timing_worker</a></td><td>Start a worker that runs the timing program</td></tr>
+<tr class="odd"><td class="name"><a href="time_settings.htm">time_settings</a></td><td>Time each setting several times, the settings taking turns</td></tr>
+</table>
+</body></html>

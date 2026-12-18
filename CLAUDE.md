@@ -22,12 +22,13 @@ when they are next rewritten.
   model's products; `common/` the code both share (`tensor.cuh`, `cuda_common.h`, `round_8bit.cuh`); `structures/` the
   kernels' structures; `tuner/` the tuner's headers; `tools/` the programs, each one file with a `main`, named for what
   it does (`train_cost_model.cu`); `tests/` the checks `make test` runs; `python/` the code that loads and uses a saved
-  model (`cost_model.py`); `configs/` the JSON files; `third_party/` code not written here (`json.hpp`, nlohmann/json);
-  `docs/` the diagrams, a UML activity diagram of each main flow in PlantUML with the SVG it renders beside it
-  (`3_build_kernel_activity_diagram.puml`), `dictionary_tokens.md`, which explains each token of `dictionary.json`, and
-  the help file, `ATFormer.chm`, with the pages it is compiled from in `chm/`. What the programs write goes in `data/`
-  (the data sets), `models/` (each trained model a folder: `model.safetensors`, `config.json` and `dictionary.json`, as
-  Hugging Face keeps a model) and `build/`, at the root, which git ignores. The `Makefile` runs every step.
+  model (`cost_model.py`, `compare_with_nanochat.py`); `configs/` the JSON files; `third_party/` code not written here
+  (`json.hpp`, nlohmann/json); `docs/` the diagrams, a UML activity diagram of each main flow in PlantUML with the SVG
+  it renders beside it (`3_build_kernel_activity_diagram.puml`), `dictionary_tokens.md`, which explains each token of
+  `dictionary.json`, and the help file, `ATFormer.chm`, with the pages it is compiled from in `chm/`. What the programs
+  write goes in `data/` (the data sets), `models/` (each trained model a folder: `model.safetensors`, `config.json` and
+  `dictionary.json`, as Hugging Face keeps a model) and `build/`, at the root, which git ignores. The `Makefile` runs
+  every step.
 - A name is spelled one way everywhere: `data_set`, never `dataset` or `data-set`.
 - On this branch the kernels serve the tuner's model: when the model needs a kernel to work differently, change the
   kernel's own code, rather than adding a copy, a wrapper or a workaround beside it.
@@ -41,6 +42,9 @@ when they are next rewritten.
   `target/` are not rewritten: they are main's kernels as main wrote them, one file each with its own structures,
   because the tuner tunes what nanochat's model runs. The tuner times them only through the entry at the top of each
   file, never through a rewrite or a copy of its own.
+- nanochat's setting of a kernel, the one main runs it with, is the `#define`s at the top of the kernel's file in
+  `target/`, each named for main's kernel and the knob (`ATTENTION_OUTPUT_8BIT_STAGES`), and is read from there
+  (`compare_with_nanochat.py`), never written again in the configs: a retune on main is picked up with the file.
 - A kernel can be tuned only if its file has an entry: a section at the top of the file, right after its includes
   (`attention_output_8bit_baseline.cuh`), with an entry structure and an entry function, named for the kernel
   (`AttentionOutput8bitEntry`, `attention_output_8bit_entry`). The entry structure is the one object that holds
@@ -315,8 +319,9 @@ when they are next rewritten.
 ## Diagrams
 
 - Each main flow has a UML 2.5 activity diagram in `docs/`, written in PlantUML: each program (`make test`, `make data`,
-  `make build`, `make train`, `python/cost_model.py`) and the tuner as a whole. A diagram is named for the program it
-  draws, then `_activity_diagram.puml`, and the SVG PlantUML renders from it sits beside it under the same name.
+  `make build`, `make train`, `python/cost_model.py`, `python/compare_with_nanochat.py`) and the tuner as a whole. A
+  diagram is named for the program it draws, then `_activity_diagram.puml`, and the SVG PlantUML renders from it sits
+  beside it under the same name.
 - A diagram's name starts with its number, so the files list in the order they are read, as IDEF0 and data flow
   diagrams number theirs. The overview of the whole tuner is level 0 (`0_pipeline_activity_diagram.puml`). Each action
   on it carries a number, in the order the tuner runs, and the diagram that draws that action starts with the same

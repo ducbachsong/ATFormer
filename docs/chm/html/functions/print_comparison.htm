@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>print_comparison</title><link rel="stylesheet" href="../../styles/style.css"></head>
+<body>
+<h1>print_comparison</h1>
+<p class="lead">Print both settings with their times, and how many times faster the model&#x27;s runs</p>
+<p class="place">Function in <a href="../files/python/compare_with_nanochat.py.htm">python/compare_with_nanochat.py</a></p>
+<h2>Synopsis</h2>
+<pre><b># python/compare_with_nanochat.py</b>
+
+<b>print_comparison(</b><i>model_config</i><b>, </b><i>shape</i><b>, </b><i>knob_names</i><b>, </b><i>model_timed_setting</i><b>, </b><i>model_summary</i><b>, </b><i>nanochat_timed_setting</i><b>, </b><i>nanochat_summary</i><b>)</b></pre>
+<h2>Description</h2>
+<p><b>print_comparison</b>() prints the shape, each setting with its time, and how many times as fast the model's setting runs as nanochat's: nanochat's median milliseconds over the model's, so above 1 the model's is the faster. When a setting never ran, it says there is no comparison.</p>
+<table class="list">
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td class="name"><i>model_config</i></td><td>the model's config.json</td></tr>
+<tr class="odd"><td class="name"><i>shape</i></td><td>m, n and k</td></tr>
+<tr><td class="name"><i>knob_names</i></td><td>the knobs' names, as read_knob_order gives them</td></tr>
+<tr class="odd"><td class="name"><i>model_timed_setting</i></td><td>the model's setting and its answers</td></tr>
+<tr><td class="name"><i>model_summary</i></td><td>the model's rounds, as summarize_runs gives them</td></tr>
+<tr class="odd"><td class="name"><i>nanochat_timed_setting</i></td><td>nanochat's setting and its answers</td></tr>
+<tr><td class="name"><i>nanochat_summary</i></td><td>nanochat's rounds, as summarize_runs gives them</td></tr>
+</table>
+<h2>Return Value</h2>
+<p><b>print_comparison</b>() returns nothing.</p>
+<h2>See also</h2>
+<table class="list">
+<tr><th>Page</th><th>What it does</th></tr>
+<tr><td class="name"><a href="../programs/compare_with_nanochat.py.htm">compare_with_nanochat.py (program)</a></td><td>Time the model&#x27;s setting for a shape against nanochat&#x27;s</td></tr>
+<tr class="odd"><td class="name"><a href="print_timed_setting.htm">print_timed_setting</a></td><td>Print one setting and its time</td></tr>
+</table>
+</body></html>

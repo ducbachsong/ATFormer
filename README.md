@@ -37,6 +37,7 @@ FP8, and AdamW keeps its moments in 8 bits.
   - [Validation](#validation)
   - [Saving the model](#saving-the-model)
 - [Using a trained model](#using-a-trained-model)
+- [Comparing with nanochat](#comparing-with-nanochat)
 - [Reading the log](#reading-the-log)
 - [Configuration](#configuration)
 - [Repository layout](#repository-layout)
@@ -185,13 +186,14 @@ of 4.
 
 | Number | Diagram | Draws |
 | --- | --- | --- |
-| 0 | [The tuner](docs/0_pipeline_activity_diagram.svg) | The five steps in order, and how `build_mode` orders `make data` and `make build`. |
+| 0 | [The tuner](docs/0_pipeline_activity_diagram.svg) | The six steps in order, and how `build_mode` orders `make data` and `make build`. |
 | 1 | [make test](docs/1_test_dictionary_activity_diagram.svg) | The check of `dictionary.json` against the configs. |
 | 2 | [make data](docs/2_write_data_set_activity_diagram.svg) | How the data set's settings are picked, each knob's value by its probability. |
 | 3 | [make build](docs/3_build_kernel_activity_diagram.svg) | Which copies are built, how they build at once, and the link. |
 | 4 | [make train](docs/4_train_cost_model_activity_diagram.svg) | The two stages: pretraining on timed batches, GRPO on settings the model fills in; validation and saving. |
 | 4.1 | [Timing a setting](docs/4_1_time_kernel_setting_activity_diagram.svg) | One setting sent to the timing worker and its time and the GPU's state read back: each way it can fail and be trained on, the one way it is skipped, and the new worker after a crash. |
 | 5 | [python/cost_model.py](docs/5_cost_model_activity_diagram.svg) | Loading a saved model and writing the setting for a shape, one knob at a time. |
+| 6 | [python/compare_with_nanochat.py](docs/6_compare_with_nanochat_activity_diagram.svg) | The model's setting for a shape and nanochat's, read from the kernel's file, timed in turns through the timing program. |
 
 How to read them:
 
@@ -738,6 +740,37 @@ about the rounding, which can now and then change a close choice. The setting is
 a setting whose copy did not build, so check its compiled knobs' copy is in `build/<kernel>/objects.txt` before using
 it.
 
+## Comparing with nanochat
+
+`python/compare_with_nanochat.py` answers whether the model is worth using: at the shape nanochat runs a kernel at, is
+the setting the model writes faster than the one nanochat's main branch runs? It loads a saved model, lets it write its
+setting for the shape as `cost_model.py` does, and reads nanochat's setting from the kernel's own file: each knob's
+`#define`, named for main's kernel, the kernel's name without `_baseline` in capitals, then the knob's
+(`ATTENTION_OUTPUT_8BIT_STAGES`). It times both through the kernel's timing program, run as a worker as the training
+runs it, so it runs from the repository's root on the machine that ran `make build`, with the data set still in
+`data/`. [Diagram 6](docs/6_compare_with_nanochat_activity_diagram.svg) draws it.
+
+```sh
+python python/compare_with_nanochat.py --model models/attention_output_8bit_baseline --shape 16384 1536 1536
+```
+
+nanochat's 8-bit training of nanochat-d24 runs `attention_output` at m 16,384 (8 rows of 2,048 tokens), n 1,536 and
+k 1,536. Each size must be at most its knob's largest value in `data_set_config.json`, the size the timing program makes
+its inputs at. The two settings take turns for 5 rounds, so a change in the GPU's clock over the run falls on both
+alike; each round gives a setting 3 warmup and 10 timed runs, as the validation does, and a setting's time is the
+median over its rounds. It prints the form below; a ratio above 1 means the model's setting is the faster. The numbers
+only show the form:
+
+```text
+attention_output_8bit_baseline at m 16384 n 1536 k 1536, the model of step 311
+each setting timed 5 times, 3 warmup + 10 timed runs each, the two taking turns
+model     block_rows_per_group 1 | blocks 0 | row_groups 2 | columns 128 | stages 4 | ... | producer_registers 96 | ...
+          0.1050 ms, from 0.1000 to 0.1100 | 730.0 TFLOP/s | 44.5% of the FP8 peak
+nanochat  block_rows_per_group 1 | blocks 0 | row_groups 2 | columns 128 | stages 4 | ... | producer_registers 24 | ...
+          0.1200 ms, from 0.1200 to 0.1200 | 640.0 TFLOP/s | 39.0% of the FP8 peak
+the model's setting runs 1.14 times as fast as nanochat's
+```
+
 ## Reading the log
 
 The training program first prints its setup:
@@ -873,6 +906,7 @@ ATFormer/
 │                                  trains it with GRPO, validates and saves it
 ├── python/
 │   ├── cost_model.py              loads a saved model and writes the setting for a shape, in plain PyTorch
+│   ├── compare_with_nanochat.py   times the model's setting for a shape against nanochat's, through the worker
 │   └── requirements.txt
 ├── tests/
 │   └── test_dictionary.cpp        checks dictionary.json against the configs
@@ -888,6 +922,7 @@ ATFormer/
 │   ├── 4_train_cost_model_activity_diagram.puml        step 4, make train
 │   ├── 4_1_time_kernel_setting_activity_diagram.puml   inside step 4: timing one setting
 │   ├── 5_cost_model_activity_diagram.puml              step 5, python/cost_model.py
+│   ├── 6_compare_with_nanochat_activity_diagram.puml   step 6, python/compare_with_nanochat.py
 │   ├── dictionary_tokens.md                            every token of dictionary.json, and where its value comes from
 │   ├── ATFormer.chm                                    the help file: a page for each function and program
 │   └── chm/                                            the help file's project: ATFormer.hhp, .hhc (contents) and

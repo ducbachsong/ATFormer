@@ -1,0 +1,57 @@
+@startuml 6_compare_with_nanochat_activity_diagram
+' 6_compare_with_nanochat_activity_diagram.puml: the UML 2.5 activity of python/compare_with_nanochat.py run from the
+' command line: it lets a trained model write its setting for one shape, reads the setting nanochat's main branch runs
+' the kernel with, times both through the kernel's timing program, taking turns, and prints how many times faster the
+' model's runs. Each action names the function that does it, and the notes name the files.
+'
+' Render it with: plantuml -tsvg docs/6_compare_with_nanochat_activity_diagram.puml
+
+title 6 python/compare_with_nanochat.py: the model's setting against nanochat's, at one shape
+
+start
+:Read the arguments
+<font:monospaced>~--model, ~--shape M N K</font>;
+:Load the model
+<font:monospaced>CostModel.load</font>;
+note right: reads models/~<kernel>/
+if (a size larger than the timing program's inputs?) then ([yes])
+  :Stop with an error
+  <font:monospaced>check_shape_fits</font>;
+  note right: reads configs/data_set_config.json
+  stop
+else ([no])
+endif
+:Read the order of a setting's values
+<font:monospaced>read_knob_order</font>;
+note right: reads data/~<kernel>.csv's first line
+:Let the model write its setting for the shape, knob by knob,
+as diagram 5 draws it
+<font:monospaced>CostModel.fill_setting</font>;
+:Read nanochat's setting: each knob's #define in the kernel's file
+<font:monospaced>read_nanochat_setting</font>;
+note right
+  reads configs/kernels_build_config.json
+  and target/~<kernel>.cuh
+end note
+:the model's setting and nanochat's; <<object>>
+:Start the kernel's timing program as a worker
+<font:monospaced>start_worker</font>;
+note right: runs build/~<kernel>/~<kernel>
+repeat
+  :Time the model's setting, then nanochat's,
+  3 warmup and 10 timed runs each
+  <font:monospaced>request_run</font>;
+  note right
+    a setting that crashes the GPU takes its worker
+    with it, and a new one is started for the next
+  end note
+repeat while (5 rounds done?) is ([no]) not ([yes])
+:Stop the worker
+<font:monospaced>stop_worker</font>;
+:Sum up each setting's rounds: the median, fastest and slowest milliseconds
+<font:monospaced>summarize_runs</font>;
+:Print both settings with their times,
+and how many times as fast the model's runs as nanochat's
+<font:monospaced>print_comparison</font>;
+stop
+@enduml
