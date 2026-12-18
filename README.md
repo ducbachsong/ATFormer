@@ -117,7 +117,7 @@ Each target compiles the program it runs into `build/` first: `make train` build
 `tools/time_kernel_settings.cu` alone, `make chm` compiles the help file, `docs/ATFormer.chm`, from its pages, and
 `make clean` deletes `build/`.
 
-Reattach to the run with `tmux attach -t qkv`. The model is saved to `models/qkv_8bit_baseline/` every 500 steps and
+Reattach to the run with `tmux attach -t qkv`. The model is saved to `models/qkv_8bit_baseline/` every 100 steps and
 at the end. To tune another kernel, change `built_kernel_name` in `tuner/config.h` and run the steps again: the
 Makefile reads the kernel's name from there.
 
@@ -163,7 +163,7 @@ The training program's log is described in [Reading the log](#reading-the-log).
                               state    64 groups of 4: the model fills in their hidden knobs         │
                                        time the 256 settings; one step toward the faster ones        │
                                      every 100 steps: fill in and time 10 validation settings        │
-                                     every 500 steps: save models/<kernel>/  ◄───────────────────────┘
+                                     every 100 steps: save models/<kernel>/  ◄───────────────────────┘
 ```
 
 Four programs do the work, each a single source file:
@@ -618,8 +618,9 @@ shape's best setting is unknown without timing all of its settings.
 
 ### Saving the model
 
-The model is saved every 500 steps and once more at the end, to a folder kept the way Hugging Face keeps a model, as
-the main branch's `export_safetensors.py` writes nanochat's:
+The model is saved every 100 steps, right after each validation, and once more at the end, so a run stopped once the
+validation stops rising keeps the model it last measured. It goes to a folder kept the way Hugging Face keeps a
+model, as the main branch's `export_safetensors.py` writes nanochat's:
 
 ```text
 models/qkv_8bit_baseline/
@@ -808,7 +809,7 @@ saved    models/qkv_8bit_baseline after step 500
 | | | `settings at` | The percent of the FP8 peak the step's 256 settings reach, their mean: it rises as the model learns to fill in faster values. |
 | | | `norm`, `lr`, `ms` | As in `step`. |
 | `val` | every 100 steps and at the end | `pick` | The percent of the FP8 peak the model's settings for the validation shapes reach, their mean (see [Validation](#validation)). |
-| `saved` | every 500 steps and at the end | | The model was saved to this file. |
+| `saved` | every 100 steps and at the end | | The model was saved to this file. |
 
 When a copy crashes the GPU, a `crashed` line names the copy, by its compiled knobs' values, and the setting that
 crashed it. The worker's own messages, such as its errors, come out in the same log.
@@ -847,7 +848,7 @@ The constants of `config.h` most often changed:
 | `worker_start_seconds`, `worker_reply_seconds` | 120, 10 | How long the training program waits for a new worker to be ready, and for its answer about a setting. |
 | `validation_shape_count` | 10 | Shapes the validation measures the model at. |
 | `validation_every` | 100 | Steps, of either stage, between validations. |
-| `save_model_every` | 500 | Steps between saves. |
+| `save_model_every` | 100 | Steps between saves. |
 | `print_loss_every` | 1 | Steps between `step` and `grpo` lines. |
 | `train_seed`, `validation_seed`, `cost_model_seed` | 7, 5, 2 | What the rows hide and the values GRPO draws; the validation shapes; the model's first parameters. |
 

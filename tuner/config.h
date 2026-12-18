@@ -267,7 +267,9 @@ constexpr const char* throttle_none_text = "none";
 // Training steps between two lines of the training log.
 constexpr int print_loss_every = 1;
 // Training steps between two saves of the model's parameters; the model is saved once more when the training ends.
-constexpr int save_model_every = 500;
+// validation_every's, so each save comes right after a validation and a run stopped once the validation stops
+// rising keeps the model it last measured.
+constexpr int save_model_every = 100;
 // Where the model is saved: a folder for each kernel inside, as Hugging Face keeps a model, with the parameters in one
 // safetensors file, the sizes in config.json and the tokenizer's dictionary.json beside them.
 constexpr const char* default_model_folder = "models";
